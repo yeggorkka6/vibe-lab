@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>NIGHT RIDE — VIBE LAB × 408/∞?</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #04050a;
+      --glass: rgba(10, 12, 20, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: #eef2ff;
+      font-family: 'Inter', system-ui, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #sceneCanvas:active {
+      cursor: grabbing;
+    }
+
+    .glass-hud {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    .safe-top {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+
+    .safe-bottom {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+
+    .hud-transition {
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hud-hidden-top {
+      opacity: 0;
+      transform: translateY(-20px);
+      pointer-events: none;
+    }
+
+    .hud-hidden-bottom {
+      opacity: 0;
+      transform: translateY(24px);
+      pointer-events: none;
+    }
+
+    input[type="range"].nr-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].nr-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].nr-slider::-webkit-slider-thumb:active {
+      transform: scale(1.18);
+    }
+    input[type="range"].nr-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+    }
+
+    .route-pill {
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .route-pill.is-active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #f0f9ff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-in {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="h-dvh w-screen overflow-hidden relative bg-[#04050a] text-slate-100">
+
+  <!-- Fullscreen WebGL Photorealistic Train Window Canvas -->
+  <canvas id="sceneCanvas" aria-label="Интерактивное окно ночного поезда"></canvas>
+
+  <!-- Minimal Live Clock Overlay (remains visible in Zen mode if enabled) -->
+  <div id="clockOverlay" class="fixed left-5 sm:left-8 top-20 sm:top-24 z-20 pointer-events-none select-none transition-all duration-500">
+    <div class="inline-flex flex-col gap-0.5 px-3.5 py-2 rounded-2xl bg-black/30 backdrop-blur-md border border-white/[0.09] shadow-lg">
+      <div class="flex items-baseline gap-2.5">
+        <span id="clockTime" class="font-display font-semibold text-2xl sm:text-3xl tracking-tight text-white/95 drop-shadow">00:00</span>
+        <span id="clockSpeed" class="font-mono text-xs sm:text-sm text-sky-300/90 font-medium">110 км/ч</span>
+      </div>
+      <div class="flex items-center gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-300/80">
+        <span id="clockDate">—</span>
+        <span class="opacity-40">•</span>
+        <span id="clockRoute" class="text-slate-200/90">Ночной мегаполис</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Action HUD -->
+  <header id="topHud" class="fixed top-0 inset-x-0 z-30 safe-top px-3 sm:px-5 pointer-events-none hud-transition">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <!-- Brand / Back -->
+      <div class="glass-hud pointer-events-auto rounded-2xl px-2.5 sm:px-3.5 py-2 flex items-center gap-2 sm:gap-3">
+        <a href="./index.html" class="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white transition px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.07]">
+          <span aria-hidden="true">←</span>
+          <span class="hidden sm:inline">Главная</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
+          <span class="font-display font-bold text-xs sm:text-sm tracking-wide text-white">NIGHT RIDE</span>
+          <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-violet-500/20 border border-violet-400/30 text-violet-200">408/∞?</span>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="glass-hud pointer-events-auto rounded-2xl px-2 py-1.5 flex items-center gap-1.5">
+        <button id="soundToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] text-slate-100 transition">
+          <i id="soundIcon" data-lucide="volume-x" class="w-3.5 h-3.5 text-slate-300"></i>
+          <span id="soundLabel" class="hidden sm:inline">Включить звук</span>
+        </button>
+
+        <button id="clockToggleBtn" type="button" title="Показать/скрыть часы" class="p-2 rounded-xl text-sky-300 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 transition">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+        </button>
+
+        <button id="screenshotBtn" type="button" title="Скриншот PNG" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/[0.06] hover:bg-white/[0.13] border border-white/[0.09] text-slate-200 transition">
+          <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">PNG</span>
+        </button>
+
+        <button id="zenBtn" type="button" title="Дзен-режим (скрыть меню)" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/35 text-violet-100 transition">
+          <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Дзен</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Subtle Exit Zen Button (visible only in Zen Mode) -->
+  <button id="zenExitBtn" type="button" title="Вернуть меню (Esc)" class="fixed top-4 right-4 z-40 safe-top p-2.5 rounded-full bg-black/40 hover:bg-black/70 backdrop-blur-md border border-white/15 text-white/60 hover:text-white opacity-0 pointer-events-none transition-all duration-300">
+    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+  </button>
+
+  <!-- Bottom Control Dock -->
+  <section id="bottomHud" class="fixed bottom-0 inset-x-0 z-30 safe-bottom px-3 sm:px-5 pointer-events-none hud-transition">
+    <div class="max-w-4xl mx-auto glass-hud pointer-events-auto rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+
+      <!-- Route Selector + Mobile Tab Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="routeButtons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
+          <!-- populated by JS -->
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <span class="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+            <i data-lucide="hand" class="w-3 h-3 text-sky-400/80"></i>
+            Протри запотевшее стекло пальцем
+          </span>
+
+          <!-- Mobile-only Panel Tab Toggle -->
+          <div class="flex md:hidden items-center p-0.5 rounded-xl bg-white/[0.05] border border-white/[0.08]">
+            <button id="tabSceneBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sky-500/25 text-sky-100 transition">Сцена</button>
+            <button id="tabAudioBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-400 transition">Звук</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliders Grid: Scene Controls + Procedural Audio Mixer -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-white/[0.07]">
+        <!-- Scene Parameters -->
+        <div id="sceneControlsPanel" class="grid grid-cols-3 gap-3 items-center">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400">Скорость</span>
+              <span id="speedVal" class="text-sky-300 font-medium">110</span>
+            </div>
+            <input id="speedSlider" type="range" min="40" max="180" step="2" value="110" class="nr-slider" aria-label="Скорость поезда" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400">Дождь</span>
+              <span id="rainVal" class="text-cyan-300 font-medium">64%</span>
+            </div>
+            <input id="rainSlider" type="range" min="0" max="100" step="1" value="64" class="nr-slider" aria-label="Сила дождя" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400">Запотевание</span>
+              <span id="fogVal" class="text-violet-300 font-medium">52%</span>
+            </div>
+            <input id="fogSlider" type="range" min="0" max="100" step="1" value="52" class="nr-slider" aria-label="Уровень запотевания" />
+          </div>
+        </div>
+
+        <!-- Audio Mixer -->
+        <div id="audioControlsPanel" class="hidden md:grid grid-cols-3 gap-3 items-center md:pl-3 md:border-l md:border-white/[0.07]">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400 truncate">Колёса</span>
+              <span id="volTrainVal" class="text-amber-300 font-medium">72%</span>
+            </div>
+            <input id="volTrainSlider" type="range" min="0" max="100" step="1" value="72" class="nr-slider" aria-label="Громкость стука колёс" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400 truncate">Дождь</span>
+              <span id="volRainVal" class="text-cyan-300 font-medium">58%</span>
+            </div>
+            <input id="volRainSlider" type="range" min="0" max="100" step="1" value="58" class="nr-slider" aria-label="Громкость дождя" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-slate-400 truncate">Дрон</span>
+              <span id="volPadVal" class="text-fuchsia-300 font-medium">46%</span>
+            </div>
+            <input id="volPadSlider" type="range" min="0" max="100" step="1" value="46" class="nr-slider" aria-label="Громкость ночного дрона" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl glass-hud text-xs font-mono text-sky-200 hidden pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. ROUTES & STATE
+      // =========================================================================
+      const ROUTES = [
+        {
+          id: 'metro',
+          name: 'Ночной мегаполис',
+          skyTop: '#04060e',
+          skyMid: '#0d1328',
+          skyHorizon: '#231b3d',
+          domeA: 'rgba(124, 92, 246, 0.34)',
+          domeB: 'rgba(34, 195, 238, 0.24)',
+          streetGlow: 'rgba(245, 168, 72, 0.28)',
+          cloudLit: 'rgba(130, 125, 196, 0.16)',
+          cloudDark: 'rgba(8, 11, 24, 0.42)',
+          moonColor: '#e4ecff',
+          farTop: '#0d1224',
+          farBot: '#181c36',
+          midTop: '#090c18',
+          midBot: '#121629',
+          nearTop: '#05070e',
+          nearBot: '#090c16',
+          windowWarm: ['#ffe5a3', '#ffbe6b', '#fff2cc', '#ffd18a'],
+          windowCool: ['#9be7ff', '#d6eaff', '#c4b5fd', '#7dd3fc'],
+          neonSigns: ['#22d3ee', '#e879f9', '#60a5fa', '#fb7185', '#f59e0b'],
+          lampHex: '#ffd58a',
+          lampRGB: [1.0, 0.84, 0.56],
+          fogTintRGB: [0.68, 0.78, 0.96],
+          cabinTintRGB: [0.95, 0.82, 0.68],
+          gradeTint: [0.96, 0.99, 1.06],
+          precipType: 'rain',
+          defaultRain: 64,
+          defaultSpeed: 110,
+          hasWater: false,
+          hasHighway: true,
+          hasTrees: false,
+          padChord: [130.81, 155.56, 196.0, 233.08, 293.66] // Cm9
+        },
+        {
+          id: 'sleeper',
+          name: 'Спальный экспресс',
+          skyTop: '#05070f',
+          skyMid: '#101624',
+          skyHorizon: '#2a2220',
+          domeA: 'rgba(245, 158, 66, 0.28)',
+          domeB: 'rgba(148, 163, 196, 0.16)',
+          streetGlow: 'rgba(255, 165, 62, 0.34)',
+          cloudLit: 'rgba(196, 156, 118, 0.15)',
+          cloudDark: 'rgba(10, 12, 18, 0.48)',
+          moonColor: '#fff4d6',
+          farTop: '#0e111b',
+          farBot: '#1c1d28',
+          midTop: '#0a0d15',
+          midBot: '#161722',
+          nearTop: '#06070c',
+          nearBot: '#0b0c12',
+          windowWarm: ['#ffcf70', '#ffab40', '#ffe8a8', '#ffd27d'],
+          windowCool: ['#b8dcff', '#e2effc', '#9ec5e8'],
+          neonSigns: ['#f59e0b', '#fb923c', '#38bdf8', '#ef4444'],
+          lampHex: '#ffb957',
+          lampRGB: [1.0, 0.72, 0.34],
+          fogTintRGB: [0.82, 0.85, 0.90],
+          cabinTintRGB: [1.0, 0.80, 0.56],
+          gradeTint: [1.05, 0.99, 0.94],
+          precipType: 'snow',
+          defaultRain: 48,
+          defaultSpeed: 88,
+          hasWater: false,
+          hasHighway: false,
+          hasTrees: true,
+          padChord: [110.0, 130.81, 164.81, 196.0, 246.94] // Am9
+        },
+        {
+          id: 'tokyo',
+          name: 'Токийская ветка',
+          skyTop: '#05040c',
+          skyMid: '#140c26',
+          skyHorizon: '#31142f',
+          domeA: 'rgba(244, 63, 94, 0.34)',
+          domeB: 'rgba(45, 212, 191, 0.28)',
+          streetGlow: 'rgba(255, 92, 140, 0.30)',
+          cloudLit: 'rgba(190, 96, 152, 0.17)',
+          cloudDark: 'rgba(10, 7, 20, 0.45)',
+          moonColor: '#ffe8ee',
+          farTop: '#120d22',
+          farBot: '#211534',
+          midTop: '#0b0817',
+          midBot: '#171029',
+          nearTop: '#06040c',
+          nearBot: '#0d0917',
+          windowWarm: ['#ffe8b0', '#ffcca8', '#fff5d6'],
+          windowCool: ['#7ef5e4', '#fda4af', '#e0f2fe', '#f0abfc'],
+          neonSigns: ['#fb7185', '#2dd4bf', '#f43f5e', '#34d399', '#fbbf24', '#38bdf8'],
+          lampHex: '#ff8ea3',
+          lampRGB: [1.0, 0.56, 0.65],
+          fogTintRGB: [0.85, 0.72, 0.84],
+          cabinTintRGB: [0.88, 0.92, 1.0],
+          gradeTint: [1.04, 0.96, 1.05],
+          precipType: 'rain',
+          defaultRain: 82,
+          defaultSpeed: 126,
+          hasWater: false,
+          hasHighway: true,
+          hasTrees: false,
+          padChord: [146.83, 174.61, 220.0, 261.63, 329.63] // Dm9
+        },
+        {
+          id: 'coastal',
+          name: 'Прибрежный мост',
+          skyTop: '#030812',
+          skyMid: '#081a2c',
+          skyHorizon: '#123447',
+          domeA: 'rgba(56, 189, 248, 0.26)',
+          domeB: 'rgba(45, 212, 191, 0.22)',
+          streetGlow: 'rgba(125, 211, 252, 0.22)',
+          cloudLit: 'rgba(92, 162, 198, 0.16)',
+          cloudDark: 'rgba(4, 12, 22, 0.42)',
+          moonColor: '#e6f6ff',
+          farTop: '#071524',
+          farBot: '#0e2438',
+          midTop: '#06111e',
+          midBot: '#0b1c2e',
+          nearTop: '#040a12',
+          nearBot: '#07111d',
+          windowWarm: ['#ffe69e', '#ffd07a', '#fff4d4'],
+          windowCool: ['#7dd3fc', '#5eead4', '#e0f2fe'],
+          neonSigns: ['#38bdf8', '#2dd4bf', '#fde047'],
+          lampHex: '#93e2ff',
+          lampRGB: [0.58, 0.89, 1.0],
+          fogTintRGB: [0.68, 0.85, 0.94],
+          cabinTintRGB: [0.85, 0.93, 1.0],
+          gradeTint: [0.92, 1.02, 1.08],
+          precipType: 'rain',
+          defaultRain: 36,
+          defaultSpeed: 76,
+          hasWater: true,
+          hasHighway: false,
+          hasTrees: false,
+          padChord: [116.54, 146.83, 174.61, 220.0, 261.63] // Bbmaj9
+        }
+      ];
+
+      const state = {
+        routeIndex: 0,
+        speed: 110,
+        rain: 0.64,
+        fogTarget: 0.52,
+        volTrain: 0.72,
+        volRain: 0.58,
+        volPad: 0.46,
+        soundOn: false,
+        showClock: true,
+        zenMode: false,
+        mobileTab: 'scene',
+        // Tunnel state machine
+        tunnelPhase: 0,
+        tunnelTimer: 24,
+        tunnelDuration: 0,
+        inTunnel: false,
+        // Dynamic light flash when streetlamp/tunnel lamp sweeps past window
+        lampFlash: 0,
+        lampFlashPos: 0.5,
+        lampFlashColor: [1.0, 0.84, 0.56],
+        // Pointer wiping
+        pointerDown: false,
+        lastPointerX: -999,
+        lastPointerY: -999
+      };
+
+      const displayCanvas = document.getElementById('sceneCanvas');
+
+      // Stage 1: High-detail Procedural Night World (Canvas2D offscreen)
+      const worldCanvas = document.createElement('canvas');
+      const wCtx = worldCanvas.getContext('2d', { alpha: false });
+
+      // Pre-rendered Sky + Moon + Clouds base
+      const skyCanvas = document.createElement('canvas');
+      const skyCtx = skyCanvas.getContext('2d');
+
+      // Stage 2A: Interactive Condensation Mask (alpha = frost amount)
+      const fogCanvas = document.createElement('canvas');
+      const fogCtx = fogCanvas.getContext('2d');
+
+      // Stage 2B: Dynamic 3D Raindrop Normal-Map Canvas (RG = normal, B = dome height)
+      const dropCanvas = document.createElement('canvas');
+      const dropCtx = dropCanvas.getContext('2d', { alpha: false });
+
+      // Water reflection scratch buffer for coastal route
+      const reflCanvas = document.createElement('canvas');
+      const reflCtx = reflCanvas.getContext('2d');
+
+      // Pre-rendered 3D optical normal sprites for raindrops (circular + teardrop)
+      const roundDropSprite = buildDropNormalSprite(64, false);
+      const tearDropSprite = buildDropNormalSprite(64, true);
+
+      // Soft glow sprite cache
+      const glowCache = new Map();
+
+      let W = 1280, H = 720, DPR = 1;
+      let SW = 960, SH = 540; // World scene resolution (fast upload to GPU, super crisp)
+      let DW = 640, DH = 360; // Drop normal map resolution
+      let FW = 480, FH = 270; // Fog mask resolution
+
+      // Scene pools
+      let stars = [];
+      let cloudPuffs = [];
+      let farBuildings = [];
+      let midBuildings = [];
+      let nearBuildings = [];
+      let highwayCars = [];
+      let trackTrees = [];
+      let poles = [];
+      let tunnelRibs = [];
+      let extPrecip = [];
+      let staticDrops = [];
+      let heroDrops = [];
+      let trailBeads = [];
+
+      function currentRoute() { return ROUTES[state.routeIndex]; }
+      function rand(min, max) { return min + Math.random() * (max - min); }
+      function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+      // =========================================================================
+      // 2. PRE-RENDERED 3D RAINDROP NORMAL-MAP SPRITES & GLOW SPRITES
+      // =========================================================================
+      function buildDropNormalSprite(size, isTeardrop) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        const img = g.createImageData(size, size);
+        const data = img.data;
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            let nx = (x / (size - 1)) * 2 - 1;
+            let ny = (y / (size - 1)) * 2 - 1;
+
+            // Teardrop elongation: narrower top, fuller heavy bottom
+            if (isTeardrop) {
+              const taper = 1.0 - Math.max(0, -ny) * 0.42;
+              nx = nx / Math.max(0.32, taper);
+              ny = ny * 0.95 - 0.04;
+            }
+
+            const r2 = nx * nx + ny * ny;
+            const idx = (y * size + x) * 4;
+            if (r2 < 1.0) {
+              const r = Math.sqrt(r2);
+              // Realistic convex water lens dome profile
+              const z = Math.sqrt(Math.max(0, 1.0 - r2));
+              // Smooth edge feathering so normal blends seamlessly into neutral (128,128,0)
+              const edge = clamp((1.0 - r) * 5.2, 0, 1);
+              const smoothEdge = edge * edge * (3 - 2 * edge);
+              // Emphasize curvature toward the edge like a real meniscus
+              const curve = Math.pow(r, 0.72) / (r + 0.0001);
+              const sx = clamp(nx * curve, -1, 1);
+              const sy = clamp(ny * curve, -1, 1);
+
+              data[idx]     = Math.round(128 + sx * 127);
+              data[idx + 1] = Math.round(128 + sy * 127);
+              data[idx + 2] = Math.round(clamp(z * 1.15, 0, 1) * 255);
+              data[idx + 3] = Math.round(smoothEdge * 255);
+            } else {
+              data[idx] = 128;
+              data[idx + 1] = 128;
+              data[idx + 2] = 0;
+              data[idx + 3] = 0;
+            }
+          }
+        }
+        g.putImageData(img, 0, 0);
+        return c;
+      }
+
+      function getGlowSprite(color) {
+        if (glowCache.has(color)) return glowCache.get(color);
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const g = c.getContext('2d');
+        const rad = g.createRadialGradient(32, 32, 1, 32, 32, 31);
+        rad.addColorStop(0, '#ffffff');
+        rad.addColorStop(0.18, color);
+        rad.addColorStop(0.48, color + '55');
+        rad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = rad;
+        g.fillRect(0, 0, 64, 64);
+        glowCache.set(color, c);
+        return c;
+      }
+
+      // =========================================================================
+      // 3. WEBGL OPTICAL GLASS, FROSTED BOKEH & CINEMATIC POST-FX PIPELINE
+      // =========================================================================
+      let gl = null;
+      let webglReady = false;
+      const glRes = {};
+
+      const VS_QUAD = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      // Fast smooth dual-step Kawase blur pass for genuine optical frosted glass & bokeh
+      const FS_BLUR = `
+        precision mediump float;
+        varying vec2 vUv;
+        uniform sampler2D uTex;
+        uniform vec2 uTexel;
+        uniform float uOffset;
+        void main() {
+          vec2 o = uTexel * uOffset;
+          vec4 c = texture2D(uTex, vUv) * 0.20;
+          c += texture2D(uTex, vUv + vec2( o.x,  o.y)) * 0.14;
+          c += texture2D(uTex, vUv + vec2(-o.x,  o.y)) * 0.14;
+          c += texture2D(uTex, vUv + vec2( o.x, -o.y)) * 0.14;
+          c += texture2D(uTex, vUv + vec2(-o.x, -o.y)) * 0.14;
+          c += texture2D(uTex, vUv + vec2( o.x * 1.8, 0.0)) * 0.06;
+          c += texture2D(uTex, vUv + vec2(-o.x * 1.8, 0.0)) * 0.06;
+          c += texture2D(uTex, vUv + vec2(0.0,  o.y * 1.8)) * 0.06;
+          c += texture2D(uTex, vUv + vec2(0.0, -o.y * 1.8)) * 0.06;
+          gl_FragColor = c;
+        }
+      `;
+
+      // Main Photorealistic Glass Compositor Shader
+      const FS_COMPOSITE = `
+        precision highp float;
+        varying vec2 vUv;
+
+        uniform sampler2D uScene;
+        uniform sampler2D uBlur;
+        uniform sampler2D uFog;
+        uniform sampler2D uDrop;
+
+        uniform vec2 uResolution;
+        uniform float uTime;
+        uniform float uFogStrength;
+        uniform float uTunnel;
+        uniform float uLampFlash;
+        uniform float uLampFlashPos;
+        uniform vec3 uLampColor;
+        uniform vec3 uFogTint;
+        uniform vec3 uCabinTint;
+        uniform vec3 uGradeTint;
+        uniform float uSway;
+
+        float hash12(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+
+        float valueNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash12(i + vec2(0.0, 0.0)), hash12(i + vec2(1.0, 0.0)), u.x),
+            mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        // Rounded box SDF for sculpted train window bezel
+        float sdRoundBox(vec2 p, vec2 b, float r) {
+          vec2 q = abs(p) - b + r;
+          return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+        }
+
+        void main() {
+          // Flip Y to match Canvas2D top-down coordinates
+          vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
+          float aspect = uResolution.x / max(1.0, uResolution.y);
+
+          // Sample interactive condensation mask & 3D raindrop normal map
+          float rawFog = texture2D(uFog, uv).a;
+          vec4 dropData = texture2D(uDrop, uv);
+          vec2 dropN = (dropData.rg - 0.5) * 2.0;
+          float dropH = dropData.b;
+          float dropMask = smoothstep(0.03, 0.14, dropH);
+
+          // Fine frosted condensation crystal micro-grain
+          float frostGrain = valueNoise(uv * vec2(aspect * 155.0, 155.0)) * 0.55
+                           + valueNoise(uv * vec2(aspect * 380.0, 380.0)) * 0.45;
+          float frost = clamp(rawFog * uFogStrength * (0.76 + 0.36 * frostGrain), 0.0, 1.0);
+          // Drops & wiped streaks stay optically sharp
+          float effectiveFrost = frost * (1.0 - dropMask * 0.92);
+
+          // Subtle micro-scatter distortion on frosted areas
+          vec2 frostJitter = (vec2(frostGrain, valueNoise(uv * 220.0 + 17.3)) - 0.5) * 0.0045 * effectiveFrost;
+
+          // Optical water-lens refraction inside raindrops (inverted focal magnification + subtle CA)
+          vec2 refractOffset = -dropN * vec2(0.042 / max(0.7, aspect), 0.042) * dropMask;
+          vec2 sampleUv = clamp(uv + refractOffset + frostJitter, 0.002, 0.998);
+
+          // Crisp world sample (with tiny chromatic dispersion inside big drops)
+          vec3 sharpCol;
+          if (dropMask > 0.05) {
+            vec2 ca = refractOffset * 0.095;
+            sharpCol.r = texture2D(uScene, clamp(sampleUv + ca, 0.002, 0.998)).r;
+            sharpCol.g = texture2D(uScene, sampleUv).g;
+            sharpCol.b = texture2D(uScene, clamp(sampleUv - ca, 0.002, 0.998)).b;
+          } else {
+            sharpCol = texture2D(uScene, sampleUv).rgb;
+          }
+
+          // Smooth frosted bokeh sample
+          vec3 blurCol = texture2D(uBlur, clamp(uv + frostJitter * 1.8, 0.002, 0.998)).rgb;
+
+          // Combine sharp view + frosted bokeh glass
+          vec3 col = mix(sharpCol, blurCol * 1.12, smoothstep(0.02, 0.82, effectiveFrost));
+
+          // Subtle milky backlit glow on frosted condensation
+          float bokehLuma = dot(blurCol, vec3(0.299, 0.587, 0.114));
+          col += uFogTint * effectiveFrost * (0.045 + bokehLuma * 0.24);
+
+          // Soft anamorphic bloom/halation around bright lights
+          vec3 bloom = max(blurCol - vec3(0.22), vec3(0.0));
+          col += bloom * (0.42 + effectiveFrost * 0.25);
+
+          // Raindrop optical shading: Fresnel dark rim + crisp top-left specular + passing lamp catchlight
+          if (dropMask > 0.01) {
+            float rim = smoothstep(0.45, 0.96, length(dropN));
+            // Subtle dark internal edge shadow (gives physical 3D bead weight)
+            col *= mix(1.0, 0.72, rim * dropMask * 0.85);
+            // Bright refracted caustics on bottom belly of the droplet
+            float bottomGlow = smoothstep(0.15, 0.85, dropN.y) * (1.0 - rim * 0.45);
+            col += (blurCol * 0.65 + uLampColor * 0.12) * bottomGlow * dropMask * 0.55;
+
+            // Primary cool moonlight/sky specular dot
+            vec3 normal3 = normalize(vec3(dropN * 1.25, max(0.18, dropH)));
+            vec3 lightDir1 = normalize(vec3(-0.42, -0.58, 0.70));
+            float spec1 = pow(max(dot(normal3, lightDir1), 0.0), 26.0);
+            col += vec3(0.88, 0.94, 1.0) * spec1 * dropMask * 0.58;
+
+            // Dynamic sweeping streetlamp / tunnel lamp reflection on droplets
+            vec3 lightDir2 = normalize(vec3((uLampFlashPos - uv.x) * 2.2, -0.15, 0.55));
+            float spec2 = pow(max(dot(normal3, lightDir2), 0.0), 14.0);
+            col += uLampColor * spec2 * dropMask * uLampFlash * 1.25;
+          }
+
+          // Dynamic passing streetlamp / tunnel light wash across damp glass
+          float flashDist = abs(uv.x - uLampFlashPos);
+          float flashGlow = exp(-flashDist * 3.8) * uLampFlash;
+          col += uLampColor * flashGlow * (0.045 + effectiveFrost * 0.14);
+
+          // Ghostly train cabin interior reflection (stronger in tunnels & against dark upper sky)
+          float darkOutside = clamp(1.0 - dot(col, vec3(0.4, 0.5, 0.4)) * 2.1, 0.0, 1.0);
+          float reflMask = (0.045 + uTunnel * 0.16) * (0.4 + 0.6 * darkOutside) * (1.0 - effectiveFrost * 0.55);
+          // Warm diffused cabin ceiling LED strips reflected faintly near upper glass
+          float stripY = exp(-pow((uv.y - 0.16 - uSway * 0.002) * 14.0, 2.0));
+          float stripPattern = smoothstep(0.35, 0.75, sin(uv.x * 16.0) * 0.5 + 0.5);
+          float diagGlassSheen = smoothstep(0.0, 0.5, 1.0 - abs((uv.x * 0.7 + uv.y * 0.9) - 0.65)) * 0.25;
+          col += uCabinTint * (stripY * stripPattern * 0.38 + diagGlassSheen * 0.18) * reflMask;
+
+          // Subtle cinematic color grading & filmic soft roll-off (ACES-like curve)
+          col *= uGradeTint;
+          col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+
+          // Sculpted 3D Train Window Frame, Rubber Seal & Inner Sill
+          vec2 pxPos = (uv - 0.5) * uResolution;
+          float framePadX = clamp(uResolution.x * 0.022, 12.0, 32.0);
+          float framePadTop = clamp(uResolution.y * 0.024, 12.0, 28.0);
+          float framePadBot = clamp(uResolution.y * 0.034, 18.0, 42.0);
+          float cornerR = clamp(min(uResolution.x, uResolution.y) * 0.042, 18.0, 42.0);
+
+          vec2 boxCenter = vec2(0.0, (framePadTop - framePadBot) * 0.5);
+          vec2 boxHalf = vec2(uResolution.x * 0.5 - framePadX, (uResolution.y - framePadTop - framePadBot) * 0.5);
+          float dFrame = sdRoundBox(pxPos - boxCenter, boxHalf, cornerR);
+
+          // Soft ambient occlusion shadow cast by window recess onto the glass edges
+          float innerShadow = smoothstep(-28.0, 0.0, dFrame);
+          col *= mix(1.0, 0.52, innerShadow * innerShadow);
+
+          // Subtle rubber gasket bevel & metallic catchlight
+          if (dFrame > -2.0) {
+            float gasketMask = smoothstep(-2.0, 2.0, dFrame);
+            // Rubber seal base color with faint cabin light & passing lamp glint on the bevel
+            vec3 frameCol = vec3(0.016, 0.018, 0.026);
+            float bevelLip = exp(-pow((dFrame - 2.2) * 0.45, 2.0));
+            float outerTrim = smoothstep(8.0, 14.0, dFrame);
+            // Subtle bottom windowsill highlight
+            float sillLight = smoothstep(0.35, 0.85, uv.y) * smoothstep(2.0, 12.0, dFrame);
+            frameCol += (uCabinTint * 0.065 + uLampColor * uLampFlash * 0.16) * bevelLip;
+            frameCol += vec3(0.018, 0.020, 0.028) * outerTrim;
+            frameCol += uCabinTint * 0.035 * sillLight;
+            col = mix(col, frameCol, gasketMask);
+          }
+
+          // Subtle natural vignette & fine 35mm night film grain
+          vec2 vigUv = (uv - 0.5) * vec2(1.12, 1.08);
+          col *= clamp(1.0 - dot(vigUv, vigUv) * 0.42, 0.58, 1.0);
+          float grain = (hash12(gl_FragCoord.xy + fract(uTime * 13.7) * 97.0) - 0.5) * 0.026;
+          col += grain;
+
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      function compileShader(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.warn('Shader error:', gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      }
+
+      function createProgram(vsSrc, fsSrc) {
+        const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+        const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+        if (!vs || !fs) return null;
+        const p = gl.createProgram();
+        gl.attachShader(p, vs);
+        gl.attachShader(p, fs);
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+          console.warn('Program link error:', gl.getProgramInfoLog(p));
+          return null;
+        }
+        return p;
+      }
+
+      function createTexture() {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        return tex;
+      }
+
+      function createFBO(w, h) {
+        const tex = createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        const fbo = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return { fbo, tex, w, h };
+      }
+
+      function initWebGL() {
+        try {
+          gl = displayCanvas.getContext('webgl', {
+            antialias: false,
+            alpha: false,
+            depth: false,
+            stencil: false,
+            preserveDrawingBuffer: true
+          }) || displayCanvas.getContext('experimental-webgl', {
+            antialias: false,
+            alpha: false,
+            preserveDrawingBuffer: true
+          });
+          if (!gl) return false;
+
+          const blurProg = createProgram(VS_QUAD, FS_BLUR);
+          const compProg = createProgram(VS_QUAD, FS_COMPOSITE);
+          if (!blurProg || !compProg) return false;
+
+          const quadBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+            -1, -1, 1, -1, -1, 1,
+            -1,  1, 1, -1,  1, 1
+          ]), gl.STATIC_DRAW);
+
+          glRes.quadBuf = quadBuf;
+          glRes.blurProg = blurProg;
+          glRes.compProg = compProg;
+
+          glRes.blurLocs = {
+            aPos: gl.getAttribLocation(blurProg, 'aPos'),
+            uTex: gl.getUniformLocation(blurProg, 'uTex'),
+            uTexel: gl.getUniformLocation(blurProg, 'uTexel'),
+            uOffset: gl.getUniformLocation(blurProg, 'uOffset')
+          };
+
+          glRes.compLocs = {
+            aPos: gl.getAttribLocation(compProg, 'aPos'),
+            uScene: gl.getUniformLocation(compProg, 'uScene'),
+            uBlur: gl.getUniformLocation(compProg, 'uBlur'),
+            uFog: gl.getUniformLocation(compProg, 'uFog'),
+            uDrop: gl.getUniformLocation(compProg, 'uDrop'),
+            uResolution: gl.getUniformLocation(compProg, 'uResolution'),
+            uTime: gl.getUniformLocation(compProg, 'uTime'),
+            uFogStrength: gl.getUniformLocation(compProg, 'uFogStrength'),
+            uTunnel: gl.getUniformLocation(compProg, 'uTunnel'),
+            uLampFlash: gl.getUniformLocation(compProg, 'uLampFlash'),
+            uLampFlashPos: gl.getUniformLocation(compProg, 'uLampFlashPos'),
+            uLampColor: gl.getUniformLocation(compProg, 'uLampColor'),
+            uFogTint: gl.getUniformLocation(compProg, 'uFogTint'),
+            uCabinTint: gl.getUniformLocation(compProg, 'uCabinTint'),
+            uGradeTint: gl.getUniformLocation(compProg, 'uGradeTint'),
+            uSway: gl.getUniformLocation(compProg, 'uSway')
+          };
+
+          glRes.sceneTex = createTexture();
+          glRes.fogTex = createTexture();
+          glRes.dropTex = createTexture();
+          glRes.blurA = null;
+          glRes.blurB = null;
+
+          webglReady = true;
+          return true;
+        } catch (e) {
+          console.warn('WebGL init fallback:', e);
+          return false;
+        }
+      }
+
+      function resizeBlurFBOs() {
+        if (!webglReady) return;
+        const bw = Math.max(64, Math.floor(SW * 0.35));
+        const bh = Math.max(64, Math.floor(SH * 0.35));
+        if (glRes.blurA) {
+          gl.deleteFramebuffer(glRes.blurA.fbo);
+          gl.deleteTexture(glRes.blurA.tex);
+          gl.deleteFramebuffer(glRes.blurB.fbo);
+          gl.deleteTexture(glRes.blurB.tex);
+        }
+        glRes.blurA = createFBO(bw, bh);
+        glRes.blurB = createFBO(bw, bh);
+      }
+
+      function renderWebGLPass(timeSec, swayY) {
+        const r = currentRoute();
+        const cw = displayCanvas.width;
+        const ch = displayCanvas.height;
+
+        // Upload live Scene, Fog Mask, and Raindrop Normal Map textures
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, glRes.sceneTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, worldCanvas);
+
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, glRes.fogTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fogCanvas);
+
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, glRes.dropTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dropCanvas);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, glRes.quadBuf);
+
+        // Multi-pass Kawase Blur -> smooth optical frosted bokeh texture
+        const bA = glRes.blurA;
+        const bB = glRes.blurB;
+        gl.useProgram(glRes.blurProg);
+        gl.enableVertexAttribArray(glRes.blurLocs.aPos);
+        gl.vertexAttribPointer(glRes.blurLocs.aPos, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform1i(glRes.blurLocs.uTex, 0);
+
+        // Pass 1: Scene -> blurA
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bA.fbo);
+        gl.viewport(0, 0, bA.w, bA.h);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, glRes.sceneTex);
+        gl.uniform2f(glRes.blurLocs.uTexel, 1.0 / SW, 1.0 / SH);
+        gl.uniform1f(glRes.blurLocs.uOffset, 2.2);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        // Pass 2: blurA -> blurB
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bB.fbo);
+        gl.viewport(0, 0, bB.w, bB.h);
+        gl.bindTexture(gl.TEXTURE_2D, bA.tex);
+        gl.uniform2f(glRes.blurLocs.uTexel, 1.0 / bA.w, 1.0 / bA.h);
+        gl.uniform1f(glRes.blurLocs.uOffset, 2.0);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        // Pass 3: blurB -> blurA (creamy wide bokeh)
+        gl.bindFramebuffer(gl.FRAMEBUFFER, bA.fbo);
+        gl.viewport(0, 0, bA.w, bA.h);
+        gl.bindTexture(gl.TEXTURE_2D, bB.tex);
+        gl.uniform2f(glRes.blurLocs.uTexel, 1.0 / bB.w, 1.0 / bB.h);
+        gl.uniform1f(glRes.blurLocs.uOffset, 3.2);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        // Final Optical Glass Composite Pass -> Screen
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, cw, ch);
+        gl.useProgram(glRes.compProg);
+        gl.enableVertexAttribArray(glRes.compLocs.aPos);
+        gl.vertexAttribPointer(glRes.compLocs.aPos, 2, gl.FLOAT, false, 0, 0);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, glRes.sceneTex);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, bA.tex);
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, glRes.fogTex);
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, glRes.dropTex);
+
+        const L = glRes.compLocs;
+        gl.uniform1i(L.uScene, 0);
+        gl.uniform1i(L.uBlur, 1);
+        gl.uniform1i(L.uFog, 2);
+        gl.uniform1i(L.uDrop, 3);
+        gl.uniform2f(L.uResolution, cw, ch);
+        gl.uniform1f(L.uTime, timeSec);
+        gl.uniform1f(L.uFogStrength, clamp(state.fogTarget * 1.18, 0.0, 1.0));
+        gl.uniform1f(L.uTunnel, state.tunnelPhase);
+        gl.uniform1f(L.uLampFlash, state.lampFlash);
+        gl.uniform1f(L.uLampFlashPos, state.lampFlashPos);
+        gl.uniform3fv(L.uLampColor, state.lampFlashColor);
+        gl.uniform3fv(L.uFogTint, r.fogTintRGB);
+        gl.uniform3fv(L.uCabinTint, r.cabinTintRGB);
+        gl.uniform3fv(L.uGradeTint, r.gradeTint);
+        gl.uniform1f(L.uSway, swayY);
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+
+      // =========================================================================
+      // 4. HIGH-DETAIL PROCEDURAL NIGHT WORLD GENERATOR
+      // =========================================================================
+      function buildSkyCache() {
+        const r = currentRoute();
+        skyCanvas.width = SW;
+        skyCanvas.height = SH;
+        const horizonY = r.hasWater ? SH * 0.56 : SH * 0.72;
+
+        // Deep realistic night sky gradient
+        const grad = skyCtx.createLinearGradient(0, 0, 0, horizonY);
+        grad.addColorStop(0, r.skyTop);
+        grad.addColorStop(0.54, r.skyMid);
+        grad.addColorStop(1, r.skyHorizon);
+        skyCtx.fillStyle = grad;
+        skyCtx.fillRect(0, 0, SW, SH);
+
+        // City light pollution domes
+        const d1 = skyCtx.createRadialGradient(SW * 0.30, horizonY, 8, SW * 0.30, horizonY, SW * 0.58);
+        d1.addColorStop(0, r.domeA);
+        d1.addColorStop(0.55, r.domeA.replace(/[\d.]+\)$/, '0.09)'));
+        d1.addColorStop(1, 'rgba(0,0,0,0)');
+        skyCtx.fillStyle = d1;
+        skyCtx.fillRect(0, 0, SW, horizonY + 80);
+
+        const d2 = skyCtx.createRadialGradient(SW * 0.78, horizonY, 8, SW * 0.78, horizonY, SW * 0.50);
+        d2.addColorStop(0, r.domeB);
+        d2.addColorStop(1, 'rgba(0,0,0,0)');
+        skyCtx.fillStyle = d2;
+        skyCtx.fillRect(0, 0, SW, horizonY + 80);
+
+        // Realistic Moon with atmospheric scattering corona & soft lunar maria shading
+        const moonX = SW * 0.75;
+        const moonY = SH * 0.18;
+        const moonR = Math.max(10, Math.min(22, SW * 0.02));
+
+        const outerHalo = skyCtx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 7.5);
+        outerHalo.addColorStop(0, r.moonColor + '44');
+        outerHalo.addColorStop(0.25, r.moonColor + '1a');
+        outerHalo.addColorStop(0.6, r.moonColor + '08');
+        outerHalo.addColorStop(1, 'rgba(0,0,0,0)');
+        skyCtx.fillStyle = outerHalo;
+        skyCtx.beginPath();
+        skyCtx.arc(moonX, moonY, moonR * 7.5, 0, Math.PI * 2);
+        skyCtx.fill();
+
+        skyCtx.save();
+        skyCtx.beginPath();
+        skyCtx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+        skyCtx.clip();
+
+        skyCtx.fillStyle = r.moonColor;
+        skyCtx.fillRect(moonX - moonR, moonY - moonR, moonR * 2, moonR * 2);
+
+        // Subtle realistic moon surface craters / maria
+        skyCtx.fillStyle = 'rgba(40, 52, 78, 0.16)';
+        skyCtx.beginPath();
+        skyCtx.arc(moonX - moonR * 0.25, moonY - moonR * 0.12, moonR * 0.36, 0, Math.PI * 2);
+        skyCtx.arc(moonX + moonR * 0.28, moonY + moonR * 0.18, moonR * 0.30, 0, Math.PI * 2);
+        skyCtx.arc(moonX + moonR * 0.05, moonY - moonR * 0.35, moonR * 0.22, 0, Math.PI * 2);
+        skyCtx.fill();
+
+        // Soft gibbous shadow edge
+        const moonShade = skyCtx.createRadialGradient(moonX + moonR * 0.3, moonY - moonR * 0.15, moonR * 0.1, moonX, moonY, moonR * 1.15);
+        moonShade.addColorStop(0, 'rgba(0,0,0,0)');
+        moonShade.addColorStop(0.75, 'rgba(8, 12, 24, 0.12)');
+        moonShade.addColorStop(1, 'rgba(6, 8, 18, 0.42)');
+        skyCtx.fillStyle = moonShade;
+        skyCtx.fillRect(moonX - moonR, moonY - moonR, moonR * 2, moonR * 2);
+        skyCtx.restore();
+
+        // Ground or dark bay base below horizon
+        if (r.hasWater) {
+          const wg = skyCtx.createLinearGradient(0, horizonY, 0, SH);
+          wg.addColorStop(0, '#071c2d');
+          wg.addColorStop(0.35, '#04111c');
+          wg.addColorStop(1, '#02060c');
+          skyCtx.fillStyle = wg;
+          skyCtx.fillRect(0, horizonY, SW, SH - horizonY);
+        } else {
+          skyCtx.fillStyle = r.nearTop;
+          skyCtx.fillRect(0, horizonY, SW, SH - horizonY);
+        }
+      }
+
+      function initStarsAndClouds() {
+        stars = [];
+        const count = Math.min(95, Math.floor((SW * SH) / 9000) + 35);
+        for (let i = 0; i < count; i++) {
+          const yFrac = Math.pow(Math.random(), 1.4) * 0.48;
+          stars.push({
+            x: Math.random() * SW,
+            y: yFrac * SH,
+            r: rand(0.5, 1.35),
+            phase: Math.random() * Math.PI * 2,
+            speed: rand(0.5, 1.8),
+            tint: Math.random() < 0.25 ? '#bfdbfe' : (Math.random() < 0.2 ? '#fef08a' : '#f1f5f9')
+          });
+        }
+
+        // Volumetric cloud banks (multi-puff silhouettes lit from beneath by city glow)
+        cloudPuffs = [];
+        for (let i = 0; i < 9; i++) {
+          const baseW = rand(150, 320);
+          const subPuffs = [];
+          const n = 4 + Math.floor(Math.random() * 4);
+          for (let j = 0; j < n; j++) {
+            subPuffs.push({
+              ox: (j / (n - 1) - 0.5) * baseW * 0.72 + rand(-18, 18),
+              oy: rand(-14, 10),
+              rx: rand(38, 84),
+              ry: rand(14, 30)
+            });
+          }
+          cloudPuffs.push({
+            x: rand(-120, SW + 180),
+            y: rand(SH * 0.08, SH * 0.38),
+            w: baseW,
+            speed: rand(3, 11),
+            puffs: subPuffs
+          });
+        }
+      }
+
+      function createFarBuilding(x) {
+        const r = currentRoute();
+        const isTower = Math.random() < 0.13;
+        const w = isTower ? rand(18, 34) : rand(38, 96);
+        const h = isTower
+          ? rand(SH * 0.28, SH * 0.44)
+          : (r.hasWater ? rand(SH * 0.08, SH * 0.21) : rand(SH * 0.14, SH * 0.34));
+
+        const stepped = !isTower && Math.random() < 0.45;
+        const stepW = w * rand(0.45, 0.72);
+        const stepH = rand(10, 28);
+
+        const litDots = [];
+        const cols = Math.floor(w / 7);
+        const rows = Math.floor(h / 9);
+        for (let c = 1; c < cols; c++) {
+          for (let rw = 1; rw < rows; rw++) {
+            if (Math.random() < 0.24) {
+              const isWarm = Math.random() < (r.id === 'sleeper' ? 0.78 : 0.52);
+              litDots.push({
+                dx: c * 7,
+                dy: rw * 9,
+                w: rand(2, 4),
+                h: 2.2,
+                color: pick(isWarm ? r.windowWarm : r.windowCool),
+                alpha: rand(0.22, 0.62)
+              });
+            }
+          }
+        }
+        return {
+          x, w, h, isTower, stepped, stepW, stepH,
+          beacon: isTower || Math.random() < 0.26,
+          beaconPhase: Math.random() * Math.PI * 2,
+          litDots
+        };
+      }
+
+      function createMidBuilding(x) {
+        const r = currentRoute();
+        if (!r.hasWater && Math.random() < 0.10) {
+          return { x, w: 62, h: rand(SH * 0.22, SH * 0.34), kind: 'pylon', gap: rand(42, 95) };
+        }
+        if (r.hasWater && Math.random() < 0.36) {
+          return { x, w: rand(165, 250), h: rand(SH * 0.11, SH * 0.19), kind: 'bridge', gap: rand(30, 85) };
+        }
+
+        const isPanelka = r.id === 'sleeper';
+        const w = isPanelka ? rand(100, 175) : rand(64, 138);
+        const h = r.hasWater
+          ? rand(SH * 0.09, SH * 0.20)
+          : (isPanelka ? rand(SH * 0.22, SH * 0.37) : rand(SH * 0.19, SH * 0.43));
+
+        const winW = isPanelka ? 8 : 6.5;
+        const winH = isPanelka ? 9 : 8.5;
+        const padX = isPanelka ? 14 : 11.5;
+        const padY = isPanelka ? 15 : 13.5;
+
+        const windows = [];
+        const cols = Math.max(2, Math.floor((w - 14) / padX));
+        const rows = Math.max(2, Math.floor((h - 20) / padY));
+        const litProb = r.id === 'tokyo' ? 0.56 : (isPanelka ? 0.42 : 0.45);
+
+        for (let c = 0; c < cols; c++) {
+          for (let rw = 0; rw < rows; rw++) {
+            if (Math.random() < litProb) {
+              const warmBias = isPanelka ? 0.80 : (r.id === 'tokyo' ? 0.46 : 0.56);
+              const isWarm = Math.random() < warmBias;
+              const isTv = !isWarm && Math.random() < 0.14;
+              const blindSplit = Math.random() < 0.32 ? rand(0.35, 0.7) : 1.0;
+              windows.push({
+                dx: 8 + c * padX,
+                dy: 12 + rw * padY,
+                w: winW,
+                h: winH * blindSplit,
+                color: isTv ? '#60c8ff' : pick(isWarm ? r.windowWarm : r.windowCool),
+                alpha: rand(0.45, 0.96),
+                flicker: isTv ? rand(3, 8) : 0,
+                phase: Math.random() * Math.PI * 2
+              });
+            }
+          }
+        }
+
+        // Architectural roof details (AC units, elevator penthouse, antenna)
+        const roofBoxes = [];
+        const rbCount = 1 + Math.floor(Math.random() * 3);
+        for (let k = 0; k < rbCount; k++) {
+          roofBoxes.push({
+            dx: rand(4, Math.max(6, w - 24)),
+            w: rand(10, 26),
+            h: rand(5, 14)
+          });
+        }
+
+        // Realistic neon signs / illuminated storefronts
+        const hasSign = Math.random() < (r.id === 'tokyo' ? 0.78 : (r.id === 'metro' ? 0.48 : 0.15));
+        let sign = null;
+        if (hasSign) {
+          const vertical = r.id === 'tokyo' ? Math.random() < 0.72 : Math.random() < 0.35;
+          sign = {
+            vertical,
+            dx: rand(6, Math.max(10, w - 18)),
+            dy: rand(12, Math.max(18, h * 0.52)),
+            w: vertical ? rand(8, 12) : rand(24, Math.min(58, w * 0.58)),
+            h: vertical ? rand(32, Math.min(72, h * 0.48)) : rand(9, 14),
+            color: pick(r.neonSigns),
+            bars: 3 + Math.floor(Math.random() * 4)
+          };
+        }
+
+        const hasStorefront = !r.hasWater && Math.random() < (r.id === 'tokyo' ? 0.65 : 0.35);
+
+        return {
+          x, w, h, kind: 'building', isPanelka,
+          gap: rand(8, r.hasWater ? 75 : 32),
+          windows, roofBoxes, sign, hasStorefront,
+          storeColor: pick(r.windowWarm),
+          hasAntenna: Math.random() < 0.3
+        };
+      }
+
+      function createNearBuilding(x) {
+        const r = currentRoute();
+        // Occasional closer dark industrial wall / low station roof / dark warehouse
+        const w = rand(90, 210);
+        const h = rand(SH * 0.08, SH * 0.19);
+        const litStrip = Math.random() < 0.38;
+        return {
+          x, w, h,
+          gap: rand(120, 320),
+          litStrip,
+          stripColor: pick(r.neonSigns)
+        };
+      }
+
+      function initParallaxLayers() {
+        const r = currentRoute();
+        farBuildings = [];
+        let fx = -60;
+        while (fx < SW + 220) {
+          const b = createFarBuilding(fx);
+          farBuildings.push(b);
+          fx += b.w + rand(2, 16);
+        }
+
+        midBuildings = [];
+        let mx = -120;
+        while (mx < SW + 300) {
+          const b = createMidBuilding(mx);
+          midBuildings.push(b);
+          mx += b.w + b.gap;
+        }
+
+        nearBuildings = [];
+        let nx = 40;
+        while (nx < SW + 500) {
+          const b = createNearBuilding(nx);
+          nearBuildings.push(b);
+          nx += b.w + b.gap;
+        }
+
+        // Distant highway traffic (red taillights & warm headlights)
+        highwayCars = [];
+        for (let i = 0; i < 24; i++) {
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          highwayCars.push({
+            x: Math.random() * SW,
+            yOff: dir > 0 ? rand(-2, 1) : rand(2, 5),
+            dir,
+            speed: rand(24, 58) * dir,
+            len: rand(4, 11)
+          });
+        }
+
+        // Pine / birch silhouettes along tracks for Sleeper route
+        trackTrees = [];
+        for (let tx = -40; tx < SW + 240; tx += rand(28, 72)) {
+          trackTrees.push({
+            x: tx,
+            h: rand(SH * 0.14, SH * 0.30),
+            w: rand(22, 48),
+            kind: Math.random() < 0.65 ? 'pine' : 'bush'
+          });
+        }
+
+        // Catenary poles & lamps
+        poles = [];
+        const poleSpacing = Math.max(220, SW * 0.36);
+        for (let px = 0; px < SW + poleSpacing * 2; px += poleSpacing) {
+          poles.push({
+            x: px,
+            hasLamp: Math.random() < 0.68,
+            flashed: false
+          });
+        }
+
+        // Tunnel concrete ribs & sodium wall strip lamps
+        tunnelRibs = [];
+        for (let tx = 0; tx < SW + 360; tx += 140) {
+          tunnelRibs.push({
+            x: tx,
+            hasLamp: Math.random() < 0.48,
+            flashed: false
+          });
+        }
+      }
+
+      // =========================================================================
+      // 5. REALISTIC RAINDROP & CONDENSATION PHYSICS
+      // =========================================================================
+      function initPrecipitationAndDrops() {
+        extPrecip = [];
+        for (let i = 0; i < 120; i++) {
+          extPrecip.push({
+            x: Math.random() * SW,
+            y: Math.random() * SH,
+            len: rand(12, 34),
+            r: rand(1.0, 2.5),
+            speed: rand(0.65, 1.55),
+            alpha: rand(0.15, 0.48)
+          });
+        }
+
+        // Static micro-beads clinging to glass
+        staticDrops = [];
+        const sCount = Math.min(260, Math.floor((DW * DH) / 950) + 120);
+        for (let i = 0; i < sCount; i++) {
+          staticDrops.push({
+            x: Math.random() * DW,
+            y: Math.random() * DH,
+            r: rand(2.2, 6.2),
+            alive: true,
+            respawnTimer: 0
+          });
+        }
+
+        // Sliding heavy hero droplets that wobble, pause, accelerate & carve clear tracks in fog
+        heroDrops = [];
+        const hCount = 52;
+        for (let i = 0; i < hCount; i++) {
+          heroDrops.push(spawnHeroDrop(true));
+        }
+
+        trailBeads = [];
+      }
+
+      function spawnHeroDrop(randomY) {
+        return {
+          x: Math.random() * DW,
+          y: randomY ? Math.random() * DH : rand(-24, -4),
+          r: rand(6.5, 13.5),
+          vy: rand(18, 72),
+          vx: 0,
+          wobblePhase: Math.random() * Math.PI * 2,
+          wobbleFreq: rand(2.5, 6.0),
+          stalled: Math.random() < 0.35,
+          stallTimer: rand(0.25, 2.0),
+          beadAccum: 0
+        };
+      }
+
+      function resetFogLayer(initialAlpha) {
+        fogCanvas.width = FW;
+        fogCanvas.height = FH;
+        fogCtx.clearRect(0, 0, FW, FH);
+        if (initialAlpha > 0) {
+          fillFog(initialAlpha);
+        }
+      }
+
+      function fillFog(alpha) {
+        fogCtx.globalCompositeOperation = 'source-over';
+        fogCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        fogCtx.fillRect(0, 0, FW, FH);
+      }
+
+      function carveFogTrail(nx0, ny0, nx1, ny1, radiusNorm, strength) {
+        const fx0 = nx0 * FW, fy0 = ny0 * FH;
+        const fx1 = nx1 * FW, fy1 = ny1 * FH;
+        const rad = Math.max(1.5, radiusNorm * FW);
+        fogCtx.save();
+        fogCtx.globalCompositeOperation = 'destination-out';
+        fogCtx.strokeStyle = `rgba(0, 0, 0, ${strength})`;
+        fogCtx.lineWidth = rad * 2;
+        fogCtx.lineCap = 'round';
+        fogCtx.beginPath();
+        fogCtx.moveTo(fx0, fy0);
+        fogCtx.lineTo(fx1, fy1);
+        fogCtx.stroke();
+        fogCtx.restore();
+      }
+
+      function wipeGlassLine(x0, y0, x1, y1) {
+        const nx0 = x0 / W, ny0 = y0 / H;
+        const nx1 = x1 / W, ny1 = y1 / H;
+
+        const fx0 = nx0 * FW, fy0 = ny0 * FH;
+        const fx1 = nx1 * FW, fy1 = ny1 * FH;
+        const brushR = Math.max(18, Math.min(36, FW * 0.058));
+        const dist = Math.hypot(fx1 - fx0, fy1 - fy0);
+        const steps = Math.max(1, Math.ceil(dist / (brushR * 0.28)));
+
+        fogCtx.save();
+        fogCtx.globalCompositeOperation = 'destination-out';
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const cx = fx0 + (fx1 - fx0) * t;
+          const cy = fy0 + (fy1 - fy0) * t;
+          const g = fogCtx.createRadialGradient(cx, cy, brushR * 0.15, cx, cy, brushR);
+          g.addColorStop(0, 'rgba(0,0,0,0.94)');
+          g.addColorStop(0.58, 'rgba(0,0,0,0.48)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          fogCtx.fillStyle = g;
+          fogCtx.beginPath();
+          fogCtx.arc(cx, cy, brushR, 0, Math.PI * 2);
+          fogCtx.fill();
+        }
+        fogCtx.restore();
+
+        // Also sweep away raindrops under the finger
+        const dxCenter = nx1 * DW;
+        const dyCenter = ny1 * DH;
+        const clearR = Math.max(22, DW * 0.055);
+        const rSq = clearR * clearR;
+
+        for (let i = 0; i < heroDrops.length; i++) {
+          const d = heroDrops[i];
+          const dx = d.x - dxCenter, dy = d.y - dyCenter;
+          if (dx * dx + dy * dy < rSq) {
+            heroDrops[i] = spawnHeroDrop(false);
+          }
+        }
+        for (let i = 0; i < staticDrops.length; i++) {
+          const d = staticDrops[i];
+          if (!d.alive) continue;
+          const dx = d.x - dxCenter, dy = d.y - dyCenter;
+          if (dx * dx + dy * dy < rSq) {
+            d.alive = false;
+            d.respawnTimer = rand(3.0, 9.0);
+          }
+        }
+        for (let i = trailBeads.length - 1; i >= 0; i--) {
+          const b = trailBeads[i];
+          const dx = b.x - dxCenter, dy = b.y - dyCenter;
+          if (dx * dx + dy * dy < rSq) trailBeads.splice(i, 1);
+        }
+      }
+
+      function updateAndDrawDrops(dt, timeSec) {
+        // Fill neutral normal (128, 128, 0) = flat glass
+        dropCtx.fillStyle = 'rgb(128, 128, 0)';
+        dropCtx.fillRect(0, 0, DW, DH);
+
+        if (state.rain <= 0.01) return;
+
+        const r = currentRoute();
+        const isSnow = r.precipType === 'snow';
+        const effectiveRain = isSnow ? state.rain * 0.48 : state.rain;
+        const speedWind = -(state.speed * 0.032);
+
+        // 1. Static micro-beads
+        const activeStatic = Math.floor(staticDrops.length * clamp(effectiveRain * 1.1, 0.08, 1.0));
+        for (let i = 0; i < activeStatic; i++) {
+          const d = staticDrops[i];
+          if (!d.alive) {
+            d.respawnTimer -= dt * (0.4 + effectiveRain * 1.2);
+            if (d.respawnTimer <= 0) {
+              d.alive = true;
+              d.x = Math.random() * DW;
+              d.y = Math.random() * DH;
+              d.r = rand(2.2, 5.8);
+            }
+            continue;
+          }
+          const s = d.r * 2;
+          dropCtx.drawImage(roundDropSprite, d.x - d.r, d.y - d.r, s, s);
+        }
+
+        // 2. Micro trail beads left behind sliding drops (slowly evaporate/shrink)
+        for (let i = trailBeads.length - 1; i >= 0; i--) {
+          const b = trailBeads[i];
+          b.life -= dt;
+          if (b.life <= 0) {
+            trailBeads.splice(i, 1);
+            continue;
+          }
+          const scale = clamp(b.life / b.maxLife, 0.15, 1.0);
+          const rad = b.r * scale;
+          dropCtx.drawImage(roundDropSprite, b.x - rad, b.y - rad, rad * 2, rad * 2);
+        }
+
+        // 3. Heavy sliding hero drops
+        const activeHero = Math.floor(heroDrops.length * clamp(effectiveRain * 1.05, 0.06, 1.0));
+        for (let i = 0; i < activeHero; i++) {
+          const d = heroDrops[i];
+          const prevX = d.x;
+          const prevY = d.y;
+
+          if (d.stalled) {
+            d.stallTimer -= dt * (0.6 + effectiveRain);
+            if (d.stallTimer <= 0) {
+              d.stalled = false;
+              d.vy = rand(26, 84);
+            }
+          } else {
+            const accel = 1.0 + (d.r / 12.0) * 0.8;
+            d.y += d.vy * accel * (0.45 + effectiveRain * 0.85) * dt;
+            d.x += (Math.sin(timeSec * d.wobbleFreq + d.wobblePhase) * 9.5 + speedWind) * dt;
+
+            // Carve thin clear wet path through condensation!
+            if (state.fogTarget > 0.05) {
+              carveFogTrail(prevX / DW, prevY / DH, d.x / DW, d.y / DH, (d.r * 0.62) / DW, 0.55);
+            }
+
+            // Leave tiny shimmering beads along the wake
+            d.beadAccum += Math.hypot(d.x - prevX, d.y - prevY);
+            if (d.beadAccum > rand(9, 17) && trailBeads.length < 180) {
+              d.beadAccum = 0;
+              trailBeads.push({
+                x: prevX + rand(-1.5, 1.5),
+                y: prevY,
+                r: rand(1.6, Math.min(3.8, d.r * 0.34)),
+                life: rand(2.5, 5.5),
+                maxLife: 5.5
+              });
+            }
+
+            // Occasional stick-slip pause like real glass surface tension
+            if (Math.random() < 0.012) {
+              d.stalled = true;
+              d.stallTimer = rand(0.2, 1.3);
+            }
+          }
+
+          if (d.y > DH + 24 || d.x < -20 || d.x > DW + 20) {
+            heroDrops[i] = spawnHeroDrop(false);
+            continue;
+          }
+
+          const sprite = d.stalled ? roundDropSprite : tearDropSprite;
+          const drawW = d.r * 1.95;
+          const drawH = d.stalled ? d.r * 2.05 : d.r * 2.55;
+          dropCtx.drawImage(sprite, d.x - drawW * 0.5, d.y - drawH * 0.55, drawW, drawH);
+        }
+      }
+
+      // =========================================================================
+      // 6. WORLD SCENE RENDERER (MULTI-LAYER NIGHT ARCHITECTURE & ATMOSPHERE)
+      // =========================================================================
+      function renderWorldScene(dt, timeSec) {
+        const r = currentRoute();
+        const horizonY = r.hasWater ? SH * 0.56 : SH * 0.72;
+        const speedPx = state.speed * (SW / 285);
+
+        // 1. Pre-rendered Sky + Moon + Horizon Domes
+        wCtx.drawImage(skyCanvas, 0, 0, SW, SH);
+
+        // 2. Crisp Twinkling Stars
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const tw = 0.35 + 0.65 * Math.abs(Math.sin(timeSec * st.speed + st.phase));
+          wCtx.globalAlpha = tw * 0.72;
+          wCtx.fillStyle = st.tint;
+          wCtx.fillRect(st.x, st.y, st.r, st.r);
+        }
+        wCtx.globalAlpha = 1;
+
+        // 3. Layered Volumetric Night Clouds (underlit by city glow)
+        for (let i = 0; i < cloudPuffs.length; i++) {
+          const cl = cloudPuffs[i];
+          cl.x -= (cl.speed + speedPx * 0.012) * dt;
+          if (cl.x + cl.w < -100) cl.x = SW + rand(60, 180);
+
+          for (let j = 0; j < cl.puffs.length; j++) {
+            const p = cl.puffs[j];
+            const px = cl.x + p.ox;
+            const py = cl.y + p.oy;
+            // Warm/neon underbelly glow from city below
+            wCtx.fillStyle = r.cloudLit;
+            wCtx.beginPath();
+            wCtx.ellipse(px, py + 4, p.rx * 0.96, p.ry * 0.85, 0, 0, Math.PI * 2);
+            wCtx.fill();
+            // Dark cloud top
+            wCtx.fillStyle = r.cloudDark;
+            wCtx.beginPath();
+            wCtx.ellipse(px, py - 2, p.rx, p.ry * 0.92, 0, 0, Math.PI * 2);
+            wCtx.fill();
+          }
+        }
+
+        // 4. Far Skyline (Layer 1) with Aerial Perspective
+        const farVel = speedPx * 0.075;
+        for (let i = 0; i < farBuildings.length; i++) farBuildings[i].x -= farVel * dt;
+        if (farBuildings.length && farBuildings[0].x + farBuildings[0].w < -60) {
+          farBuildings.shift();
+          const last = farBuildings[farBuildings.length - 1];
+          farBuildings.push(createFarBuilding(last.x + last.w + rand(2, 16)));
+        }
+
+        const farGrad = wCtx.createLinearGradient(0, horizonY - SH * 0.42, 0, horizonY);
+        farGrad.addColorStop(0, r.farTop);
+        farGrad.addColorStop(1, r.farBot);
+
+        for (let i = 0; i < farBuildings.length; i++) {
+          const b = farBuildings[i];
+          const topY = horizonY - b.h;
+          wCtx.fillStyle = farGrad;
+          wCtx.fillRect(b.x, topY, b.w, b.h + 4);
+
+          if (b.stepped) {
+            wCtx.fillRect(b.x + (b.w - b.stepW) * 0.5, topY - b.stepH, b.stepW, b.stepH + 2);
+          }
+
+          if (b.isTower) {
+            const cx = b.x + b.w * 0.5;
+            wCtx.fillRect(cx - 1.5, topY - 42, 3, 42);
+            wCtx.fillRect(cx - 7, topY - 22, 14, 4);
+            wCtx.fillRect(cx - 5, topY - 12, 10, 3);
+          }
+
+          for (let j = 0; j < b.litDots.length; j++) {
+            const d = b.litDots[j];
+            wCtx.globalAlpha = d.alpha;
+            wCtx.fillStyle = d.color;
+            wCtx.fillRect(b.x + d.dx, topY + d.dy, d.w, d.h);
+          }
+          wCtx.globalAlpha = 1;
+
+          if (b.beacon) {
+            const pulse = 0.25 + 0.75 * Math.pow(Math.max(0, Math.sin(timeSec * 2.1 + b.beaconPhase)), 2);
+            const bx = b.x + b.w * 0.5;
+            const by = b.isTower ? topY - 44 : (b.stepped ? topY - b.stepH - 2 : topY - 2);
+            wCtx.globalAlpha = pulse;
+            wCtx.drawImage(getGlowSprite('#ff3b3b'), bx - 9, by - 9, 18, 18);
+            wCtx.globalAlpha = 1;
+          }
+        }
+
+        // Atmospheric depth haze separating Far Skyline from Midground City
+        const haze1 = wCtx.createLinearGradient(0, horizonY - SH * 0.22, 0, horizonY + 18);
+        haze1.addColorStop(0, 'rgba(0,0,0,0)');
+        haze1.addColorStop(0.75, r.domeA.replace(/[\d.]+\)$/, '0.16)'));
+        haze1.addColorStop(1, r.streetGlow);
+        wCtx.fillStyle = haze1;
+        wCtx.fillRect(0, horizonY - SH * 0.22, SW, SH * 0.22 + 18);
+
+        // 5. Midground City Architecture (Layer 2)
+        const midVel = speedPx * 0.30;
+        for (let i = 0; i < midBuildings.length; i++) midBuildings[i].x -= midVel * dt;
+        if (midBuildings.length && midBuildings[0].x + midBuildings[0].w < -140) {
+          midBuildings.shift();
+          const last = midBuildings[midBuildings.length - 1];
+          midBuildings.push(createMidBuilding(last.x + last.w + last.gap));
+        }
+
+        const midBaseY = r.hasWater ? horizonY + 4 : horizonY + 26;
+        const midGrad = wCtx.createLinearGradient(0, midBaseY - SH * 0.45, 0, midBaseY);
+        midGrad.addColorStop(0, r.midTop);
+        midGrad.addColorStop(1, r.midBot);
+
+        for (let i = 0; i < midBuildings.length; i++) {
+          const b = midBuildings[i];
+          const topY = midBaseY - b.h;
+
+          if (b.kind === 'pylon') {
+            wCtx.strokeStyle = '#0f1422';
+            wCtx.lineWidth = 1.8;
+            const cx = b.x + b.w * 0.5;
+            wCtx.beginPath();
+            wCtx.moveTo(b.x + 12, midBaseY);
+            wCtx.lineTo(cx, topY);
+            wCtx.lineTo(b.x + b.w - 12, midBaseY);
+            wCtx.moveTo(cx - 22, topY + 18);
+            wCtx.lineTo(cx + 22, topY + 18);
+            wCtx.moveTo(cx - 17, topY + 40);
+            wCtx.lineTo(cx + 17, topY + 40);
+            wCtx.stroke();
+            continue;
+          }
+
+          if (b.kind === 'bridge') {
+            // Distant illuminated harbor/bay bridge span
+            wCtx.fillStyle = '#07111e';
+            wCtx.fillRect(b.x, midBaseY - 14, b.w, 6);
+            wCtx.strokeStyle = 'rgba(148, 198, 232, 0.26)';
+            wCtx.lineWidth = 1.6;
+            wCtx.beginPath();
+            wCtx.arc(b.x + b.w * 0.5, midBaseY - 14, b.w * 0.42, Math.PI, 0);
+            wCtx.stroke();
+            for (let lx = b.x + 16; lx < b.x + b.w - 14; lx += 24) {
+              wCtx.drawImage(getGlowSprite(r.lampHex), lx - 7, midBaseY - 22, 14, 14);
+            }
+            continue;
+          }
+
+          // Building main facade
+          wCtx.fillStyle = midGrad;
+          wCtx.fillRect(b.x, topY, b.w, b.h + 14);
+
+          // Subtle side edge catching moonlight / neon ambient
+          wCtx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+          wCtx.fillRect(b.x + b.w - 2, topY, 2, b.h);
+          wCtx.fillRect(b.x, topY, b.w, 1.5);
+
+          // Rooftop structures & antennas
+          wCtx.fillStyle = r.midTop;
+          for (let k = 0; k < b.roofBoxes.length; k++) {
+            const rb = b.roofBoxes[k];
+            wCtx.fillRect(b.x + rb.dx, topY - rb.h, rb.w, rb.h + 1);
+          }
+          if (b.hasAntenna) {
+            wCtx.fillRect(b.x + b.w * 0.25, topY - 18, 1.5, 18);
+          }
+
+          // Realistic apartment / office windows (varied Kelvin + blinds + TV flicker)
+          for (let j = 0; j < b.windows.length; j++) {
+            const win = b.windows[j];
+            let a = win.alpha;
+            if (win.flicker > 0) {
+              a *= 0.65 + 0.35 * Math.sin(timeSec * win.flicker + win.phase);
+            }
+            wCtx.globalAlpha = a;
+            wCtx.fillStyle = win.color;
+            wCtx.fillRect(b.x + win.dx, topY + win.dy, win.w, win.h);
+
+            // Tiny warm windowsill glow bleed on brightest windows
+            if (a > 0.84) {
+              wCtx.globalAlpha = 0.14;
+              wCtx.fillRect(b.x + win.dx - 1.5, topY + win.dy - 1.5, win.w + 3, win.h + 3);
+            }
+          }
+          wCtx.globalAlpha = 1;
+
+          // Street-level glowing storefront / entrance warmth
+          if (b.hasStorefront) {
+            const sg = wCtx.createLinearGradient(0, midBaseY - 22, 0, midBaseY + 6);
+            sg.addColorStop(0, 'rgba(0,0,0,0)');
+            sg.addColorStop(1, b.storeColor + '44');
+            wCtx.fillStyle = sg;
+            wCtx.fillRect(b.x + 4, midBaseY - 22, b.w - 8, 26);
+          }
+
+          // Neon signs with realistic multi-layer bloom & typography bars
+          if (b.sign) {
+            const sg = b.sign;
+            const sx = b.x + sg.dx;
+            const sy = topY + sg.dy;
+            const cx = sx + sg.w * 0.5;
+            const cy = sy + sg.h * 0.5;
+            const haloSize = Math.max(sg.w, sg.h) * 2.1;
+
+            wCtx.save();
+            wCtx.globalCompositeOperation = 'lighter';
+            wCtx.globalAlpha = 0.42;
+            wCtx.drawImage(getGlowSprite(sg.color), cx - haloSize * 0.5, cy - haloSize * 0.5, haloSize, haloSize);
+            wCtx.restore();
+
+            // Sign housing + glowing bars
+            wCtx.fillStyle = '#090910';
+            wCtx.fillRect(sx - 1, sy - 1, sg.w + 2, sg.h + 2);
+            wCtx.strokeStyle = sg.color;
+            wCtx.lineWidth = 1.2;
+            wCtx.strokeRect(sx, sy, sg.w, sg.h);
+
+            wCtx.fillStyle = sg.color;
+            wCtx.globalAlpha = 0.9;
+            if (sg.vertical) {
+              const step = (sg.h - 6) / sg.bars;
+              for (let m = 0; m < sg.bars; m++) {
+                wCtx.fillRect(sx + 2.5, sy + 3 + m * step, sg.w - 5, Math.max(2, step * 0.52));
+              }
+            } else {
+              const step = (sg.w - 6) / sg.bars;
+              for (let m = 0; m < sg.bars; m++) {
+                wCtx.fillRect(sx + 3 + m * step, sy + 2.5, Math.max(2, step * 0.6), sg.h - 5);
+              }
+            }
+            wCtx.globalAlpha = 1;
+          }
+        }
+
+        // 6. REALISTIC WATER REFLECTIONS ON COASTAL ROUTE (mirrors actual city + moon!)
+        if (r.hasWater) {
+          const waterH = SH - horizonY;
+          reflCanvas.width = SW;
+          reflCanvas.height = Math.max(1, Math.ceil(waterH));
+
+          // Flip the upper sky+city vertically into reflCanvas
+          reflCtx.save();
+          reflCtx.translate(0, waterH);
+          reflCtx.scale(1, -1);
+          reflCtx.drawImage(worldCanvas, 0, Math.max(0, horizonY - waterH), SW, waterH, 0, 0, SW, waterH);
+          reflCtx.restore();
+
+          // Draw dark water base
+          const wg = wCtx.createLinearGradient(0, horizonY, 0, SH);
+          wg.addColorStop(0, '#061828');
+          wg.addColorStop(0.5, '#030d17');
+          wg.addColorStop(1, '#02050a');
+          wCtx.fillStyle = wg;
+          wCtx.fillRect(0, horizonY, SW, waterH);
+
+          // Composite sliced animated wave-distorted reflections
+          const stripH = 3;
+          for (let y = 0; y < waterH; y += stripH) {
+            const frac = y / waterH;
+            const waveShift = Math.sin(timeSec * 3.2 + frac * 26.0) * (1.8 + frac * 7.5)
+                            + Math.cos(timeSec * 1.9 - frac * 14.0) * (1.2 + frac * 4.0);
+            wCtx.globalAlpha = (1.0 - frac * 0.65) * 0.56;
+            wCtx.drawImage(
+              reflCanvas,
+              0, y, SW, stripH,
+              waveShift, horizonY + y, SW, stripH + 0.5
+            );
+          }
+          wCtx.globalAlpha = 1;
+
+          // Subtle coastal mist hugging the water horizon
+          const mistG = wCtx.createLinearGradient(0, horizonY - 24, 0, horizonY + 34);
+          mistG.addColorStop(0, 'rgba(130, 195, 225, 0)');
+          mistG.addColorStop(0.5, 'rgba(130, 195, 225, 0.16)');
+          mistG.addColorStop(1, 'rgba(130, 195, 225, 0)');
+          wCtx.fillStyle = mistG;
+          wCtx.fillRect(0, horizonY - 24, SW, 58);
+        }
+
+        // 7. Distant Highway Traffic (Metro & Tokyo routes)
+        if (r.hasHighway) {
+          const roadY = horizonY + 28;
+          wCtx.fillStyle = '#060810';
+          wCtx.fillRect(0, roadY - 5, SW, 16);
+          wCtx.save();
+          wCtx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < highwayCars.length; i++) {
+            const c = highwayCars[i];
+            c.x += (c.speed - midVel * 0.72) * dt;
+            if (c.x < -30) c.x = SW + rand(10, 80);
+            if (c.x > SW + 30) c.x = -rand(10, 80);
+            const cy = roadY + c.yOff;
+            const col = c.dir > 0 ? '#ff3b4e' : '#fff0c4';
+            wCtx.fillStyle = col;
+            wCtx.globalAlpha = 0.85;
+            wCtx.fillRect(c.x, cy, c.len, 2);
+            wCtx.globalAlpha = 0.25;
+            wCtx.fillRect(c.x - c.len * 0.5, cy - 1.5, c.len * 2, 5);
+          }
+          wCtx.restore();
+        }
+
+        // 8. Near Silhouettes: Passing Low Structures / Sleeper Pine Forest
+        const nearVel = speedPx * 0.82;
+        if (r.hasTrees) {
+          for (let i = 0; i < trackTrees.length; i++) trackTrees[i].x -= nearVel * dt;
+          if (trackTrees.length && trackTrees[0].x + trackTrees[0].w < -80) {
+            const first = trackTrees.shift();
+            const last = trackTrees[trackTrees.length - 1];
+            first.x = last.x + rand(28, 72);
+            trackTrees.push(first);
+          }
+          wCtx.fillStyle = '#04060b';
+          const base = SH * 0.88;
+          for (let i = 0; i < trackTrees.length; i++) {
+            const tr = trackTrees[i];
+            const cx = tr.x + tr.w * 0.5;
+            if (tr.kind === 'pine') {
+              wCtx.beginPath();
+              wCtx.moveTo(cx, base - tr.h);
+              wCtx.lineTo(tr.x + tr.w, base);
+              wCtx.lineTo(tr.x, base);
+              wCtx.closePath();
+              wCtx.fill();
+            } else {
+              wCtx.beginPath();
+              wCtx.ellipse(cx, base - tr.h * 0.35, tr.w * 0.65, tr.h * 0.45, 0, 0, Math.PI * 2);
+              wCtx.fill();
+            }
+          }
+        } else if (!r.hasWater) {
+          for (let i = 0; i < nearBuildings.length; i++) nearBuildings[i].x -= nearVel * dt;
+          if (nearBuildings.length && nearBuildings[0].x + nearBuildings[0].w < -180) {
+            nearBuildings.shift();
+            const last = nearBuildings[nearBuildings.length - 1];
+            nearBuildings.push(createNearBuilding(last.x + last.w + last.gap));
+          }
+          const nearBase = SH * 0.88;
+          for (let i = 0; i < nearBuildings.length; i++) {
+            const b = nearBuildings[i];
+            wCtx.fillStyle = r.nearTop;
+            wCtx.fillRect(b.x, nearBase - b.h, b.w, b.h + 24);
+            if (b.litStrip) {
+              wCtx.fillStyle = b.stripColor;
+              wCtx.globalAlpha = 0.55;
+              wCtx.fillRect(b.x + 12, nearBase - b.h + 10, b.w - 24, 2.5);
+              wCtx.globalAlpha = 1;
+            }
+          }
+        }
+
+        // 9. Fast Foreground Catenary Poles, Motion-Blurred Wires & Trackside Lamps
+        const fgVel = speedPx * 1.55;
+        const poleSpacing = Math.max(220, SW * 0.36);
+        for (let i = 0; i < poles.length; i++) {
+          const p = poles[i];
+          const prevX = p.x;
+          p.x -= fgVel * dt;
+          // Trigger realistic sweeping window flash when a lit lamp zips past!
+          if (p.hasLamp && state.tunnelPhase < 0.6 && prevX > SW * 0.55 && p.x <= SW * 0.55) {
+            state.lampFlash = Math.max(state.lampFlash, 0.82);
+            state.lampFlashPos = p.x / SW;
+            state.lampFlashColor = r.lampRGB;
+          }
+        }
+        if (poles.length && poles[0].x < -poleSpacing) {
+          const first = poles.shift();
+          const last = poles[poles.length - 1];
+          first.x = last.x + poleSpacing;
+          first.hasLamp = Math.random() < 0.68;
+          poles.push(first);
+        }
+
+        // Overhead sagging catenary cables
+        const wireY = SH * 0.22;
+        wCtx.strokeStyle = 'rgba(10, 14, 24, 0.78)';
+        wCtx.lineWidth = 1.6;
+        wCtx.beginPath();
+        for (let i = 0; i < poles.length - 1; i++) {
+          const x1 = poles[i].x;
+          const x2 = poles[i + 1].x;
+          const midX = (x1 + x2) * 0.5;
+          wCtx.moveTo(x1, wireY);
+          wCtx.quadraticCurveTo(midX, wireY + 22, x2, wireY);
+          wCtx.moveTo(x1, wireY + 14);
+          wCtx.quadraticCurveTo(midX, wireY + 28, x2, wireY + 14);
+        }
+        wCtx.stroke();
+
+        // Motion-blurred foreground poles & glowing bokeh lamps
+        const blurSpread = Math.min(18, state.speed * 0.09);
+        for (let i = 0; i < poles.length; i++) {
+          const p = poles[i];
+          // Soft horizontal motion blur ghost
+          wCtx.fillStyle = 'rgba(4, 5, 10, 0.35)';
+          wCtx.fillRect(p.x - blurSpread, SH * 0.08, 8 + blurSpread * 2, SH * 0.92);
+          wCtx.fillStyle = '#030408';
+          wCtx.fillRect(p.x - 3.5, SH * 0.08, 7, SH * 0.92);
+          wCtx.fillRect(p.x - 20, wireY - 3, 40, 3.5);
+
+          if (p.hasLamp && state.tunnelPhase < 0.75) {
+            const ly = SH * 0.48;
+            const lampSpr = getGlowSprite(r.lampHex);
+            wCtx.save();
+            wCtx.globalCompositeOperation = 'lighter';
+            wCtx.globalAlpha = 0.88 * (1.0 - state.tunnelPhase);
+            // Motion-stretched bokeh light streak
+            wCtx.drawImage(lampSpr, p.x - 42 - blurSpread * 1.4, ly - 32, 84 + blurSpread * 2.8, 64);
+            wCtx.restore();
+          }
+        }
+
+        // Foreground embankment / bridge railing silhouette
+        wCtx.fillStyle = '#030408';
+        wCtx.fillRect(0, SH * 0.87, SW, SH * 0.13);
+        if (r.hasWater) {
+          // Bridge parapet rail with subtle metallic sheen
+          wCtx.fillStyle = 'rgba(148, 198, 232, 0.14)';
+          wCtx.fillRect(0, SH * 0.84, SW, 2);
+          wCtx.fillStyle = '#04070d';
+          wCtx.fillRect(0, SH * 0.842, SW, 6);
+        }
+
+        // 10. Exterior Driving Rain Streaks / Illuminated Snowflakes
+        if (state.rain > 0.02 && state.tunnelPhase < 0.85) {
+          const activeExt = Math.floor(extPrecip.length * state.rain);
+          const isSnow = r.precipType === 'snow';
+          const windX = -(speedPx * (isSnow ? 0.42 : 0.95));
+
+          wCtx.save();
+          wCtx.globalAlpha = 1.0 - state.tunnelPhase;
+          if (isSnow) {
+            for (let i = 0; i < activeExt; i++) {
+              const f = extPrecip[i];
+              f.x += windX * f.speed * dt;
+              f.y += (45 + f.speed * 42) * dt;
+              if (f.x < -12) f.x = SW + 12;
+              if (f.y > SH + 12) { f.y = -12; f.x = Math.random() * SW; }
+              wCtx.fillStyle = `rgba(235, 242, 255, ${(f.alpha * (0.65 + state.lampFlash * 0.7)).toFixed(2)})`;
+              wCtx.beginPath();
+              wCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              wCtx.fill();
+            }
+          } else {
+            wCtx.strokeStyle = `rgba(195, 224, 255, ${(0.18 + state.lampFlash * 0.22).toFixed(2)})`;
+            wCtx.lineWidth = 1.0;
+            wCtx.beginPath();
+            for (let i = 0; i < activeExt; i++) {
+              const f = extPrecip[i];
+              f.x += windX * f.speed * dt;
+              f.y += (320 + f.speed * 260) * dt;
+              if (f.x < -30) f.x = SW + 20;
+              if (f.y > SH + 20) { f.y = -20; f.x = Math.random() * SW; }
+              wCtx.moveTo(f.x, f.y);
+              wCtx.lineTo(f.x + 14, f.y - f.len);
+            }
+            wCtx.stroke();
+          }
+          wCtx.restore();
+        }
+
+        // 11. Realistic Concrete Tunnel Passage (ribbed walls + streaking sodium lamps)
+        if (state.tunnelPhase > 0.01) {
+          wCtx.fillStyle = `rgba(4, 5, 9, ${(state.tunnelPhase * 0.96).toFixed(3)})`;
+          wCtx.fillRect(0, 0, SW, SH);
+
+          const tunnelVel = speedPx * 2.35;
+          const tLampSpr = getGlowSprite('#ff9838');
+          for (let i = 0; i < tunnelRibs.length; i++) {
+            const tr = tunnelRibs[i];
+            const prevX = tr.x;
+            tr.x -= tunnelVel * dt;
+            if (tr.hasLamp && state.tunnelPhase > 0.4 && prevX > SW * 0.5 && tr.x <= SW * 0.5) {
+              state.lampFlash = Math.max(state.lampFlash, 0.95 * state.tunnelPhase);
+              state.lampFlashPos = tr.x / SW;
+              state.lampFlashColor = [1.0, 0.62, 0.24];
+            }
+            if (tr.x < -160) {
+              tr.x = SW + rand(90, 220);
+              tr.hasLamp = Math.random() < 0.55;
+            }
+
+            // Motion-blurred concrete arch column
+            wCtx.fillStyle = `rgba(22, 24, 34, ${(state.tunnelPhase * 0.45).toFixed(3)})`;
+            wCtx.fillRect(tr.x - 16, 0, 32, SH);
+
+            // Streaking warm orange tunnel wall lamp
+            if (tr.hasLamp) {
+              const ty = SH * 0.39;
+              wCtx.save();
+              wCtx.globalCompositeOperation = 'lighter';
+              wCtx.globalAlpha = state.tunnelPhase * 0.9;
+              wCtx.drawImage(tLampSpr, tr.x - 86, ty - 28, 172, 56);
+              wCtx.fillStyle = '#fff3d6';
+              wCtx.fillRect(tr.x - 28, ty - 2, 56, 4);
+              wCtx.restore();
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // 7. PROCEDURAL WEB AUDIO ENGINE (NO EXTERNAL FILES)
+      // =========================================================================
+      const audio = {
+        ctx: null,
+        master: null,
+        trainGain: null,
+        humGain: null,
+        humFilter: null,
+        rainGain: null,
+        rainFilter: null,
+        padGain: null,
+        padFilter: null,
+        padOscs: [],
+        noiseBuffer: null,
+        nextJointTime: 0,
+        nextDropSoundTime: 0,
+        schedulerId: null
+      };
+
+      function createNoiseBuffer(audioCtx) {
+        const length = audioCtx.sampleRate * 3;
+        const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.048;
+          b6 = white * 0.115926;
+        }
+        return buffer;
+      }
+
+      function initAudio() {
+        if (audio.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ac = new AudioCtx();
+        audio.ctx = ac;
+        audio.noiseBuffer = createNoiseBuffer(ac);
+
+        audio.master = ac.createGain();
+        audio.master.gain.value = 0.0001;
+        audio.master.connect(ac.destination);
+
+        // Track 1: Train Cabin Hum + Rail Joint Clacks
+        audio.trainGain = ac.createGain();
+        audio.trainGain.gain.value = state.volTrain;
+        audio.trainGain.connect(audio.master);
+
+        const humSrc = ac.createBufferSource();
+        humSrc.buffer = audio.noiseBuffer;
+        humSrc.loop = true;
+        audio.humFilter = ac.createBiquadFilter();
+        audio.humFilter.type = 'lowpass';
+        audio.humFilter.frequency.value = 140;
+        audio.humFilter.Q.value = 1.6;
+        audio.humGain = ac.createGain();
+        audio.humGain.gain.value = 0.52;
+        humSrc.connect(audio.humFilter);
+        audio.humFilter.connect(audio.humGain);
+        audio.humGain.connect(audio.trainGain);
+        humSrc.start();
+
+        // Track 2: Rain Outside Glass
+        audio.rainGain = ac.createGain();
+        audio.rainGain.gain.value = state.volRain * (0.2 + state.rain * 0.8);
+        audio.rainGain.connect(audio.master);
+
+        const rainSrc = ac.createBufferSource();
+        rainSrc.buffer = audio.noiseBuffer;
+        rainSrc.loop = true;
+        audio.rainFilter = ac.createBiquadFilter();
+        audio.rainFilter.type = 'bandpass';
+        audio.rainFilter.frequency.value = 1100;
+        audio.rainFilter.Q.value = 0.55;
+        const rainLP = ac.createBiquadFilter();
+        rainLP.type = 'lowpass';
+        rainLP.frequency.value = 2800;
+        rainSrc.connect(audio.rainFilter);
+        audio.rainFilter.connect(rainLP);
+        rainLP.connect(audio.rainGain);
+        rainSrc.start();
+
+        // Track 3: Night Lo-Fi Ambient Pad Drone
+        audio.padGain = ac.createGain();
+        audio.padGain.gain.value = state.volPad * 0.22;
+        audio.padGain.connect(audio.master);
+
+        audio.padFilter = ac.createBiquadFilter();
+        audio.padFilter.type = 'lowpass';
+        audio.padFilter.frequency.value = 460;
+        audio.padFilter.Q.value = 1.4;
+        audio.padFilter.connect(audio.padGain);
+
+        const lfo = ac.createOscillator();
+        const lfoGain = ac.createGain();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.11;
+        lfoGain.gain.value = 200;
+        lfo.connect(lfoGain);
+        lfoGain.connect(audio.padFilter.frequency);
+        lfo.start();
+
+        const chord = currentRoute().padChord;
+        audio.padOscs = chord.map((freq, idx) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+          osc.frequency.value = freq;
+          osc.detune.value = (idx - 2) * 4.5;
+          g.gain.value = idx === 0 ? 0.24 : 0.15;
+          osc.connect(g);
+          g.connect(audio.padFilter);
+          osc.start();
+          return osc;
+        });
+
+        audio.nextJointTime = ac.currentTime + 0.15;
+        audio.nextDropSoundTime = ac.currentTime + 0.3;
+        audio.schedulerId = window.setInterval(scheduleProceduralAudio, 60);
+      }
+
+      function triggerRailClack(time, accent) {
+        const ac = audio.ctx;
+        if (!ac || !state.soundOn) return;
+
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(accent ? 92 : 80, time);
+        osc.frequency.exponentialRampToValueAtTime(34, time + 0.075);
+
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(accent ? 0.22 : 0.15, time + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.095);
+
+        osc.connect(g);
+        g.connect(audio.trainGain);
+        osc.start(time);
+        osc.stop(time + 0.11);
+
+        const nSrc = ac.createBufferSource();
+        nSrc.buffer = audio.noiseBuffer;
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = state.inTunnel ? 420 : 620;
+        bp.Q.value = 2.4;
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.0001, time);
+        ng.gain.linearRampToValueAtTime(accent ? 0.28 : 0.19, time + 0.005);
+        ng.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+
+        nSrc.connect(bp);
+        bp.connect(ng);
+        ng.connect(audio.trainGain);
+        nSrc.start(time, Math.random() * 2, 0.07);
+      }
+
+      function triggerGlassDropTap(time) {
+        const ac = audio.ctx;
+        if (!ac || !state.soundOn || state.rain < 0.08) return;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        const f = rand(1400, 3200);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, time);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.55, time + 0.025);
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(0.032 * state.rain, time + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.032);
+        osc.connect(g);
+        g.connect(audio.rainGain);
+        osc.start(time);
+        osc.stop(time + 0.04);
+      }
+
+      function scheduleProceduralAudio() {
+        const ac = audio.ctx;
+        if (!ac || !state.soundOn) return;
+        const now = ac.currentTime;
+
+        const sectionSec = Math.max(0.45, Math.min(2.3, 95 / state.speed));
+        const axleGap = Math.max(0.08, Math.min(0.24, 14 / state.speed));
+
+        while (audio.nextJointTime < now + 0.22) {
+          const t = audio.nextJointTime;
+          triggerRailClack(t, true);
+          triggerRailClack(t + axleGap, false);
+          const bogieGap = sectionSec * 0.42;
+          triggerRailClack(t + bogieGap, false);
+          triggerRailClack(t + bogieGap + axleGap, false);
+          audio.nextJointTime += sectionSec;
+        }
+
+        while (audio.nextDropSoundTime < now + 0.2) {
+          if (state.rain > 0.1 && currentRoute().precipType === 'rain') {
+            triggerGlassDropTap(audio.nextDropSoundTime);
+          }
+          const rate = 0.12 + (1 - state.rain) * 0.85;
+          audio.nextDropSoundTime += rand(rate * 0.4, rate * 1.4);
+        }
+
+        const humCutoff = (95 + state.speed * 0.85) * (1 + state.tunnelPhase * 0.65);
+        audio.humFilter.frequency.setTargetAtTime(humCutoff, now, 0.15);
+        audio.humGain.gain.setTargetAtTime(0.44 + state.tunnelPhase * 0.22, now, 0.2);
+
+        const rainLevel = state.volRain * (currentRoute().precipType === 'snow' ? 0.25 : 1) * (0.12 + state.rain * 0.88) * (1 - state.tunnelPhase * 0.55);
+        audio.rainGain.gain.setTargetAtTime(rainLevel, now, 0.15);
+        audio.rainFilter.frequency.setTargetAtTime(750 + state.rain * 1050, now, 0.15);
+      }
+
+      function updateAudioVolumes() {
+        if (!audio.ctx) return;
+        const now = audio.ctx.currentTime;
+        audio.trainGain.gain.setTargetAtTime(state.volTrain, now, 0.08);
+        audio.padGain.gain.setTargetAtTime(state.volPad * 0.22, now, 0.12);
+        audio.master.gain.setTargetAtTime(state.soundOn ? 0.85 : 0.0001, now, state.soundOn ? 0.25 : 0.18);
+      }
+
+      function updatePadChordForRoute() {
+        if (!audio.ctx || !audio.padOscs.length) return;
+        const now = audio.ctx.currentTime;
+        const chord = currentRoute().padChord;
+        audio.padOscs.forEach((osc, i) => {
+          if (chord[i]) osc.frequency.setTargetAtTime(chord[i], now, 0.6);
+        });
+      }
+
+      function toggleSound() {
+        initAudio();
+        if (audio.ctx.state === 'suspended') audio.ctx.resume();
+        state.soundOn = !state.soundOn;
+        if (state.soundOn) {
+          audio.nextJointTime = audio.ctx.currentTime + 0.1;
+          audio.nextDropSoundTime = audio.ctx.currentTime + 0.25;
+        }
+        updateAudioVolumes();
+        syncSoundUI();
+      }
+
+      function syncSoundUI() {
+        const btn = document.getElementById('soundToggleBtn');
+        const label = document.getElementById('soundLabel');
+        const icon = document.getElementById('soundIcon');
+        if (state.soundOn) {
+          btn.classList.add('bg-sky-500/20', 'border-sky-400/45', 'text-sky-100');
+          btn.classList.remove('bg-white/[0.07]', 'border-white/[0.1]');
+          label.textContent = 'Звук вкл';
+          icon.setAttribute('data-lucide', 'volume-2');
+          icon.classList.add('text-sky-300');
+        } else {
+          btn.classList.remove('bg-sky-500/20', 'border-sky-400/45', 'text-sky-100');
+          btn.classList.add('bg-white/[0.07]', 'border-white/[0.1]');
+          label.textContent = 'Включить звук';
+          icon.setAttribute('data-lucide', 'volume-x');
+          icon.classList.remove('text-sky-300');
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // =========================================================================
+      // 8. MAIN ANIMATION LOOP (60 FPS)
+      // =========================================================================
+      let lastTs = 0;
+      let fallback2dCtx = null;
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        const timeSec = ts * 0.001;
+
+        // Tunnel cycle
+        state.tunnelTimer -= dt;
+        if (!state.inTunnel && state.tunnelTimer <= 0) {
+          state.inTunnel = true;
+          state.tunnelDuration = rand(4.2, 6.8);
+        }
+        if (state.inTunnel) {
+          state.tunnelDuration -= dt;
+          state.tunnelPhase = Math.min(1, state.tunnelPhase + dt * 2.4);
+          if (state.tunnelDuration <= 0) {
+            state.inTunnel = false;
+            state.tunnelTimer = rand(26, 44);
+          }
+        } else if (state.tunnelPhase > 0) {
+          state.tunnelPhase = Math.max(0, state.tunnelPhase - dt * 2.1);
+        }
+
+        // Decay passing lamp flash smoothly & sweep across glass
+        if (state.lampFlash > 0.002) {
+          state.lampFlash = Math.max(0, state.lampFlash - dt * 2.8);
+          state.lampFlashPos -= dt * (state.speed * 0.012);
+        }
+
+        // Organic train carriage sway
+        const swayY = Math.sin(timeSec * (state.speed * 0.062)) * 1.1 + Math.sin(timeSec * 1.65) * 0.55;
+
+        // Stage 1: Render World
+        wCtx.save();
+        wCtx.translate(0, swayY);
+        renderWorldScene(dt, timeSec);
+        wCtx.restore();
+
+        // Stage 2A: Gentle continuous glass re-condensation (~18 sec recovery)
+        if (state.fogTarget > 0.01) {
+          fillFog(state.fogTarget * 0.052 * dt);
+        }
+
+        // Stage 2B: Update & Stamp 3D Raindrop Normal Map
+        updateAndDrawDrops(dt, timeSec);
+
+        // Stage 3: Optical WebGL Composite (or graceful Canvas2D fallback)
+        if (webglReady) {
+          renderWebGLPass(timeSec, swayY);
+        } else {
+          if (!fallback2dCtx) fallback2dCtx = displayCanvas.getContext('2d');
+          fallback2dCtx.drawImage(worldCanvas, 0, 0, displayCanvas.width, displayCanvas.height);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      // =========================================================================
+      // 9. UI CONTROLS, CLOCK, ZEN MODE & PNG SCREENSHOT
+      // =========================================================================
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden', 'toast-in');
+        void el.offsetWidth;
+        el.classList.add('toast-in');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2200);
+      }
+
+      function renderRouteButtons() {
+        const container = document.getElementById('routeButtons');
+        container.innerHTML = ROUTES.map((r, idx) => `
+          <button type="button" data-route="${idx}" class="route-pill px-3 py-1.5 rounded-xl text-xs font-medium border ${
+            idx === state.routeIndex
+              ? 'is-active'
+              : 'bg-white/[0.04] hover:bg-white/[0.09] border-white/[0.08] text-slate-300'
+          }">${r.name}</button>
+        `).join('');
+
+        container.querySelectorAll('[data-route]').forEach(btn => {
+          btn.addEventListener('click', () => selectRoute(Number(btn.dataset.route)));
+        });
+      }
+
+      function selectRoute(idx) {
+        state.routeIndex = idx;
+        const r = currentRoute();
+        state.rain = r.defaultRain / 100;
+        state.speed = r.defaultSpeed;
+
+        document.getElementById('rainSlider').value = String(r.defaultRain);
+        document.getElementById('rainVal').textContent = `${r.defaultRain}%`;
+        document.getElementById('speedSlider').value = String(r.defaultSpeed);
+        document.getElementById('speedVal').textContent = String(r.defaultSpeed);
+        document.getElementById('clockSpeed').textContent = `${r.defaultSpeed} км/ч`;
+        document.getElementById('clockRoute').textContent = r.name;
+
+        buildSkyCache();
+        initParallaxLayers();
+        resetFogLayer(state.fogTarget * 0.55);
+        updatePadChordForRoute();
+        renderRouteButtons();
+        showToast(`Маршрут: ${r.name}`);
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('clockTime').textContent = `${hh}:${mm}`;
+        try {
+          const formatted = new Intl.DateTimeFormat('ru-RU', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short'
+          }).format(now).replace('.', '');
+          document.getElementById('clockDate').textContent = formatted;
+        } catch (_) {
+          document.getElementById('clockDate').textContent = `${now.getDate()}.${now.getMonth() + 1}`;
+        }
+      }
+
+      function setZenMode(enabled) {
+        state.zenMode = enabled;
+        const topHud = document.getElementById('topHud');
+        const bottomHud = document.getElementById('bottomHud');
+        const exitBtn = document.getElementById('zenExitBtn');
+        const clock = document.getElementById('clockOverlay');
+
+        if (enabled) {
+          topHud.classList.add('hud-hidden-top');
+          bottomHud.classList.add('hud-hidden-bottom');
+          exitBtn.classList.remove('opacity-0', 'pointer-events-none');
+          exitBtn.classList.add('opacity-35');
+          clock.classList.remove('top-20', 'sm:top-24');
+          clock.classList.add('top-5', 'sm:top-6');
+        } else {
+          topHud.classList.remove('hud-hidden-top');
+          bottomHud.classList.remove('hud-hidden-bottom');
+          exitBtn.classList.add('opacity-0', 'pointer-events-none');
+          exitBtn.classList.remove('opacity-35');
+          clock.classList.add('top-20', 'sm:top-24');
+          clock.classList.remove('top-5', 'sm:top-6');
+        }
+      }
+
+      function takeScreenshot() {
+        const out = document.createElement('canvas');
+        out.width = displayCanvas.width;
+        out.height = displayCanvas.height;
+        const octx = out.getContext('2d');
+        octx.drawImage(displayCanvas, 0, 0);
+
+        if (state.showClock) {
+          octx.save();
+          octx.scale(DPR, DPR);
+          const timeText = document.getElementById('clockTime').textContent;
+          const dateText = document.getElementById('clockDate').textContent.toUpperCase();
+          const routeText = currentRoute().name;
+          octx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          octx.font = '600 28px "Space Grotesk", sans-serif';
+          octx.fillText(timeText, 40, 66);
+          octx.fillStyle = 'rgba(125, 211, 252, 0.9)';
+          octx.font = '500 13px "JetBrains Mono", monospace';
+          octx.fillText(`${state.speed} км/ч`, 124, 64);
+          octx.fillStyle = 'rgba(226, 232, 240, 0.72)';
+          octx.font = '500 11px "JetBrains Mono", monospace';
+          octx.fillText(`${dateText} • ${routeText} • 408/∞?`, 40, 86);
+          octx.restore();
+        }
+
+        const link = document.createElement('a');
+        link.download = `nightride-${currentRoute().id}-408.png`;
+        link.href = out.toDataURL('image/png');
+        link.click();
+        showToast('Скриншот PNG сохранён');
+      }
+
+      function resizeAll() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+
+        displayCanvas.width = Math.max(1, Math.floor(W * DPR));
+        displayCanvas.height = Math.max(1, Math.floor(H * DPR));
+
+        // Balanced internal resolutions for crisp details + 60 FPS on mobile
+        const maxSceneW = 1120;
+        const sceneScale = Math.min(1, maxSceneW / Math.max(1, W));
+        SW = Math.max(320, Math.floor(W * sceneScale));
+        SH = Math.max(200, Math.floor(H * sceneScale));
+        worldCanvas.width = SW;
+        worldCanvas.height = SH;
+
+        DW = Math.max(280, Math.floor(SW * 0.65));
+        DH = Math.max(180, Math.floor(SH * 0.65));
+        dropCanvas.width = DW;
+        dropCanvas.height = DH;
+
+        FW = Math.max(200, Math.floor(SW * 0.42));
+        FH = Math.max(140, Math.floor(SH * 0.42));
+
+        resizeBlurFBOs();
+        buildSkyCache();
+        initStarsAndClouds();
+        initParallaxLayers();
+        initPrecipitationAndDrops();
+        resetFogLayer(state.fogTarget * 0.62);
+      }
+
+      function bindEvents() {
+        window.addEventListener('resize', resizeAll);
+
+        displayCanvas.addEventListener('pointerdown', (e) => {
+          state.pointerDown = true;
+          state.lastPointerX = e.clientX;
+          state.lastPointerY = e.clientY;
+          wipeGlassLine(e.clientX, e.clientY, e.clientX, e.clientY);
+        });
+
+        displayCanvas.addEventListener('pointermove', (e) => {
+          if (!state.pointerDown) return;
+          wipeGlassLine(state.lastPointerX, state.lastPointerY, e.clientX, e.clientY);
+          state.lastPointerX = e.clientX;
+          state.lastPointerY = e.clientY;
+        });
+
+        const endPointer = () => { state.pointerDown = false; };
+        window.addEventListener('pointerup', endPointer);
+        window.addEventListener('pointercancel', endPointer);
+
+        document.getElementById('soundToggleBtn').addEventListener('click', toggleSound);
+
+        document.getElementById('clockToggleBtn').addEventListener('click', () => {
+          state.showClock = !state.showClock;
+          const clock = document.getElementById('clockOverlay');
+          const btn = document.getElementById('clockToggleBtn');
+          clock.classList.toggle('opacity-0', !state.showClock);
+          btn.classList.toggle('bg-sky-500/15', state.showClock);
+          btn.classList.toggle('text-sky-300', state.showClock);
+          btn.classList.toggle('bg-white/[0.06]', !state.showClock);
+          btn.classList.toggle('text-slate-400', !state.showClock);
+        });
+
+        document.getElementById('screenshotBtn').addEventListener('click', takeScreenshot);
+        document.getElementById('zenBtn').addEventListener('click', () => setZenMode(true));
+        document.getElementById('zenExitBtn').addEventListener('click', () => setZenMode(false));
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && state.zenMode) setZenMode(false);
+          if (e.key.toLowerCase() === 'h' && !e.metaKey && !e.ctrlKey) setZenMode(!state.zenMode);
+        });
+
+        const tabScene = document.getElementById('tabSceneBtn');
+        const tabAudio = document.getElementById('tabAudioBtn');
+        const scenePanel = document.getElementById('sceneControlsPanel');
+        const audioPanel = document.getElementById('audioControlsPanel');
+
+        tabScene.addEventListener('click', () => {
+          state.mobileTab = 'scene';
+          scenePanel.classList.remove('hidden');
+          scenePanel.classList.add('grid');
+          audioPanel.classList.add('hidden');
+          audioPanel.classList.remove('grid');
+          tabScene.classList.add('bg-sky-500/25', 'text-sky-100');
+          tabScene.classList.remove('text-slate-400');
+          tabAudio.classList.remove('bg-sky-500/25', 'text-sky-100');
+          tabAudio.classList.add('text-slate-400');
+        });
+
+        tabAudio.addEventListener('click', () => {
+          state.mobileTab = 'audio';
+          audioPanel.classList.remove('hidden');
+          audioPanel.classList.add('grid');
+          scenePanel.classList.add('hidden');
+          scenePanel.classList.remove('grid');
+          tabAudio.classList.add('bg-sky-500/25', 'text-sky-100');
+          tabAudio.classList.remove('text-slate-400');
+          tabScene.classList.remove('bg-sky-500/25', 'text-sky-100');
+          tabScene.classList.add('text-slate-400');
+        });
+
+        document.getElementById('speedSlider').addEventListener('input', (e) => {
+          state.speed = Number(e.target.value);
+          document.getElementById('speedVal').textContent = String(state.speed);
+          document.getElementById('clockSpeed').textContent = `${state.speed} км/ч`;
+        });
+
+        document.getElementById('rainSlider').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          state.rain = v / 100;
+          document.getElementById('rainVal').textContent = `${v}%`;
+        });
+
+        document.getElementById('fogSlider').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          state.fogTarget = v / 100;
+          document.getElementById('fogVal').textContent = `${v}%`;
+          if (v === 0) fogCtx.clearRect(0, 0, FW, FH);
+        });
+
+        document.getElementById('volTrainSlider').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          state.volTrain = v / 100;
+          document.getElementById('volTrainVal').textContent = `${v}%`;
+          updateAudioVolumes();
+        });
+
+        document.getElementById('volRainSlider').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          state.volRain = v / 100;
+          document.getElementById('volRainVal').textContent = `${v}%`;
+          updateAudioVolumes();
+        });
+
+        document.getElementById('volPadSlider').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          state.volPad = v / 100;
+          document.getElementById('volPadVal').textContent = `${v}%`;
+          updateAudioVolumes();
+        });
+      }
+
+      // Boot
+      initWebGL();
+      resizeAll();
+      renderRouteButtons();
+      updateClock();
+      setInterval(updateClock, 15000);
+      bindEvents();
+      if (window.lucide) lucide.createIcons();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

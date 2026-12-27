@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>POCKET BEAT — VIBE LAB × 408/∞?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07080d;
+      --chassis: rgba(17, 19, 28, 0.85);
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: clip;
+      min-height: 100dvh;
+    }
+
+    body {
+      padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(115px);
+      opacity: 0.18;
+    }
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #f97316 0%, transparent 70%);
+      top: -90px;
+      left: -80px;
+    }
+    .orb-2 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #06b6d4 0%, transparent 70%);
+      top: 35%;
+      right: -110px;
+    }
+    .orb-3 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #a855f7 0%, transparent 70%);
+      bottom: -110px;
+      left: 20%;
+    }
+
+    .sticky-header {
+      padding-top: env(safe-area-inset-top);
+      background: rgba(7, 8, 13, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chassis {
+      background: var(--chassis);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Tactile TE-inspired Step Pad */
+    .step-pad {
+      position: relative;
+      height: 42px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.035);
+      transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      user-select: none;
+    }
+    .step-pad:active {
+      transform: scale(0.93);
+    }
+    .step-pad.beat-start {
+      background: rgba(255, 255, 255, 0.065);
+    }
+    .step-pad.is-playhead {
+      border-color: rgba(255, 255, 255, 0.85) !important;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+    }
+    .step-pad.is-active {
+      color: #07080d;
+      border-color: transparent;
+    }
+
+    /* Sliders */
+    input[type="range"].te-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].te-slider.te-slider-vol {
+      width: 5.25rem;
+      flex-shrink: 0;
+    }
+    @media (min-width: 768px) {
+      input[type="range"].te-slider.te-slider-vol {
+        width: 4.25rem;
+      }
+    }
+    input[type="range"].te-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: #f8fafc;
+      border: 2px solid #22d3ee;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
+    }
+    input[type="range"].te-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: #f8fafc;
+      border: 2px solid #22d3ee;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
+    }
+
+    .toast-anim {
+      animation: toastPop 0.22s ease forwards;
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 sticky-header">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="./index.html" class="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-cyan-300 transition px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 shrink-0">
+          <span>← Главная</span>
+        </a>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_10px_#fb923c] shrink-0"></span>
+          <span class="font-display font-bold tracking-tight text-sm sm:text-base text-white truncate">POCKET BEAT</span>
+          <span class="font-mono text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-200 border border-purple-400/30 shrink-0">408/∞?</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="shareLinkBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-cyan-200 border border-cyan-400/30 transition flex items-center gap-1.5">
+          <i data-lucide="link" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Ссылка на бит</span>
+        </button>
+        <button id="exportWavBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-orange-500 to-pink-600 hover:brightness-110 text-white transition flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">WAV (2 такта)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-5xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+    <!-- ==================== TOP CONSOLE: OSCILLOSCOPE + TRANSPORT ==================== -->
+    <section class="chassis rounded-2xl p-3.5 sm:p-4 space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <!-- Transport Controls -->
+        <div class="md:col-span-5 flex items-center gap-2">
+          <button id="playStopBtn" type="button" class="flex-1 py-3 px-4 rounded-xl font-display font-bold text-sm text-white bg-gradient-to-r from-orange-500 via-fuchsia-600 to-cyan-500 hover:brightness-110 active:scale-[0.98] transition shadow-lg shadow-orange-900/25 flex items-center justify-center gap-2">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span id="playStopLabel">СТАРТ</span>
+          </button>
+          <button id="randomBeatBtn" type="button" title="Рандом-бит" class="py-3 px-3.5 rounded-xl text-xs font-medium bg-purple-500/20 hover:bg-purple-500/30 text-purple-100 border border-purple-400/35 transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="dices" class="w-4 h-4 text-purple-300"></i>
+            <span>Рандом</span>
+          </button>
+        </div>
+
+        <!-- Live Oscilloscope -->
+        <div class="md:col-span-7 relative rounded-xl bg-black/55 border border-white/10 overflow-hidden h-14 flex items-center">
+          <canvas id="scopeCanvas" width="600" height="80" class="w-full h-full block"></canvas>
+          <div class="pointer-events-none absolute top-1.5 left-2.5 flex items-center gap-2 font-mono text-[10px] text-slate-400">
+            <span id="scopeStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+            <span>SCOPE · C MINOR</span>
+          </div>
+          <div id="stepReadout" class="pointer-events-none absolute top-1.5 right-2.5 font-mono text-[10px] text-cyan-300">STEP -- / 16</div>
+        </div>
+      </div>
+
+      <!-- 5 Presets Bar -->
+      <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t border-white/[0.08]">
+        <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mr-1">Пресеты:</span>
+        <button type="button" data-preset="nightdrive" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/12 text-slate-200 border border-white/10 transition">Ночной драйв</button>
+        <button type="button" data-preset="lofi" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/12 text-slate-200 border border-white/10 transition">Lo-Fi дождь</button>
+        <button type="button" data-preset="phonk" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/12 text-slate-200 border border-white/10 transition">Дрифт-фонк</button>
+        <button type="button" data-preset="techno" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/12 text-slate-200 border border-white/10 transition">Кибер-техно</button>
+        <button type="button" data-preset="clear" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-400/25 transition">Очистить всё</button>
+      </div>
+    </section>
+
+    <!-- ==================== MASTER FX KNOBS / SLIDERS ==================== -->
+    <section class="chassis rounded-2xl p-3.5 sm:p-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <label for="bpmSlider" class="font-mono text-[11px] uppercase text-slate-400">BPM</label>
+            <span id="bpmVal" class="font-mono font-semibold text-orange-300">112</span>
+          </div>
+          <input id="bpmSlider" type="range" min="70" max="160" step="1" value="112" class="te-slider" />
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <label for="swingSlider" class="font-mono text-[11px] uppercase text-slate-400">Свинг</label>
+            <span id="swingVal" class="font-mono font-semibold text-cyan-300">8%</span>
+          </div>
+          <input id="swingSlider" type="range" min="0" max="50" step="1" value="8" class="te-slider" />
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <label for="cutoffSlider" class="font-mono text-[11px] uppercase text-slate-400">Фильтр LP</label>
+            <span id="cutoffVal" class="font-mono font-semibold text-purple-300">12.0 kHz</span>
+          </div>
+          <input id="cutoffSlider" type="range" min="0" max="100" step="1" value="84" class="te-slider" />
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <label for="fxSlider" class="font-mono text-[11px] uppercase text-slate-400">Реверб / Дилей</label>
+            <span id="fxVal" class="font-mono font-semibold text-emerald-300">28%</span>
+          </div>
+          <input id="fxSlider" type="range" min="0" max="100" step="1" value="28" class="te-slider" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 16-STEP SEQUENCER GRID ==================== -->
+    <section class="chassis rounded-2xl p-3 sm:p-4 space-y-3">
+      <!-- Mobile Page Switcher (1-8 / 9-16) + Hint -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="font-display font-semibold text-sm text-white">16-шаговый секвенсор</span>
+          <span class="hidden sm:inline font-mono text-[10px] text-slate-400">BASS и SYNTH: клик меняет ноту по гамме (ПКМ — выкл)</span>
+        </div>
+
+        <!-- Visible on mobile (< md) for comfortable 375px tapping -->
+        <div class="flex md:hidden items-center gap-1 rounded-lg bg-white/[0.05] p-0.5 border border-white/10">
+          <button id="pageBtn1" type="button" class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition">Шаги 1–8</button>
+          <button id="pageBtn2" type="button" class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition">Шаги 9–16</button>
+        </div>
+      </div>
+
+      <!-- Step Numbers Header -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+        <div class="hidden md:block md:col-span-3 font-mono text-[10px] uppercase tracking-wider text-slate-500 pl-1">Дорожка / Громкость</div>
+        <div id="stepNumbersRow" class="md:col-span-9 grid grid-cols-8 md:grid-cols-16 gap-1 sm:gap-1.5"></div>
+      </div>
+
+      <!-- 6 Track Rows -->
+      <div id="sequencerRows" class="space-y-2.5"></div>
+
+      <!-- Mobile Quick Export Row -->
+      <div class="flex sm:hidden items-center gap-2 pt-2 border-t border-white/[0.08]">
+        <button id="mobShareBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-medium bg-white/[0.06] text-cyan-200 border border-cyan-400/30 flex items-center justify-center gap-1.5">
+          <i data-lucide="link" class="w-3.5 h-3.5"></i>
+          <span>Ссылка на бит</span>
+        </button>
+        <button id="mobWavBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-medium bg-gradient-to-r from-orange-500 to-pink-600 text-white flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Скачать WAV</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toastEl" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#11131c]/95 border border-cyan-400/35 text-xs sm:text-sm text-cyan-100 backdrop-blur-md shadow-2xl pointer-events-none"></div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. TRACKS, SCALES (C MINOR PENTATONIC/NATURAL) & PRESETS
+      // =========================================================================
+      const BASS_NOTES = [
+        { name: 'C2', freq: 65.41 },
+        { name: 'Eb2', freq: 77.78 },
+        { name: 'F2', freq: 87.31 },
+        { name: 'G2', freq: 98.00 },
+        { name: 'Ab2', freq: 103.83 },
+        { name: 'Bb2', freq: 116.54 },
+        { name: 'C3', freq: 130.81 }
+      ];
+
+      const SYNTH_NOTES = [
+        { name: 'C4', freq: 261.63 },
+        { name: 'Eb4', freq: 311.13 },
+        { name: 'F4', freq: 349.23 },
+        { name: 'G4', freq: 392.00 },
+        { name: 'Bb4', freq: 466.16 },
+        { name: 'C5', freq: 523.25 },
+        { name: 'D5', freq: 587.33 }
+      ];
+
+      const TRACKS = [
+        { id: 'kick',    label: 'KICK',    sub: '808 Sub',    color: '#fb923c', glow: 'rgba(251,146,60,0.45)',  melodic: false },
+        { id: 'snare',   label: 'SNARE',   sub: 'Snap',       color: '#f43f5e', glow: 'rgba(244,63,94,0.45)',   melodic: false },
+        { id: 'hat',     label: 'HI-HAT',  sub: 'Closed',     color: '#22d3ee', glow: 'rgba(34,211,238,0.45)',  melodic: false },
+        { id: 'cowbell', label: 'COWBELL', sub: '808 Perc',   color: '#eab308', glow: 'rgba(234,179,8,0.45)',   melodic: false },
+        { id: 'bass',    label: 'BASS',    sub: 'C Minor',    color: '#a855f7', glow: 'rgba(168,85,247,0.5)',   melodic: true, notes: BASS_NOTES },
+        { id: 'synth',   label: 'SYNTH',   sub: 'Lead / Pad', color: '#34d399', glow: 'rgba(52,211,153,0.45)',  melodic: true, notes: SYNTH_NOTES }
+      ];
+
+      // Pattern cell values:
+      // Drum tracks: 0 = off, 1 = on
+      // Melodic tracks: 0 = off, 1..7 = note index + 1 in track.notes
+      const PRESETS = {
+        nightdrive: {
+          name: 'Ночной драйв',
+          bpm: 112, swing: 8, cutoff: 84, fx: 32,
+          volumes: [0.95, 0.82, 0.58, 0.45, 0.85, 0.68],
+          steps: [
+            [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0], // kick
+            [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], // snare
+            [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1], // hat
+            [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0], // cowbell
+            [1,0,1,0, 1,0,1,0, 5,0,5,0, 6,0,4,0], // bass (C2, Ab2, Bb2, G2)
+            [0,0,4,0, 0,2,0,0, 6,0,4,0, 0,5,0,2]  // synth
+          ]
+        },
+        lofi: {
+          name: 'Lo-Fi дождь',
+          bpm: 82, swing: 34, cutoff: 48, fx: 44,
+          volumes: [0.9, 0.72, 0.42, 0.3, 0.82, 0.65],
+          steps: [
+            [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
+            [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+            [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+            [0,0,0,0, 0,0,0,0, 0,0,0,1, 0,0,0,0],
+            [1,0,0,0, 0,0,3,0, 4,0,0,0, 0,0,6,0],
+            [1,0,0,2, 0,0,4,0, 0,0,5,0, 4,0,0,0]
+          ]
+        },
+        phonk: {
+          name: 'Дрифт-фонк',
+          bpm: 130, swing: 12, cutoff: 90, fx: 22,
+          volumes: [1.0, 0.85, 0.6, 0.88, 0.92, 0.45],
+          steps: [
+            [1,0,0,1, 0,0,1,0, 0,0,1,0, 0,1,0,0],
+            [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+            [1,1,1,1, 1,1,1,0, 1,1,1,1, 1,1,1,1],
+            [1,0,0,1, 0,0,1,0, 1,0,1,0, 0,1,1,0],
+            [1,0,0,1, 0,0,1,0, 5,0,5,0, 4,0,2,0],
+            [0,0,0,0, 0,0,4,0, 0,0,0,0, 0,0,2,0]
+          ]
+        },
+        techno: {
+          name: 'Кибер-техно',
+          bpm: 128, swing: 4, cutoff: 78, fx: 30,
+          volumes: [1.0, 0.78, 0.65, 0.55, 0.9, 0.62],
+          steps: [
+            [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+            [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+            [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1],
+            [0,0,0,1, 0,0,0,0, 0,1,0,0, 0,0,1,0],
+            [1,0,1,1, 0,1,1,0, 1,0,3,0, 1,0,4,0],
+            [0,0,0,0, 6,0,0,4, 0,0,0,0, 7,0,0,5]
+          ]
+        },
+        clear: {
+          name: 'Очистить всё',
+          bpm: 112, swing: 0, cutoff: 86, fx: 25,
+          volumes: [0.95, 0.82, 0.6, 0.65, 0.85, 0.68],
+          steps: Array.from({ length: 6 }, () => Array(16).fill(0))
+        }
+      };
+
+      // =========================================================================
+      // 2. STATE
+      // =========================================================================
+      const state = {
+        bpm: 112,
+        swing: 8,
+        cutoff: 84, // 0..100 mapped logarithmically 250Hz..18000Hz
+        fx: 28,     // 0..100 wet amount for reverb + delay
+        volumes: [0.95, 0.82, 0.58, 0.45, 0.85, 0.68],
+        mutes: [false, false, false, false, false, false],
+        steps: PRESETS.nightdrive.steps.map(r => r.slice()),
+        playing: false,
+        currentStep: -1,
+        mobilePage: 0, // 0 = steps 0..7, 1 = steps 8..15
+        activePreset: 'nightdrive'
+      };
+
+      function cutoffSliderToHz(val) {
+        const minLog = Math.log(250);
+        const maxLog = Math.log(18000);
+        return Math.exp(minLog + (val / 100) * (maxLog - minLog));
+      }
+
+      // =========================================================================
+      // 3. WEB AUDIO SYNTHESIS ENGINE (SHARED BY LIVE & OFFLINE WAV EXPORT)
+      // =========================================================================
+      let audioCtx = null;
+      let masterNodes = null;
+      let noiseBufferCache = null;
+
+      function createNoiseBuffer(ctx) {
+        const len = Math.floor(ctx.sampleRate * 1.5);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buf;
+      }
+
+      function createImpulseResponse(ctx, seconds = 1.6, decay = 2.6) {
+        const len = Math.floor(ctx.sampleRate * seconds);
+        const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+          }
+        }
+        return impulse;
+      }
+
+      function makeDistortionCurve(amount = 24) {
+        const n = 256;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      }
+
+      function buildMasterGraph(ctx, bpm, cutoffVal, fxVal) {
+        const dryBus = ctx.createGain();
+        const fxSend = ctx.createGain();
+
+        const lpFilter = ctx.createBiquadFilter();
+        lpFilter.type = 'lowpass';
+        lpFilter.frequency.value = cutoffSliderToHz(cutoffVal);
+        lpFilter.Q.value = 1.1;
+
+        // Procedural Reverb
+        const convolver = ctx.createConvolver();
+        convolver.buffer = createImpulseResponse(ctx, 1.5, 2.8);
+        const reverbGain = ctx.createGain();
+        reverbGain.gain.value = (fxVal / 100) * 0.55;
+
+        // Dotted-8th / 8th Feedback Delay
+        const delay = ctx.createDelay(1.5);
+        delay.delayTime.value = Math.min(1.2, (60 / bpm) * 0.75);
+        const delayFb = ctx.createGain();
+        delayFb.gain.value = 0.34;
+        const delayLp = ctx.createBiquadFilter();
+        delayLp.type = 'lowpass';
+        delayLp.frequency.value = 3200;
+        const delayGain = ctx.createGain();
+        delayGain.gain.value = (fxVal / 100) * 0.38;
+
+        // Compressor / Limiter
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -10;
+        comp.knee.value = 12;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.14;
+
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.82;
+
+        // Wiring
+        dryBus.connect(lpFilter);
+        lpFilter.connect(comp);
+
+        fxSend.connect(convolver);
+        convolver.connect(reverbGain);
+        reverbGain.connect(comp);
+
+        fxSend.connect(delay);
+        delay.connect(delayLp);
+        delayLp.connect(delayFb);
+        delayFb.connect(delay);
+        delayLp.connect(delayGain);
+        delayGain.connect(comp);
+
+        comp.connect(analyser);
+        analyser.connect(ctx.destination);
+
+        return { dryBus, fxSend, lpFilter, reverbGain, delay, delayGain, analyser, noiseBuf: createNoiseBuffer(ctx) };
+      }
+
+      function ensureLiveAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          masterNodes = buildMasterGraph(audioCtx, state.bpm, state.cutoff, state.fx);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function syncMasterFxLive() {
+        if (!audioCtx || !masterNodes) return;
+        const now = audioCtx.currentTime;
+        masterNodes.lpFilter.frequency.setTargetAtTime(cutoffSliderToHz(state.cutoff), now, 0.02);
+        masterNodes.reverbGain.gain.setTargetAtTime((state.fx / 100) * 0.55, now, 0.02);
+        masterNodes.delayGain.gain.setTargetAtTime((state.fx / 100) * 0.38, now, 0.02);
+        masterNodes.delay.delayTime.setTargetAtTime(Math.min(1.2, (60 / state.bpm) * 0.75), now, 0.04);
+      }
+
+      // ---- 6 Synthesized Instruments ----
+      function triggerKick(ctx, nodes, time, vol) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = makeDistortionCurve(14);
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(155, time);
+        osc.frequency.exponentialRampToValueAtTime(46, time + 0.065);
+        osc.frequency.exponentialRampToValueAtTime(36, time + 0.34);
+
+        gain.gain.setValueAtTime(vol * 1.05, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.38);
+
+        osc.connect(shaper);
+        shaper.connect(gain);
+        gain.connect(nodes.dryBus);
+
+        osc.start(time);
+        osc.stop(time + 0.4);
+      }
+
+      function triggerSnare(ctx, nodes, time, vol) {
+        // Noise snap
+        const noise = ctx.createBufferSource();
+        noise.buffer = nodes.noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1800, time);
+        bp.Q.value = 0.9;
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(vol * 0.72, time);
+        nGain.gain.exponentialRampToValueAtTime(0.001, time + 0.17);
+        noise.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(nodes.dryBus);
+        nGain.connect(nodes.fxSend);
+        noise.start(time);
+        noise.stop(time + 0.19);
+
+        // Body tone
+        const osc = ctx.createOscillator();
+        const oGain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, time);
+        osc.frequency.exponentialRampToValueAtTime(115, time + 0.08);
+        oGain.gain.setValueAtTime(vol * 0.55, time);
+        oGain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+        osc.connect(oGain);
+        oGain.connect(nodes.dryBus);
+        osc.start(time);
+        osc.stop(time + 0.13);
+      }
+
+      function triggerHat(ctx, nodes, time, vol) {
+        const noise = ctx.createBufferSource();
+        noise.buffer = nodes.noiseBuf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(7400, time);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(vol * 0.48, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.055);
+
+        noise.connect(hp);
+        hp.connect(gain);
+        gain.connect(nodes.dryBus);
+        noise.start(time);
+        noise.stop(time + 0.065);
+      }
+
+      function triggerCowbell(ctx, nodes, time, vol) {
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'square';
+        osc2.type = 'square';
+        osc1.frequency.setValueAtTime(545, time);
+        osc2.frequency.setValueAtTime(812, time);
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(740, time);
+        bp.Q.value = 3.2;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(vol * 0.52, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.24);
+
+        osc1.connect(bp);
+        osc2.connect(bp);
+        bp.connect(gain);
+        gain.connect(nodes.dryBus);
+        gain.connect(nodes.fxSend);
+
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + 0.26);
+        osc2.stop(time + 0.26);
+      }
+
+      function triggerBass(ctx, nodes, time, vol, noteIndex) {
+        const note = BASS_NOTES[Math.max(0, Math.min(BASS_NOTES.length - 1, noteIndex))];
+        const osc = ctx.createOscillator();
+        const sub = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        sub.type = 'sine';
+        osc.frequency.setValueAtTime(note.freq, time);
+        sub.frequency.setValueAtTime(note.freq, time);
+
+        const filt = ctx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(980, time);
+        filt.frequency.exponentialRampToValueAtTime(220, time + 0.22);
+        filt.Q.value = 3.5;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol * 0.58, time + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.26);
+
+        osc.connect(filt);
+        sub.connect(filt);
+        filt.connect(gain);
+        gain.connect(nodes.dryBus);
+
+        osc.start(time);
+        sub.start(time);
+        osc.stop(time + 0.28);
+        sub.stop(time + 0.28);
+      }
+
+      function triggerSynth(ctx, nodes, time, vol, noteIndex) {
+        const note = SYNTH_NOTES[Math.max(0, Math.min(SYNTH_NOTES.length - 1, noteIndex))];
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'triangle';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(note.freq, time);
+        osc2.frequency.setValueAtTime(note.freq * 1.005, time);
+
+        const filt = ctx.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(3400, time);
+        filt.frequency.exponentialRampToValueAtTime(950, time + 0.34);
+        filt.Q.value = 2.0;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol * 0.34, time + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.38);
+
+        osc1.connect(filt);
+        osc2.connect(filt);
+        filt.connect(gain);
+        gain.connect(nodes.dryBus);
+        gain.connect(nodes.fxSend);
+
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + 0.4);
+        osc2.stop(time + 0.4);
+      }
+
+      function scheduleStepOnContext(ctx, nodes, stepIdx, time) {
+        for (let t = 0; t < TRACKS.length; t++) {
+          if (state.mutes[t]) continue;
+          const cell = state.steps[t][stepIdx];
+          if (!cell) continue;
+          const vol = state.volumes[t];
+          if (vol <= 0.001) continue;
+          if (t === 0) triggerKick(ctx, nodes, time, vol);
+          else if (t === 1) triggerSnare(ctx, nodes, time, vol);
+          else if (t === 2) triggerHat(ctx, nodes, time, vol);
+          else if (t === 3) triggerCowbell(ctx, nodes, time, vol);
+          else if (t === 4) triggerBass(ctx, nodes, time, vol, cell - 1);
+          else if (t === 5) triggerSynth(ctx, nodes, time, vol, cell - 1);
+        }
+      }
+
+      // =========================================================================
+      // 4. LOOKAHEAD SCHEDULER (SAMPLE-ACCURATE TIMING)
+      // =========================================================================
+      let schedulerTimer = null;
+      let nextStepIndex = 0;
+      let nextStepTime = 0;
+      const LOOKAHEAD_MS = 25;
+      const SCHEDULE_AHEAD_S = 0.12;
+      const visualQueue = [];
+
+      function getStepTimeWithSwing(baseTime, stepIdx, stepDur) {
+        if (stepIdx % 2 === 1) {
+          return baseTime + (state.swing / 100) * 0.5 * stepDur;
+        }
+        return baseTime;
+      }
+
+      function schedulerTick() {
+        if (!state.playing || !audioCtx) return;
+        const stepDur = 60.0 / state.bpm / 4.0;
+        while (nextStepTime < audioCtx.currentTime + SCHEDULE_AHEAD_S) {
+          const playTime = getStepTimeWithSwing(nextStepTime, nextStepIndex, stepDur);
+          scheduleStepOnContext(audioCtx, masterNodes, nextStepIndex, playTime);
+          visualQueue.push({ step: nextStepIndex, time: playTime });
+          nextStepTime += stepDur;
+          nextStepIndex = (nextStepIndex + 1) % 16;
+        }
+      }
+
+      function startTransport() {
+        ensureLiveAudio();
+        syncMasterFxLive();
+        state.playing = true;
+        nextStepIndex = 0;
+        nextStepTime = audioCtx.currentTime + 0.04;
+        visualQueue.length = 0;
+        if (schedulerTimer) clearInterval(schedulerTimer);
+        schedulerTimer = setInterval(schedulerTick, LOOKAHEAD_MS);
+        syncPlayButton();
+      }
+
+      function stopTransport() {
+        state.playing = false;
+        if (schedulerTimer) {
+          clearInterval(schedulerTimer);
+          schedulerTimer = null;
+        }
+        visualQueue.length = 0;
+        state.currentStep = -1;
+        updatePlayheadUI(-1);
+        syncPlayButton();
+      }
+
+      // =========================================================================
+      // 5. LIVE OSCILLOSCOPE + VISUAL PLAYHEAD LOOP
+      // =========================================================================
+      const scopeCanvas = document.getElementById('scopeCanvas');
+      const scopeCtx = scopeCanvas.getContext('2d');
+      let scopeData = null;
+
+      function drawLoop() {
+        // Sync playhead with audio clock
+        if (state.playing && audioCtx) {
+          const now = audioCtx.currentTime;
+          while (visualQueue.length && visualQueue[0].time <= now) {
+            const item = visualQueue.shift();
+            if (state.currentStep !== item.step) {
+              state.currentStep = item.step;
+              updatePlayheadUI(item.step);
+            }
+          }
+        }
+
+        // Draw oscilloscope
+        const w = scopeCanvas.width;
+        const h = scopeCanvas.height;
+        scopeCtx.fillStyle = '#070910';
+        scopeCtx.fillRect(0, 0, w, h);
+
+        // Center grid line
+        scopeCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+        scopeCtx.lineWidth = 1;
+        scopeCtx.beginPath();
+        scopeCtx.moveTo(0, h / 2);
+        scopeCtx.lineTo(w, h / 2);
+        scopeCtx.stroke();
+
+        if (masterNodes && masterNodes.analyser && state.playing) {
+          if (!scopeData) scopeData = new Uint8Array(masterNodes.analyser.fftSize);
+          masterNodes.analyser.getByteTimeDomainData(scopeData);
+
+          const grad = scopeCtx.createLinearGradient(0, 0, w, 0);
+          grad.addColorStop(0, '#fb923c');
+          grad.addColorStop(0.5, '#a855f7');
+          grad.addColorStop(1, '#22d3ee');
+
+          scopeCtx.strokeStyle = grad;
+          scopeCtx.lineWidth = 2.2;
+          scopeCtx.beginPath();
+          const slice = w / scopeData.length;
+          for (let i = 0; i < scopeData.length; i++) {
+            const v = scopeData[i] / 128.0;
+            const y = (v * h) / 2;
+            if (i === 0) scopeCtx.moveTo(0, y);
+            else scopeCtx.lineTo(i * slice, y);
+          }
+          scopeCtx.stroke();
+        } else {
+          scopeCtx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+          scopeCtx.lineWidth = 1.5;
+          scopeCtx.beginPath();
+          scopeCtx.moveTo(0, h / 2);
+          scopeCtx.lineTo(w, h / 2);
+          scopeCtx.stroke();
+        }
+
+        requestAnimationFrame(drawLoop);
+      }
+
+      // =========================================================================
+      // 6. MUSICAL RANDOMIZER, URL HASH SHARING (#b=...) & WAV EXPORT
+      // =========================================================================
+      function generateMusicalRandomBeat() {
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const bpmChoices = [86, 94, 108, 116, 124, 130];
+        state.bpm = pick(bpmChoices);
+        state.swing = state.bpm < 100 ? 22 + Math.floor(Math.random() * 16) : Math.floor(Math.random() * 14);
+        state.activePreset = '';
+
+        const kick = Array(16).fill(0);
+        kick[0] = 1;
+        kick[8] = Math.random() < 0.75 ? 1 : 0;
+        if (Math.random() < 0.6) kick[4] = 1;
+        if (Math.random() < 0.5) kick[12] = 1;
+        if (Math.random() < 0.65) kick[pick([3, 6, 10, 14])] = 1;
+
+        const snare = Array(16).fill(0);
+        snare[4] = 1;
+        snare[12] = 1;
+        if (Math.random() < 0.4) snare[15] = 1;
+
+        const hat = Array(16).fill(0);
+        const denseHat = Math.random() < 0.45;
+        for (let i = 0; i < 16; i++) {
+          if (denseHat) hat[i] = Math.random() < 0.85 ? 1 : 0;
+          else if (i % 2 === 0) hat[i] = 1;
+          else if (Math.random() < 0.25) hat[i] = 1;
+        }
+
+        const cowbell = Array(16).fill(0);
+        const cbSlots = [2, 6, 10, 11, 14];
+        cbSlots.forEach(s => { if (Math.random() < 0.42) cowbell[s] = 1; });
+
+        const bass = Array(16).fill(0);
+        const roots = [1, 5, 6, 4]; // C2, Ab2, Bb2, G2
+        for (let bar = 0; bar < 4; bar++) {
+          const n = roots[bar];
+          bass[bar * 4] = n;
+          if (Math.random() < 0.65) bass[bar * 4 + 2] = Math.random() < 0.7 ? n : pick([1, 2, 4, 6]);
+          if (Math.random() < 0.35) bass[bar * 4 + 3] = pick([1, 3, 4]);
+        }
+
+        const synth = Array(16).fill(0);
+        for (let i = 0; i < 16; i += 2) {
+          if (Math.random() < 0.42) synth[i] = 1 + Math.floor(Math.random() * SYNTH_NOTES.length);
+        }
+
+        state.steps = [kick, snare, hat, cowbell, bass, synth];
+        syncSlidersFromState();
+        syncMasterFxLive();
+        renderSequencer();
+        showToast(`Собран новый грув · ${state.bpm} BPM`);
+      }
+
+      function encodeBeatToHash() {
+        const payload = {
+          b: state.bpm,
+          s: state.swing,
+          c: state.cutoff,
+          f: state.fx,
+          v: state.volumes.map(x => Math.round(x * 100)),
+          m: state.mutes.map(x => (x ? 1 : 0)),
+          p: state.steps.map(row => row.join(''))
+        };
+        const json = JSON.stringify(payload);
+        const b64 = btoa(unescape(encodeURIComponent(json)))
+          .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        return b64;
+      }
+
+      function tryLoadBeatFromHash() {
+        try {
+          const hash = window.location.hash || '';
+          const match = hash.match(/[#&]?b=([A-Za-z0-9\-_]+)/);
+          if (!match) return false;
+          let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const json = decodeURIComponent(escape(atob(b64)));
+          const data = JSON.parse(json);
+          if (typeof data.b === 'number') state.bpm = Math.max(70, Math.min(160, data.b));
+          if (typeof data.s === 'number') state.swing = Math.max(0, Math.min(50, data.s));
+          if (typeof data.c === 'number') state.cutoff = Math.max(0, Math.min(100, data.c));
+          if (typeof data.f === 'number') state.fx = Math.max(0, Math.min(100, data.f));
+          if (Array.isArray(data.v) && data.v.length === 6) {
+            state.volumes = data.v.map(x => Math.max(0, Math.min(1, Number(x) / 100)));
+          }
+          if (Array.isArray(data.m) && data.m.length === 6) {
+            state.mutes = data.m.map(x => !!x);
+          }
+          if (Array.isArray(data.p) && data.p.length === 6) {
+            state.steps = data.p.map(str => String(str).padEnd(16, '0').slice(0, 16).split('').map(ch => parseInt(ch, 10) || 0));
+          }
+          state.activePreset = '';
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function copyBeatLink() {
+        const encoded = encodeBeatToHash();
+        try {
+          window.history.replaceState(null, '', '#b=' + encoded);
+        } catch (e) {}
+        const fullUrl = window.location.href.split('#')[0] + '#b=' + encoded;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullUrl).then(() => showToast('Ссылка на бит скопирована!')).catch(() => fallbackCopy(fullUrl));
+        } else {
+          fallbackCopy(fullUrl);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Ссылка на бит скопирована!');
+        } catch (e) {
+          showToast('Ссылка обновлена в адресной строке');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ---- OfflineAudioContext 2-Bar WAV Exporter ----
+      function audioBufferToWavBlob(buffer) {
+        const numCh = buffer.numberOfChannels;
+        const sampleRate = buffer.sampleRate;
+        const length = buffer.length * numCh * 2;
+        const arrayBuf = new ArrayBuffer(44 + length);
+        const view = new DataView(arrayBuf);
+
+        const writeStr = (offset, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        };
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + length, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, numCh, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * numCh * 2, true);
+        view.setUint16(32, numCh * 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, length, true);
+
+        const channels = [];
+        for (let c = 0; c < numCh; c++) channels.push(buffer.getChannelData(c));
+
+        let offset = 44;
+        for (let i = 0; i < buffer.length; i++) {
+          for (let c = 0; c < numCh; c++) {
+            const sample = Math.max(-1, Math.min(1, channels[c][i]));
+            view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+            offset += 2;
+          }
+        }
+        return new Blob([arrayBuf], { type: 'audio/wav' });
+      }
+
+      async function exportTwoBarsWav() {
+        const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!OfflineAC) {
+          showToast('OfflineAudioContext не поддерживается');
+          return;
+        }
+        showToast('Рендерим 2 такта в WAV...');
+        try {
+          const sampleRate = 44100;
+          const stepDur = 60.0 / state.bpm / 4.0;
+          const totalDuration = stepDur * 32 + 1.2; // 2 full bars (32 steps) + FX tail
+          const offCtx = new OfflineAC(2, Math.ceil(totalDuration * sampleRate), sampleRate);
+          const offNodes = buildMasterGraph(offCtx, state.bpm, state.cutoff, state.fx);
+
+          for (let s = 0; s < 32; s++) {
+            const baseT = 0.02 + s * stepDur;
+            const t = getStepTimeWithSwing(baseT, s % 16, stepDur);
+            scheduleStepOnContext(offCtx, offNodes, s % 16, t);
+          }
+
+          const rendered = await offCtx.startRendering();
+          const wavBlob = audioBufferToWavBlob(rendered);
+          const url = URL.createObjectURL(wavBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `pocket-beat-408-${state.bpm}bpm.wav`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          showToast('WAV (2 такта) сохранён!');
+        } catch (err) {
+          showToast('Ошибка при экспорте WAV');
+        }
+      }
+
+      // =========================================================================
+      // 7. UI RENDERING
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.classList.remove('hidden', 'toast-anim');
+        void el.offsetWidth;
+        el.classList.add('toast-anim');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2300);
+      }
+
+      function syncPlayButton() {
+        const btn = document.getElementById('playStopBtn');
+        const dot = document.getElementById('scopeStatusDot');
+        if (state.playing) {
+          btn.innerHTML = `<i data-lucide="square" class="w-4 h-4 fill-current"></i><span id="playStopLabel">СТОП</span>`;
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+        } else {
+          btn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i><span id="playStopLabel">СТАРТ</span>`;
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+          document.getElementById('stepReadout').textContent = 'STEP -- / 16';
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function syncSlidersFromState() {
+        document.getElementById('bpmSlider').value = state.bpm;
+        document.getElementById('bpmVal').textContent = String(state.bpm);
+        document.getElementById('swingSlider').value = state.swing;
+        document.getElementById('swingVal').textContent = `${state.swing}%`;
+        document.getElementById('cutoffSlider').value = state.cutoff;
+        const hz = cutoffSliderToHz(state.cutoff);
+        document.getElementById('cutoffVal').textContent = hz >= 1000 ? `${(hz / 1000).toFixed(1)} kHz` : `${Math.round(hz)} Hz`;
+        document.getElementById('fxSlider').value = state.fx;
+        document.getElementById('fxVal').textContent = `${state.fx}%`;
+
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          const on = b.dataset.preset === state.activePreset;
+          if (b.dataset.preset === 'clear') return;
+          b.className = `preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+            on
+              ? 'bg-purple-500/30 text-white border-purple-400/60'
+              : 'bg-white/[0.05] hover:bg-white/12 text-slate-200 border-white/10'
+          }`;
+        });
+      }
+
+      function syncMobilePageButtons() {
+        const b1 = document.getElementById('pageBtn1');
+        const b2 = document.getElementById('pageBtn2');
+        b1.className = `px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition ${state.mobilePage === 0 ? 'bg-cyan-500/30 text-cyan-100' : 'text-slate-400'}`;
+        b2.className = `px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition ${state.mobilePage === 1 ? 'bg-cyan-500/30 text-cyan-100' : 'text-slate-400'}`;
+      }
+
+      function updatePlayheadUI(step) {
+        document.querySelectorAll('.step-pad.is-playhead').forEach(el => el.classList.remove('is-playhead'));
+        document.querySelectorAll('.step-num-cell.text-cyan-300').forEach(el => el.classList.remove('text-cyan-300', 'font-bold'));
+        if (step >= 0) {
+          document.getElementById('stepReadout').textContent = `STEP ${String(step + 1).padStart(2, '0')} / 16`;
+          document.querySelectorAll(`.step-pad[data-step="${step}"]`).forEach(el => el.classList.add('is-playhead'));
+          const numCell = document.querySelector(`.step-num-cell[data-step="${step}"]`);
+          if (numCell) numCell.classList.add('text-cyan-300', 'font-bold');
+        }
+      }
+
+      function renderSequencer() {
+        syncMobilePageButtons();
+
+        // Step Numbers Header
+        const numRow = document.getElementById('stepNumbersRow');
+        numRow.innerHTML = Array.from({ length: 16 }, (_, s) => {
+          const hideOnMobile = (state.mobilePage === 0 && s >= 8) || (state.mobilePage === 1 && s < 8);
+          return `<div data-step="${s}" class="step-num-cell ${hideOnMobile ? 'hidden md:block' : 'block'} text-center font-mono text-[10px] ${s % 4 === 0 ? 'text-slate-300' : 'text-slate-500'}">${s + 1}</div>`;
+        }).join('');
+
+        // 6 Tracks
+        const container = document.getElementById('sequencerRows');
+        container.innerHTML = TRACKS.map((tr, tIdx) => {
+          const muted = state.mutes[tIdx];
+          const volPct = Math.round(state.volumes[tIdx] * 100);
+
+          const padsHtml = Array.from({ length: 16 }, (_, s) => {
+            const val = state.steps[tIdx][s];
+            const active = val > 0;
+            const hideOnMobile = (state.mobilePage === 0 && s >= 8) || (state.mobilePage === 1 && s < 8);
+            const label = active && tr.melodic ? tr.notes[val - 1].name : (active ? '●' : '');
+            const style = active
+              ? `background:${tr.color}; box-shadow: 0 0 14px ${tr.glow};`
+              : '';
+            return `
+              <button
+                type="button"
+                data-track="${tIdx}"
+                data-step="${s}"
+                aria-label="${tr.label} шаг ${s + 1}"
+                class="step-pad ${hideOnMobile ? 'hidden md:flex' : 'flex'} ${s % 4 === 0 ? 'beat-start' : ''} ${active ? 'is-active' : ''} ${state.currentStep === s ? 'is-playhead' : ''}"
+                style="${style}"
+              >${label}</button>
+            `;
+          }).join('');
+
+          return `
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center rounded-xl bg-white/[0.02] border border-white/[0.06] p-2 ${muted ? 'opacity-50' : ''}">
+              <div class="md:col-span-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <button type="button" data-mute="${tIdx}" title="Mute / Unmute" class="w-7 h-7 rounded-lg text-[10px] font-mono font-bold border transition shrink-0 ${
+                    muted
+                      ? 'bg-rose-500/25 text-rose-200 border-rose-400/45'
+                      : 'bg-white/[0.06] hover:bg-white/12 text-slate-300 border-white/10'
+                  }">${muted ? 'M' : 'ON'}</button>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background:${tr.color}"></span>
+                      <span class="font-display font-bold text-xs text-white truncate">${tr.label}</span>
+                    </div>
+                    <div class="font-mono text-[9px] text-slate-400 truncate">${tr.sub}</div>
+                  </div>
+                </div>
+                <input type="range" min="0" max="100" value="${volPct}" data-vol="${tIdx}" aria-label="Громкость ${tr.label}" class="te-slider te-slider-vol" />
+              </div>
+
+              <div class="md:col-span-9 grid grid-cols-8 md:grid-cols-16 gap-1 sm:gap-1.5">
+                ${padsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Bind Pad Interactions
+        container.querySelectorAll('.step-pad').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = Number(btn.dataset.track);
+            const s = Number(btn.dataset.step);
+            const tr = TRACKS[t];
+            if (!tr.melodic) {
+              state.steps[t][s] = state.steps[t][s] ? 0 : 1;
+            } else {
+              // Cycle: 0 -> 1..N -> 0
+              const next = (state.steps[t][s] + 1) % (tr.notes.length + 1);
+              state.steps[t][s] = next;
+            }
+            // Audition sound softly when activating while stopped
+            if (!state.playing && state.steps[t][s] > 0) {
+              ensureLiveAudio();
+              scheduleStepOnContext(audioCtx, masterNodes, s, audioCtx.currentTime);
+            }
+            state.activePreset = '';
+            renderSequencer();
+          });
+
+          btn.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            const t = Number(btn.dataset.track);
+            const s = Number(btn.dataset.step);
+            state.steps[t][s] = 0;
+            renderSequencer();
+          });
+        });
+
+        // Bind Mute Buttons
+        container.querySelectorAll('button[data-mute]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = Number(btn.dataset.mute);
+            state.mutes[t] = !state.mutes[t];
+            renderSequencer();
+          });
+        });
+
+        // Bind Track Volume Sliders
+        container.querySelectorAll('input[data-vol]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const t = Number(inp.dataset.vol);
+            state.volumes[t] = Number(inp.value) / 100;
+          });
+        });
+      }
+
+      // =========================================================================
+      // 8. EVENTS & BOOT
+      // =========================================================================
+      document.getElementById('playStopBtn').addEventListener('click', () => {
+        if (state.playing) stopTransport();
+        else startTransport();
+      });
+
+      document.getElementById('randomBeatBtn').addEventListener('click', generateMusicalRandomBeat);
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.preset;
+          const p = PRESETS[key];
+          if (!p) return;
+          state.bpm = p.bpm;
+          state.swing = p.swing;
+          state.cutoff = p.cutoff;
+          state.fx = p.fx;
+          state.volumes = p.volumes.slice();
+          state.mutes = [false, false, false, false, false, false];
+          state.steps = p.steps.map(r => r.slice());
+          state.activePreset = key;
+          syncSlidersFromState();
+          syncMasterFxLive();
+          renderSequencer();
+          showToast(`Пресет: ${p.name}`);
+        });
+      });
+
+      document.getElementById('bpmSlider').addEventListener('input', (e) => {
+        state.bpm = Number(e.target.value);
+        syncSlidersFromState();
+        syncMasterFxLive();
+      });
+
+      document.getElementById('swingSlider').addEventListener('input', (e) => {
+        state.swing = Number(e.target.value);
+        syncSlidersFromState();
+      });
+
+      document.getElementById('cutoffSlider').addEventListener('input', (e) => {
+        state.cutoff = Number(e.target.value);
+        syncSlidersFromState();
+        syncMasterFxLive();
+      });
+
+      document.getElementById('fxSlider').addEventListener('input', (e) => {
+        state.fx = Number(e.target.value);
+        syncSlidersFromState();
+        syncMasterFxLive();
+      });
+
+      document.getElementById('pageBtn1').addEventListener('click', () => {
+        state.mobilePage = 0;
+        renderSequencer();
+      });
+      document.getElementById('pageBtn2').addEventListener('click', () => {
+        state.mobilePage = 1;
+        renderSequencer();
+      });
+
+      document.getElementById('shareLinkBtn').addEventListener('click', copyBeatLink);
+      document.getElementById('mobShareBtn').addEventListener('click', copyBeatLink);
+      document.getElementById('exportWavBtn').addEventListener('click', exportTwoBarsWav);
+      document.getElementById('mobWavBtn').addEventListener('click', exportTwoBarsWav);
+
+      // Spacebar to toggle playback
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (state.playing) stopTransport();
+          else startTransport();
+        }
+      });
+
+      // Tailwind grid-cols-16 utility polyfill for desktop 16-step rows
+      const stylePoly = document.createElement('style');
+      stylePoly.textContent = `@media (min-width: 768px) { .md\\:grid-cols-16 { grid-template-columns: repeat(16, minmax(0, 1fr)); } }`;
+      document.head.appendChild(stylePoly);
+
+      // Boot
+      const loadedFromHash = tryLoadBeatFromHash();
+      syncSlidersFromState();
+      syncPlayButton();
+      renderSequencer();
+      requestAnimationFrame(drawLoop);
+      if (window.lucide) lucide.createIcons();
+      if (loadedFromHash) showToast('Бит загружен из ссылки!');
+    })();
+  </script>
+</body>
+</html>

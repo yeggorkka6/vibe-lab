@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>STAR MAP — VIBE LAB × 408/∞?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07080d;
+      --panel: rgba(17, 19, 28, 0.82);
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: clip;
+      min-height: 100dvh;
+    }
+
+    body {
+      padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(115px);
+      opacity: 0.2;
+    }
+    .orb-1 {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+      top: -110px;
+      left: -80px;
+    }
+    .orb-2 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #06b6d4 0%, transparent 70%);
+      top: 30%;
+      right: -110px;
+    }
+    .orb-3 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #a855f7 0%, transparent 70%);
+      bottom: -120px;
+      left: 25%;
+      opacity: 0.16;
+    }
+
+    .sticky-header {
+      padding-top: env(safe-area-inset-top);
+      background: rgba(7, 8, 13, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .glass-panel {
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+    }
+
+    .poster-frame {
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    .toast-anim {
+      animation: toastPop 0.22s ease forwards;
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 sticky-header">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="./index.html" class="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-cyan-300 transition px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 shrink-0">
+          <span>← Главная</span>
+        </a>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] shrink-0"></span>
+          <span class="font-display font-bold tracking-tight text-sm sm:text-base text-white truncate">STAR MAP</span>
+          <span class="font-mono text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded-md bg-purple-500/20 text-purple-200 border border-purple-400/30 shrink-0">408/∞?</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="hdrPlayBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 text-cyan-200 border border-cyan-400/30 transition flex items-center gap-1.5">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" id="hdrPlayLabel">Перемотка</span>
+        </button>
+        <button id="hdrDownloadBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-purple-600 to-cyan-600 hover:brightness-110 text-white transition flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">PNG</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-3 sm:px-5 pt-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- ==================== LEFT: LIVE POSTER PREVIEW ==================== -->
+    <section class="lg:col-span-6 xl:col-span-6 lg:sticky lg:top-[72px] space-y-3">
+      <div class="glass-panel rounded-2xl p-3 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-semibold text-sm text-white">Живое превью постера</span>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400">1080×1350</span>
+          </div>
+          <div class="flex items-center gap-2 font-mono text-[11px] text-cyan-300">
+            <span id="liveLstBadge">LST 00:00</span>
+            <span class="text-slate-600">·</span>
+            <span id="liveVisibleStars">0 звёзд</span>
+          </div>
+        </div>
+
+        <!-- 4:5 Poster Preview Canvas -->
+        <div class="w-full max-w-[440px] mx-auto">
+          <canvas id="previewCanvas" width="720" height="900" class="w-full h-auto block rounded-xl poster-frame"></canvas>
+        </div>
+
+        <!-- Action Bar under Preview -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
+          <button id="playTimeBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-medium bg-white/[0.06] hover:bg-white/12 text-cyan-100 border border-cyan-400/30 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="play" class="w-3.5 h-3.5 text-cyan-300"></i>
+            <span id="playTimeLabel">Перемотка времени</span>
+          </button>
+          <button id="downloadPngBtn" type="button" class="sm:col-span-1 py-2.5 px-3 rounded-xl text-xs font-medium bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-600 hover:brightness-110 text-white shadow-lg shadow-purple-900/30 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Постер PNG</span>
+          </button>
+          <button id="sharePosterBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-medium bg-white/[0.06] hover:bg-white/12 text-slate-200 border border-white/10 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span>Поделиться</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Moon & Astronomical Telemetry Strip -->
+      <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-3">
+          <canvas id="miniMoonCanvas" width="44" height="44" class="w-11 h-11 rounded-full shrink-0"></canvas>
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Фаза Луны</div>
+            <div class="font-display font-semibold text-sm text-white" id="moonPhaseName">—</div>
+            <div class="font-mono text-[11px] text-cyan-300" id="moonPhaseDetail">—</div>
+          </div>
+        </div>
+        <div class="text-right font-mono text-[11px] text-slate-400 space-y-0.5">
+          <div id="astroJdText">JD —</div>
+          <div id="astroCoordsText">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RIGHT: SETTINGS PANEL ==================== -->
+    <section class="lg:col-span-6 xl:col-span-6 space-y-4">
+      <!-- Date & Time -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-display font-semibold text-sm sm:text-base text-white flex items-center gap-2">
+            <i data-lucide="clock" class="w-4 h-4 text-cyan-400"></i>
+            Дата и время наблюдения
+          </h2>
+          <button id="nowBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 transition">
+            Прямо сейчас
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div class="space-y-1">
+            <label for="dateInput" class="block text-[11px] font-mono text-slate-400 uppercase">Дата</label>
+            <input id="dateInput" type="date" class="w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400/60" />
+          </div>
+          <div class="space-y-1">
+            <label for="timeInput" class="block text-[11px] font-mono text-slate-400 uppercase">Время</label>
+            <input id="timeInput" type="time" class="w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400/60" />
+          </div>
+          <div class="col-span-2 sm:col-span-1 space-y-1">
+            <label for="tzInput" class="block text-[11px] font-mono text-slate-400 uppercase">Часовой пояс (UTC)</label>
+            <input id="tzInput" type="number" step="0.5" min="-12" max="14" class="w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs sm:text-sm text-white font-mono focus:outline-none focus:border-cyan-400/60" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Location & Presets -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="font-display font-semibold text-sm sm:text-base text-white flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4 text-purple-400"></i>
+            Точка на Земле
+          </h2>
+          <button id="geoBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-400/30 transition flex items-center gap-1">
+            <i data-lucide="locate-fixed" class="w-3 h-3"></i>
+            <span>Моё местоположение</span>
+          </button>
+        </div>
+
+        <div id="cityPresetsGrid" class="flex flex-wrap gap-1.5"></div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="space-y-1">
+            <label for="latInput" class="block text-[11px] font-mono text-slate-400 uppercase">Широта (°N / -°S)</label>
+            <input id="latInput" type="number" step="0.0001" min="-90" max="90" class="w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs sm:text-sm text-white font-mono focus:outline-none focus:border-purple-400/60" />
+          </div>
+          <div class="space-y-1">
+            <label for="lonInput" class="block text-[11px] font-mono text-slate-400 uppercase">Долгота (°E / -°W)</label>
+            <input id="lonInput" type="number" step="0.0001" min="-180" max="180" class="w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs sm:text-sm text-white font-mono focus:outline-none focus:border-purple-400/60" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Poster Text & Theme -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <h2 class="font-display font-semibold text-sm sm:text-base text-white flex items-center gap-2">
+          <i data-lucide="palette" class="w-4 h-4 text-amber-300"></i>
+          Оформление постера
+        </h2>
+
+        <div class="space-y-2.5">
+          <div class="space-y-1">
+            <label for="titleInput" class="block text-[11px] font-mono text-slate-400 uppercase">Заголовок постера</label>
+            <input id="titleInput" type="text" maxlength="60" value="Ночь, когда всё началось" placeholder="Заголовок на постере" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400/60" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <label for="subtitleInput" class="block text-[11px] font-mono text-slate-400 uppercase">Подпись</label>
+              <button id="resetSubtitleBtn" type="button" class="text-[11px] text-cyan-300 hover:underline">Авто-подпись</button>
+            </div>
+            <input id="subtitleInput" type="text" maxlength="90" placeholder="Оставь пустым для авто-даты и координат" class="w-full rounded-xl bg-black/40 border border-white/10 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400/60" />
+          </div>
+        </div>
+
+        <!-- 4 Poster Themes -->
+        <div class="space-y-1.5 pt-1">
+          <span class="block text-[11px] font-mono text-slate-400 uppercase">Тема постера</span>
+          <div id="themeGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Layers Toggles -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+        <h2 class="font-display font-semibold text-sm sm:text-base text-white flex items-center gap-2">
+          <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+          Слои звёздной карты
+        </h2>
+        <div id="layersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toastEl" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#11131c]/95 border border-cyan-400/35 text-xs sm:text-sm text-cyan-100 backdrop-blur-md shadow-2xl pointer-events-none"></div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. REAL ASTRONOMICAL STAR CATALOG (~240 BRIGHT STARS, J2000)
+      // Format: [id, raHours, decDeg, mag, spectral, optionalRuName]
+      // =========================================================================
+      const STARS = [
+        // --- Ursa Major (Большая Медведица) ---
+        ['UMa_a', 11.062, 61.751, 1.79, 'K', 'Дубхе'],
+        ['UMa_b', 11.031, 56.382, 2.37, 'A'],
+        ['UMa_g', 11.897, 53.695, 2.44, 'A'],
+        ['UMa_d', 12.257, 57.033, 3.31, 'A'],
+        ['UMa_e', 12.900, 55.960, 1.77, 'A', 'Алиот'],
+        ['UMa_z', 13.399, 54.925, 2.27, 'A', 'Мицар'],
+        ['UMa_h', 13.792, 49.313, 1.86, 'B', 'Бенетнаш'],
+        ['UMa_o', 8.504, 60.718, 3.36, 'G'],
+        ['UMa_u', 9.849, 59.039, 3.80, 'F'],
+        ['UMa_th', 9.548, 51.677, 3.17, 'F'],
+        ['UMa_i', 8.987, 48.042, 3.14, 'A'],
+        ['UMa_l', 10.285, 42.914, 3.45, 'A'],
+        ['UMa_m', 10.372, 41.499, 3.05, 'M'],
+        ['UMa_ps', 11.161, 44.498, 3.01, 'K'],
+        ['UMa_nu', 11.308, 33.094, 3.48, 'K'],
+
+        // --- Ursa Minor (Малая Медведица) ---
+        ['UMi_a', 2.530, 89.264, 1.98, 'F', 'Полярная'],
+        ['UMi_d', 17.537, 86.586, 4.35, 'A'],
+        ['UMi_e', 16.766, 82.037, 4.23, 'G'],
+        ['UMi_z', 15.734, 77.794, 4.32, 'A'],
+        ['UMi_b', 14.845, 74.156, 2.08, 'K', 'Кохаб'],
+        ['UMi_g', 15.345, 71.834, 3.05, 'A'],
+        ['UMi_h', 16.292, 75.755, 4.95, 'F'],
+
+        // --- Cassiopeia (Кассиопея) ---
+        ['Cas_b', 0.153, 59.150, 2.27, 'F'],
+        ['Cas_a', 0.675, 56.537, 2.23, 'K', 'Шедар'],
+        ['Cas_g', 0.945, 60.717, 2.47, 'B'],
+        ['Cas_d', 1.430, 60.235, 2.68, 'A'],
+        ['Cas_e', 1.906, 63.670, 3.38, 'B'],
+
+        // --- Orion (Орион) ---
+        ['Ori_a', 5.919, 7.407, 0.50, 'M', 'Бетельгейзе'],
+        ['Ori_g', 5.419, 6.350, 1.64, 'B', 'Беллатрикс'],
+        ['Ori_d', 5.533, -0.299, 2.23, 'O'],
+        ['Ori_e', 5.603, -1.202, 1.70, 'B', 'Альнилам'],
+        ['Ori_z', 5.679, -1.943, 1.77, 'O'],
+        ['Ori_k', 5.796, -9.670, 2.06, 'B'],
+        ['Ori_b', 5.242, -8.202, 0.12, 'B', 'Ригель'],
+        ['Ori_l', 5.586, 9.934, 3.39, 'O'],
+        ['Ori_i', 5.591, -5.910, 2.77, 'O'],
+
+        // --- Cygnus (Лебедь) ---
+        ['Cyg_a', 20.691, 45.280, 1.25, 'A', 'Денеб'],
+        ['Cyg_g', 20.370, 40.257, 2.20, 'F', 'Садр'],
+        ['Cyg_b', 19.512, 27.960, 3.08, 'K'],
+        ['Cyg_d', 19.750, 45.131, 2.87, 'B'],
+        ['Cyg_e', 20.770, 33.970, 2.46, 'K'],
+        ['Cyg_z', 21.216, 30.227, 3.20, 'G'],
+        ['Cyg_i', 19.495, 51.730, 3.79, 'A'],
+
+        // --- Lyra (Лира) ---
+        ['Lyr_a', 18.616, 38.784, 0.03, 'A', 'Вега'],
+        ['Lyr_e', 18.739, 39.669, 3.90, 'A'],
+        ['Lyr_z', 18.746, 37.605, 4.36, 'A'],
+        ['Lyr_b', 18.835, 33.363, 3.45, 'B'],
+        ['Lyr_g', 18.982, 32.690, 3.24, 'B'],
+        ['Lyr_d', 18.908, 36.899, 4.22, 'M'],
+
+        // --- Aquila (Орёл) ---
+        ['Aql_a', 19.846, 8.868, 0.77, 'A', 'Альтаир'],
+        ['Aql_g', 19.771, 10.613, 2.72, 'K'],
+        ['Aql_b', 19.922, 6.407, 3.71, 'G'],
+        ['Aql_z', 19.090, 13.863, 2.99, 'A'],
+        ['Aql_d', 19.425, 3.115, 3.36, 'F'],
+        ['Aql_th', 20.188, -0.821, 3.23, 'B'],
+        ['Aql_l', 19.104, -4.883, 3.44, 'B'],
+
+        // --- Leo (Лев) ---
+        ['Leo_a', 10.139, 11.967, 1.35, 'B', 'Регул'],
+        ['Leo_h', 10.122, 16.763, 3.52, 'A'],
+        ['Leo_g', 10.333, 19.841, 2.08, 'K'],
+        ['Leo_z', 10.278, 23.417, 3.44, 'F'],
+        ['Leo_m', 9.879, 26.007, 3.88, 'K'],
+        ['Leo_e', 9.764, 23.774, 2.98, 'G'],
+        ['Leo_d', 11.235, 20.524, 2.56, 'A'],
+        ['Leo_th', 11.237, 15.430, 3.34, 'A'],
+        ['Leo_b', 11.818, 14.572, 2.14, 'A', 'Денебола'],
+
+        // --- Taurus (Телец) ---
+        ['Tau_a', 4.599, 16.509, 0.85, 'K', 'Альдебаран'],
+        ['Tau_b', 5.438, 28.607, 1.65, 'B', 'Эльнат'],
+        ['Tau_z', 5.627, 21.143, 3.00, 'B'],
+        ['Tau_e', 4.477, 19.180, 3.53, 'K'],
+        ['Tau_g', 4.330, 15.628, 3.65, 'G'],
+        ['Tau_d', 4.382, 17.543, 3.76, 'K'],
+        ['Tau_l', 4.011, 12.490, 3.47, 'B'],
+        ['Tau_h', 3.791, 24.105, 2.87, 'B', 'Плеяды'],
+
+        // --- Gemini (Близнецы) ---
+        ['Gem_a', 7.577, 31.888, 1.58, 'A', 'Кастор'],
+        ['Gem_b', 7.755, 28.026, 1.14, 'K', 'Поллукс'],
+        ['Gem_g', 6.629, 16.399, 1.93, 'A'],
+        ['Gem_m', 6.383, 22.514, 2.88, 'M'],
+        ['Gem_e', 6.732, 25.131, 2.98, 'G'],
+        ['Gem_d', 7.335, 21.982, 3.53, 'F'],
+        ['Gem_z', 7.069, 20.570, 3.79, 'F'],
+        ['Gem_x', 6.880, 12.896, 3.36, 'F'],
+        ['Gem_h', 6.248, 22.507, 3.28, 'M'],
+
+        // --- Scorpius (Скорпион) ---
+        ['Sco_a', 16.490, -26.432, 0.96, 'M', 'Антарес'],
+        ['Sco_b', 16.091, -19.805, 2.62, 'B'],
+        ['Sco_d', 16.006, -22.622, 2.32, 'B'],
+        ['Sco_p', 15.981, -26.114, 2.89, 'B'],
+        ['Sco_s', 16.353, -25.593, 2.89, 'B'],
+        ['Sco_t', 16.598, -28.216, 2.82, 'B'],
+        ['Sco_e', 16.836, -34.293, 2.29, 'K'],
+        ['Sco_z', 16.909, -42.362, 3.62, 'K'],
+        ['Sco_h', 17.202, -43.239, 3.33, 'F'],
+        ['Sco_th', 17.622, -42.998, 1.87, 'F'],
+        ['Sco_k', 17.708, -39.030, 2.41, 'B'],
+        ['Sco_l', 17.560, -37.104, 1.63, 'B', 'Шаула'],
+
+        // --- Sagittarius (Стрелец) ---
+        ['Sgr_e', 18.403, -34.385, 1.85, 'B'],
+        ['Sgr_d', 18.350, -29.828, 2.70, 'K'],
+        ['Sgr_g', 18.097, -30.424, 2.99, 'K'],
+        ['Sgr_l', 18.466, -25.422, 2.81, 'K'],
+        ['Sgr_ph', 18.761, -26.991, 3.17, 'B'],
+        ['Sgr_s', 18.921, -26.297, 2.02, 'B', 'Нунки'],
+        ['Sgr_t', 19.115, -27.670, 3.32, 'K'],
+        ['Sgr_z', 19.043, -29.880, 2.60, 'A'],
+        ['Sgr_p', 19.163, -21.024, 2.89, 'F'],
+
+        // --- Pegasus (Пегас) ---
+        ['Peg_a', 23.079, 15.205, 2.49, 'B'],
+        ['Peg_b', 23.063, 28.083, 2.42, 'M'],
+        ['Peg_g', 0.221, 15.184, 2.83, 'B'],
+        ['Peg_e', 21.736, 9.875, 2.39, 'K'],
+        ['Peg_z', 22.691, 10.831, 3.40, 'B'],
+        ['Peg_h', 22.717, 30.221, 2.94, 'G'],
+        ['Peg_th', 22.170, 6.198, 3.53, 'A'],
+
+        // --- Andromeda (Андромеда) ---
+        ['And_a', 0.140, 29.091, 2.06, 'B', 'Альферац'],
+        ['And_d', 0.655, 30.861, 3.27, 'K'],
+        ['And_b', 1.162, 35.621, 2.06, 'M', 'Мирах'],
+        ['And_g', 2.065, 42.330, 2.26, 'K', 'Аламак'],
+        ['And_m', 0.946, 38.499, 3.87, 'A'],
+
+        // --- Draco (Дракон) ---
+        ['Dra_g', 17.943, 51.489, 2.23, 'K', 'Эльтанин'],
+        ['Dra_b', 17.507, 52.301, 2.79, 'G'],
+        ['Dra_x', 17.892, 56.873, 3.75, 'K'],
+        ['Dra_n', 17.537, 55.184, 4.10, 'A'],
+        ['Dra_z', 17.147, 65.715, 3.17, 'B'],
+        ['Dra_h', 16.400, 61.514, 2.74, 'G'],
+        ['Dra_th', 16.031, 58.565, 4.01, 'F'],
+        ['Dra_i', 15.415, 58.966, 3.29, 'K'],
+        ['Dra_a', 14.073, 64.376, 3.65, 'A'],
+        ['Dra_k', 12.558, 69.788, 3.87, 'B'],
+        ['Dra_l', 11.523, 69.331, 3.84, 'M'],
+        ['Dra_d', 19.209, 67.662, 3.07, 'G'],
+        ['Dra_e', 19.803, 70.268, 3.83, 'G'],
+
+        // --- Perseus (Персей) ---
+        ['Per_a', 3.405, 49.861, 1.79, 'F', 'Мирфак'],
+        ['Per_b', 3.136, 40.956, 2.12, 'B', 'Алголь'],
+        ['Per_g', 3.080, 53.506, 2.93, 'G'],
+        ['Per_d', 3.715, 47.788, 3.01, 'B'],
+        ['Per_e', 3.964, 40.010, 2.89, 'B'],
+        ['Per_z', 3.902, 31.884, 2.85, 'B'],
+        ['Per_h', 2.845, 55.895, 3.76, 'K'],
+        ['Per_r', 3.086, 38.840, 3.39, 'M'],
+
+        // --- Auriga (Возничий) ---
+        ['Aur_a', 5.278, 45.998, 0.08, 'G', 'Капелла'],
+        ['Aur_b', 5.992, 44.947, 1.90, 'A'],
+        ['Aur_th', 5.995, 37.213, 2.62, 'A'],
+        ['Aur_i', 4.950, 33.166, 2.69, 'K'],
+        ['Aur_e', 5.033, 43.823, 2.99, 'F'],
+
+        // --- Bootes (Волопас) ---
+        ['Boo_a', 14.261, 19.182, -0.04, 'K', 'Арктур'],
+        ['Boo_e', 14.750, 27.074, 2.37, 'K'],
+        ['Boo_d', 15.258, 33.315, 3.47, 'G'],
+        ['Boo_b', 15.032, 40.391, 3.50, 'G'],
+        ['Boo_g', 14.535, 38.308, 3.03, 'A'],
+        ['Boo_r', 14.531, 30.371, 3.58, 'K'],
+        ['Boo_h', 13.911, 18.398, 2.68, 'G'],
+
+        // --- Virgo (Дева) ---
+        ['Vir_a', 13.420, -11.161, 0.98, 'B', 'Спика'],
+        ['Vir_g', 12.694, -1.449, 2.74, 'F'],
+        ['Vir_d', 12.927, 3.397, 3.38, 'M'],
+        ['Vir_e', 13.036, 10.959, 2.83, 'G'],
+        ['Vir_z', 13.578, -0.596, 3.37, 'A'],
+        ['Vir_h', 12.332, -0.667, 3.89, 'A'],
+        ['Vir_b', 11.845, 1.765, 3.61, 'F'],
+        ['Vir_th', 13.166, -5.539, 4.38, 'A'],
+
+        // --- Libra (Весы) ---
+        ['Lib_b', 15.283, -9.383, 2.61, 'B'],
+        ['Lib_a', 14.848, -16.042, 2.75, 'A'],
+        ['Lib_g', 15.592, -14.790, 3.91, 'G'],
+        ['Lib_s', 15.068, -25.282, 3.29, 'M'],
+
+        // --- Aquarius (Водолей) ---
+        ['Aqr_b', 21.526, -5.571, 2.91, 'G'],
+        ['Aqr_a', 22.096, -0.320, 2.96, 'G'],
+        ['Aqr_g', 22.361, -1.387, 3.84, 'A'],
+        ['Aqr_z', 22.481, -0.020, 3.65, 'F'],
+        ['Aqr_h', 22.589, -0.117, 4.02, 'B'],
+        ['Aqr_l', 22.877, -7.580, 3.74, 'M'],
+        ['Aqr_d', 22.911, -15.821, 3.27, 'A'],
+        ['Aqr_e', 20.795, -9.496, 3.77, 'A'],
+
+        // --- Pisces (Рыбы) ---
+        ['Psc_a', 2.034, 2.764, 3.82, 'A'],
+        ['Psc_g', 23.286, 3.282, 3.69, 'G'],
+        ['Psc_i', 23.666, 5.626, 4.13, 'F'],
+        ['Psc_om', 23.988, 6.863, 4.01, 'F'],
+        ['Psc_e', 1.049, 7.890, 4.28, 'K'],
+        ['Psc_h', 1.525, 15.346, 3.62, 'G'],
+        ['Psc_t', 1.194, 30.090, 4.51, 'K'],
+
+        // --- Aries (Овен) ---
+        ['Ari_a', 2.120, 23.462, 2.00, 'K', 'Хамаль'],
+        ['Ari_b', 1.911, 20.808, 2.64, 'A'],
+        ['Ari_g', 1.892, 19.294, 3.88, 'A'],
+        ['Ari_41', 2.833, 27.260, 3.63, 'B'],
+
+        // --- Cancer (Рак) ---
+        ['Cnc_b', 8.275, 9.186, 3.52, 'K'],
+        ['Cnc_d', 8.745, 18.154, 3.94, 'K'],
+        ['Cnc_g', 8.721, 21.469, 4.66, 'A'],
+        ['Cnc_i', 8.778, 28.760, 4.02, 'G'],
+        ['Cnc_a', 8.975, 11.858, 4.25, 'A'],
+
+        // --- Capricornus (Козерог) ---
+        ['Cap_a', 20.301, -12.545, 3.57, 'G'],
+        ['Cap_b', 20.350, -14.781, 3.08, 'F'],
+        ['Cap_d', 21.784, -16.127, 2.87, 'A'],
+        ['Cap_g', 21.668, -16.662, 3.68, 'F'],
+        ['Cap_z', 21.444, -22.411, 3.74, 'G'],
+        ['Cap_ps', 20.768, -25.271, 4.14, 'F'],
+        ['Cap_om', 20.863, -26.919, 4.12, 'K'],
+        ['Cap_th', 21.099, -17.233, 4.07, 'A'],
+
+        // --- Crux (Южный Крест) ---
+        ['Cru_a', 12.443, -63.099, 0.77, 'B', 'Акрукс'],
+        ['Cru_g', 12.519, -57.113, 1.63, 'M'],
+        ['Cru_b', 12.795, -59.689, 1.25, 'B'],
+        ['Cru_d', 12.252, -58.749, 2.80, 'B'],
+
+        // --- Additional Bright Landmark & Field Stars ---
+        ['CMa_a', 6.752, -16.716, -1.46, 'A', 'Сириус'],
+        ['CMa_b', 6.378, -17.956, 1.98, 'B'],
+        ['CMa_e', 6.977, -28.972, 1.50, 'B'],
+        ['CMa_d', 7.140, -26.393, 1.84, 'F'],
+        ['CMa_h', 7.402, -29.303, 2.45, 'B'],
+        ['CMi_a', 7.655, 5.225, 0.38, 'F', 'Процион'],
+        ['CMi_b', 7.453, 8.289, 2.90, 'B'],
+        ['Car_a', 6.399, -52.696, -0.72, 'F', 'Канопус'],
+        ['Car_b', 9.220, -69.717, 1.68, 'A'],
+        ['Car_e', 8.375, -59.509, 1.86, 'K'],
+        ['Cen_a', 14.660, -60.834, -0.01, 'G', 'Альфа Центавра'],
+        ['Cen_b', 14.064, -60.373, 0.61, 'B'],
+        ['Cen_th', 14.111, -36.370, 2.06, 'K'],
+        ['Eri_a', 1.629, -57.237, 0.46, 'B', 'Ахернар'],
+        ['PsA_a', 22.961, -29.622, 1.16, 'A', 'Фомальгаут'],
+        ['CrB_a', 15.578, 26.715, 2.23, 'A'],
+        ['Oph_a', 17.582, 12.560, 2.08, 'A'],
+        ['Oph_h', 17.173, -15.725, 2.43, 'A'],
+        ['Oph_z', 16.619, -10.567, 2.56, 'O'],
+        ['Oph_b', 17.725, 4.567, 2.77, 'K'],
+        ['Her_b', 16.504, 21.490, 2.77, 'G'],
+        ['Her_z', 16.688, 31.603, 2.81, 'G'],
+        ['Her_p', 17.251, 36.809, 3.16, 'K'],
+        ['Her_a', 17.244, 14.390, 3.18, 'M'],
+        ['Cep_a', 21.310, 62.586, 2.44, 'A'],
+        ['Cep_g', 23.656, 77.632, 3.21, 'K'],
+        ['Cep_b', 21.478, 70.561, 3.23, 'B'],
+        ['Cep_z', 22.181, 58.201, 3.35, 'K'],
+        ['Cet_b', 0.726, -17.987, 2.04, 'K'],
+        ['Cet_a', 3.038, 4.090, 2.53, 'M'],
+        ['Hya_a', 9.460, -8.659, 1.98, 'K'],
+        ['Pav_a', 20.427, -56.735, 1.94, 'B'],
+        ['Gru_a', 22.137, -46.961, 1.74, 'B'],
+        ['Gru_b', 22.711, -46.885, 2.10, 'M'],
+        ['Vel_g', 8.159, -47.337, 1.78, 'O'],
+        ['Vel_d', 8.745, -54.709, 1.96, 'A'],
+        ['Pup_z', 8.060, -40.003, 2.25, 'O'],
+        ['Tri_b', 2.159, 34.987, 3.00, 'A'],
+        ['Tri_a', 1.885, 29.579, 3.41, 'F'],
+        ['CVn_a', 12.934, 38.318, 2.90, 'A'],
+        ['Ser_a', 15.738, 6.426, 2.65, 'K'],
+        ['Crv_g', 12.263, -17.542, 2.59, 'B'],
+        ['Crv_b', 12.573, -23.397, 2.65, 'G'],
+        ['Lep_a', 5.546, -17.822, 2.58, 'F'],
+        ['Lep_b', 5.471, -20.759, 2.84, 'G'],
+        ['Col_a', 5.661, -34.074, 2.64, 'B'],
+        ['Lup_a', 14.699, -47.388, 2.30, 'B'],
+        ['TrA_a', 16.811, -69.028, 1.92, 'K'],
+        ['Ara_b', 17.422, -55.530, 2.85, 'K'],
+        ['Pho_a', 0.438, -42.306, 2.39, 'K'],
+        ['Tuc_a', 22.308, -60.260, 2.86, 'K'],
+        ['Lyn_a', 9.351, 34.393, 3.13, 'M'],
+        ['Del_b', 20.626, 14.595, 3.63, 'F'],
+        ['Del_a', 20.660, 15.912, 3.77, 'B']
+      ];
+
+      // Add deterministic subtle background field stars (mag 3.8..4.8) for rich sky depth
+      const STAR_MAP = Object.fromEntries(STARS.map(s => [s[0], s]));
+      const BG_STARS = (() => {
+        const list = [];
+        let seed = 4082026;
+        const rnd = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+        const specs = ['B', 'A', 'F', 'G', 'K'];
+        for (let i = 0; i < 160; i++) {
+          const ra = rnd() * 24;
+          const dec = Math.asin(rnd() * 2 - 1) * (180 / Math.PI);
+          const mag = 3.7 + rnd() * 1.1;
+          const sp = specs[Math.floor(rnd() * specs.length)];
+          list.push(['bg_' + i, ra, dec, mag, sp]);
+        }
+        return list;
+      })();
+
+      const ALL_STARS = STARS.concat(BG_STARS);
+
+      // =========================================================================
+      // 2. 26 CONSTELLATIONS (LINES + RUSSIAN NAMES)
+      // =========================================================================
+      const CONSTELLATIONS = [
+        { name: 'Большая Медведица', lines: [['UMa_a','UMa_b'],['UMa_b','UMa_g'],['UMa_g','UMa_d'],['UMa_d','UMa_a'],['UMa_d','UMa_e'],['UMa_e','UMa_z'],['UMa_z','UMa_h'],['UMa_a','UMa_o'],['UMa_b','UMa_u'],['UMa_u','UMa_th'],['UMa_th','UMa_i'],['UMa_g','UMa_ps'],['UMa_ps','UMa_m'],['UMa_m','UMa_l']] },
+        { name: 'Малая Медведица', lines: [['UMi_a','UMi_d'],['UMi_d','UMi_e'],['UMi_e','UMi_z'],['UMi_z','UMi_b'],['UMi_b','UMi_g'],['UMi_g','UMi_h'],['UMi_h','UMi_z']] },
+        { name: 'Кассиопея', lines: [['Cas_b','Cas_a'],['Cas_a','Cas_g'],['Cas_g','Cas_d'],['Cas_d','Cas_e']] },
+        { name: 'Орион', lines: [['Ori_a','Ori_l'],['Ori_l','Ori_g'],['Ori_a','Ori_z'],['Ori_g','Ori_d'],['Ori_d','Ori_e'],['Ori_e','Ori_z'],['Ori_d','Ori_b'],['Ori_z','Ori_k'],['Ori_b','Ori_k'],['Ori_e','Ori_i']] },
+        { name: 'Лебедь', lines: [['Cyg_a','Cyg_g'],['Cyg_g','Cyg_b'],['Cyg_d','Cyg_g'],['Cyg_g','Cyg_e'],['Cyg_e','Cyg_z'],['Cyg_d','Cyg_i']] },
+        { name: 'Лира', lines: [['Lyr_a','Lyr_e'],['Lyr_a','Lyr_z'],['Lyr_z','Lyr_b'],['Lyr_b','Lyr_g'],['Lyr_g','Lyr_d'],['Lyr_d','Lyr_z']] },
+        { name: 'Орёл', lines: [['Aql_g','Aql_a'],['Aql_a','Aql_b'],['Aql_g','Aql_z'],['Aql_a','Aql_d'],['Aql_d','Aql_l'],['Aql_b','Aql_th']] },
+        { name: 'Лев', lines: [['Leo_a','Leo_h'],['Leo_h','Leo_g'],['Leo_g','Leo_z'],['Leo_z','Leo_m'],['Leo_m','Leo_e'],['Leo_g','Leo_d'],['Leo_d','Leo_b'],['Leo_b','Leo_th'],['Leo_th','Leo_d'],['Leo_a','Leo_th']] },
+        { name: 'Телец', lines: [['Tau_b','Tau_e'],['Tau_e','Tau_d'],['Tau_d','Tau_g'],['Tau_g','Tau_a'],['Tau_a','Tau_z'],['Tau_g','Tau_l'],['Tau_e','Tau_h']] },
+        { name: 'Близнецы', lines: [['Gem_a','Gem_b'],['Gem_a','Gem_e'],['Gem_e','Gem_m'],['Gem_m','Gem_h'],['Gem_b','Gem_d'],['Gem_d','Gem_z'],['Gem_z','Gem_g'],['Gem_d','Gem_x']] },
+        { name: 'Скорпион', lines: [['Sco_b','Sco_d'],['Sco_d','Sco_p'],['Sco_d','Sco_s'],['Sco_s','Sco_a'],['Sco_a','Sco_t'],['Sco_t','Sco_e'],['Sco_e','Sco_z'],['Sco_z','Sco_h'],['Sco_h','Sco_th'],['Sco_th','Sco_k'],['Sco_k','Sco_l']] },
+        { name: 'Стрелец', lines: [['Sgr_g','Sgr_d'],['Sgr_d','Sgr_e'],['Sgr_e','Sgr_z'],['Sgr_z','Sgr_ph'],['Sgr_ph','Sgr_d'],['Sgr_d','Sgr_l'],['Sgr_l','Sgr_ph'],['Sgr_ph','Sgr_s'],['Sgr_s','Sgr_t'],['Sgr_t','Sgr_z'],['Sgr_s','Sgr_p']] },
+        { name: 'Пегас', lines: [['Peg_a','Peg_b'],['Peg_b','And_a'],['And_a','Peg_g'],['Peg_g','Peg_a'],['Peg_a','Peg_z'],['Peg_z','Peg_th'],['Peg_th','Peg_e'],['Peg_b','Peg_h']] },
+        { name: 'Андромеда', lines: [['And_a','And_d'],['And_d','And_b'],['And_b','And_g'],['And_b','And_m']] },
+        { name: 'Дракон', lines: [['Dra_g','Dra_b'],['Dra_b','Dra_n'],['Dra_n','Dra_x'],['Dra_x','Dra_g'],['Dra_x','Dra_d'],['Dra_d','Dra_e'],['Dra_e','Dra_z'],['Dra_z','Dra_h'],['Dra_h','Dra_th'],['Dra_th','Dra_i'],['Dra_i','Dra_a'],['Dra_a','Dra_k'],['Dra_k','Dra_l']] },
+        { name: 'Персей', lines: [['Per_h','Per_g'],['Per_g','Per_a'],['Per_a','Per_d'],['Per_d','Per_e'],['Per_e','Per_z'],['Per_a','Per_b'],['Per_b','Per_r']] },
+        { name: 'Возничий', lines: [['Aur_a','Aur_b'],['Aur_b','Aur_th'],['Aur_th','Tau_b'],['Tau_b','Aur_i'],['Aur_i','Aur_e'],['Aur_e','Aur_a']] },
+        { name: 'Волопас', lines: [['Boo_a','Boo_e'],['Boo_e','Boo_d'],['Boo_d','Boo_b'],['Boo_b','Boo_g'],['Boo_g','Boo_r'],['Boo_r','Boo_a'],['Boo_a','Boo_h']] },
+        { name: 'Дева', lines: [['Vir_b','Vir_h'],['Vir_h','Vir_g'],['Vir_g','Vir_d'],['Vir_d','Vir_e'],['Vir_g','Vir_th'],['Vir_th','Vir_a'],['Vir_a','Vir_z'],['Vir_z','Vir_d']] },
+        { name: 'Весы', lines: [['Lib_b','Lib_a'],['Lib_a','Lib_s'],['Lib_b','Lib_g'],['Lib_g','Lib_a']] },
+        { name: 'Водолей', lines: [['Aqr_e','Aqr_b'],['Aqr_b','Aqr_a'],['Aqr_a','Aqr_g'],['Aqr_g','Aqr_z'],['Aqr_z','Aqr_h'],['Aqr_z','Aqr_l'],['Aqr_l','Aqr_d']] },
+        { name: 'Рыбы', lines: [['Psc_g','Psc_i'],['Psc_i','Psc_om'],['Psc_om','Psc_e'],['Psc_e','Psc_a'],['Psc_a','Psc_h'],['Psc_h','Psc_t']] },
+        { name: 'Овен', lines: [['Ari_g','Ari_b'],['Ari_b','Ari_a'],['Ari_a','Ari_41']] },
+        { name: 'Рак', lines: [['Cnc_i','Cnc_g'],['Cnc_g','Cnc_d'],['Cnc_d','Cnc_b'],['Cnc_d','Cnc_a']] },
+        { name: 'Козерог', lines: [['Cap_a','Cap_b'],['Cap_b','Cap_ps'],['Cap_ps','Cap_om'],['Cap_om','Cap_z'],['Cap_z','Cap_d'],['Cap_d','Cap_g'],['Cap_g','Cap_th'],['Cap_th','Cap_b']] },
+        { name: 'Южный Крест', lines: [['Cru_a','Cru_g'],['Cru_b','Cru_d']] }
+      ];
+
+      // =========================================================================
+      // 3. 12 CITY PRESETS & 4 POSTER THEMES
+      // =========================================================================
+      const CITIES = [
+        { name: 'Москва', lat: 55.7558, lon: 37.6173, tz: 3 },
+        { name: 'Санкт-Петербург', lat: 59.9343, lon: 30.3351, tz: 3 },
+        { name: 'Казань', lat: 55.7961, lon: 49.1064, tz: 3 },
+        { name: 'Екатеринбург', lat: 56.8389, lon: 60.6057, tz: 5 },
+        { name: 'Новосибирск', lat: 55.0084, lon: 82.9357, tz: 7 },
+        { name: 'Владивосток', lat: 43.1155, lon: 131.8855, tz: 10 },
+        { name: 'Сочи', lat: 43.5855, lon: 39.7231, tz: 3 },
+        { name: 'Алматы', lat: 43.2220, lon: 76.8512, tz: 5 },
+        { name: 'Токио', lat: 35.6762, lon: 139.6503, tz: 9 },
+        { name: 'Лондон', lat: 51.5072, lon: -0.1276, tz: 0 },
+        { name: 'Париж', lat: 48.8566, lon: 2.3522, tz: 1 },
+        { name: 'Нью-Йорк', lat: 40.7128, lon: -74.0060, tz: -5 }
+      ];
+
+      const THEMES = [
+        {
+          id: 'deep-space',
+          name: 'Глубокий космос',
+          swatch: 'linear-gradient(135deg, #070b1a, #172554, #22d3ee)',
+          bg1: '#050814',
+          bg2: '#0b142c',
+          skyCenter: '#0f1c3d',
+          skyEdge: '#040814',
+          frame: 'rgba(148, 163, 184, 0.32)',
+          horizonRing: 'rgba(56, 189, 248, 0.55)',
+          grid: 'rgba(148, 163, 184, 0.16)',
+          ecliptic: 'rgba(250, 204, 21, 0.35)',
+          milkyWay: 'rgba(125, 211, 252, 0.09)',
+          constLine: 'rgba(103, 232, 249, 0.42)',
+          constLabel: 'rgba(186, 230, 253, 0.78)',
+          starLabel: 'rgba(248, 250, 252, 0.72)',
+          titleColor: '#f8fafc',
+          subColor: '#94a3b8',
+          accent: '#38bdf8',
+          moonLight: '#f8fafc',
+          moonDark: '#16203a',
+          isLight: false
+        },
+        {
+          id: 'blueprint-408',
+          name: 'Чертёж 408',
+          swatch: 'linear-gradient(135deg, #0b0d14, #1e1b4b, #a855f7)',
+          bg1: '#07080d',
+          bg2: '#111322',
+          skyCenter: '#13162b',
+          skyEdge: '#080910',
+          frame: 'rgba(168, 85, 247, 0.42)',
+          horizonRing: 'rgba(34, 211, 238, 0.7)',
+          grid: 'rgba(168, 85, 247, 0.18)',
+          ecliptic: 'rgba(236, 72, 153, 0.42)',
+          milkyWay: 'rgba(168, 85, 247, 0.10)',
+          constLine: 'rgba(34, 211, 238, 0.52)',
+          constLabel: 'rgba(216, 180, 254, 0.85)',
+          starLabel: 'rgba(165, 243, 252, 0.75)',
+          titleColor: '#ffffff',
+          subColor: '#a5b4fc',
+          accent: '#22d3ee',
+          moonLight: '#e0f2fe',
+          moonDark: '#1c1836',
+          isLight: false
+        },
+        {
+          id: 'gold-obsidian',
+          name: 'Золотой обсидиан',
+          swatch: 'linear-gradient(135deg, #050507, #1c1917, #f5c451)',
+          bg1: '#050507',
+          bg2: '#0c0b0e',
+          skyCenter: '#141210',
+          skyEdge: '#040406',
+          frame: 'rgba(245, 196, 81, 0.48)',
+          horizonRing: 'rgba(245, 196, 81, 0.75)',
+          grid: 'rgba(245, 196, 81, 0.14)',
+          ecliptic: 'rgba(251, 191, 36, 0.36)',
+          milkyWay: 'rgba(245, 196, 81, 0.075)',
+          constLine: 'rgba(245, 196, 81, 0.44)',
+          constLabel: 'rgba(253, 230, 138, 0.78)',
+          starLabel: 'rgba(254, 243, 199, 0.72)',
+          titleColor: '#fef3c7',
+          subColor: '#d6c39c',
+          accent: '#f5c451',
+          moonLight: '#fef08a',
+          moonDark: '#1c1917',
+          isLight: false
+        },
+        {
+          id: 'white-minimal',
+          name: 'Белый минимал',
+          swatch: 'linear-gradient(135deg, #ffffff, #e2e8f0, #334155)',
+          bg1: '#fafaf9',
+          bg2: '#f1f5f9',
+          skyCenter: '#ffffff',
+          skyEdge: '#f1f5f9',
+          frame: 'rgba(15, 23, 42, 0.22)',
+          horizonRing: 'rgba(15, 23, 42, 0.75)',
+          grid: 'rgba(15, 23, 42, 0.12)',
+          ecliptic: 'rgba(180, 83, 9, 0.35)',
+          milkyWay: 'rgba(71, 85, 105, 0.08)',
+          constLine: 'rgba(30, 41, 59, 0.42)',
+          constLabel: 'rgba(30, 41, 59, 0.78)',
+          starLabel: 'rgba(15, 23, 42, 0.72)',
+          titleColor: '#0f172a',
+          subColor: '#475569',
+          accent: '#0f172a',
+          moonLight: '#0f172a',
+          moonDark: '#e2e8f0',
+          isLight: true
+        }
+      ];
+
+      const SPECTRAL_DARK = {
+        O: '#9bb8ff',
+        B: '#b5ceff',
+        A: '#eef4ff',
+        F: '#fff9ed',
+        G: '#ffe8b8',
+        K: '#ffc987',
+        M: '#ff9d6b'
+      };
+
+      const SPECTRAL_LIGHT = {
+        O: '#1d4ed8',
+        B: '#1e3a8a',
+        A: '#0f172a',
+        F: '#1e293b',
+        G: '#334155',
+        K: '#9a3412',
+        M: '#991b1b'
+      };
+
+      // =========================================================================
+      // 4. APPLICATION STATE
+      // =========================================================================
+      const nowInit = new Date();
+      const localTz = -nowInit.getTimezoneOffset() / 60;
+
+      const state = {
+        date: `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, '0')}-${String(nowInit.getDate()).padStart(2, '0')}`,
+        time: `${String(nowInit.getHours()).padStart(2, '0')}:${String(nowInit.getMinutes()).padStart(2, '0')}`,
+        tz: localTz,
+        cityName: 'Алматы',
+        lat: 43.2220,
+        lon: 76.8512,
+        title: 'Ночь, когда всё началось',
+        customSubtitle: '',
+        themeId: 'deep-space',
+        layers: {
+          constLines: true,
+          constNames: true,
+          grid: true,
+          milkyWay: true,
+          moonCard: true
+        },
+        playing: false,
+        simMinutesOffset: 0
+      };
+
+      // Match initial city if timezone matches Moscow or Almaty
+      if (Math.abs(localTz - 3) < 0.1) {
+        state.cityName = 'Москва';
+        state.lat = 55.7558;
+        state.lon = 37.6173;
+      }
+
+      // =========================================================================
+      // 5. ASTRONOMICAL MATH ENGINE (JD, GMST, LST, ALT/AZ, MOON PHASE)
+      // =========================================================================
+      const DEG2RAD = Math.PI / 180;
+      const RAD2DEG = 180 / Math.PI;
+
+      function getEffectiveUtcDate() {
+        const [y, m, d] = state.date.split('-').map(Number);
+        const [hh, mm] = state.time.split(':').map(Number);
+        const baseMs = Date.UTC(y || 2026, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0);
+        const utcMs = baseMs - (state.tz * 3600000) + (state.simMinutesOffset * 60000);
+        return new Date(utcMs);
+      }
+
+      function computeJulianDate(utcDate) {
+        return utcDate.getTime() / 86400000 + 2440587.5;
+      }
+
+      function computeLSTDeg(jd, lonDeg) {
+        const d = jd - 2451545.0;
+        const T = d / 36525.0;
+        let gmst = 280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - (T * T * T) / 38710000.0;
+        gmst = ((gmst % 360) + 360) % 360;
+        return ((gmst + lonDeg) % 360 + 360) % 360;
+      }
+
+      function raDecToAltAz(raHours, decDeg, latDeg, lstDeg) {
+        const raDeg = raHours * 15.0;
+        const haRad = ((lstDeg - raDeg + 360) % 360) * DEG2RAD;
+        const decRad = decDeg * DEG2RAD;
+        const latRad = latDeg * DEG2RAD;
+
+        const sinAlt = Math.sin(decRad) * Math.sin(latRad) + Math.cos(decRad) * Math.cos(latRad) * Math.cos(haRad);
+        const altRad = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+        const cosAlt = Math.cos(altRad);
+
+        let azRad = 0;
+        if (Math.abs(cosAlt) > 1e-6 && Math.abs(Math.cos(latRad)) > 1e-6) {
+          let cosAz = (Math.sin(decRad) - Math.sin(altRad) * Math.sin(latRad)) / (cosAlt * Math.cos(latRad));
+          cosAz = Math.max(-1, Math.min(1, cosAz));
+          azRad = Math.acos(cosAz);
+          if (Math.sin(haRad) > 0) azRad = Math.PI * 2 - azRad;
+        }
+        return { alt: altRad * RAD2DEG, az: azRad * RAD2DEG };
+      }
+
+      function projectStereographic(altDeg, azDeg, cx, cy, R) {
+        // Looking UP: North at top (az=0), East at left (az=90), South at bottom (az=180), West at right (az=270)
+        const zenithAngleRad = (90 - altDeg) * DEG2RAD;
+        const r = R * Math.tan(zenithAngleRad / 2);
+        const azRad = azDeg * DEG2RAD;
+        return {
+          x: cx - r * Math.sin(azRad),
+          y: cy - r * Math.cos(azRad)
+        };
+      }
+
+      function galacticToRaDec(lDeg, bDeg) {
+        // J2000 Galactic to Equatorial conversion
+        const l = lDeg * DEG2RAD;
+        const b = bDeg * DEG2RAD;
+        const raG = 192.85948 * DEG2RAD;
+        const decG = 27.12825 * DEG2RAD;
+        const lNcp = 122.93192 * DEG2RAD;
+
+        const sinDec = Math.sin(b) * Math.sin(decG) + Math.cos(b) * Math.cos(decG) * Math.cos(lNcp - l);
+        const dec = Math.asin(Math.max(-1, Math.min(1, sinDec)));
+        const y = Math.cos(b) * Math.sin(lNcp - l);
+        const x = Math.sin(b) * Math.cos(decG) - Math.cos(b) * Math.sin(decG) * Math.cos(lNcp - l);
+        let ra = Math.atan2(y, x) + raG;
+        ra = ((ra * RAD2DEG) % 360 + 360) % 360;
+        return { raHours: ra / 15.0, decDeg: dec * RAD2DEG };
+      }
+
+      function computeMoonPhase(jd) {
+        const synodic = 29.530588853;
+        const knownNewMoonJD = 2451550.1;
+        let phase = ((jd - knownNewMoonJD) / synodic) % 1;
+        if (phase < 0) phase += 1;
+        const age = phase * synodic;
+        const illumination = Math.round(((1 - Math.cos(phase * 2 * Math.PI)) / 2) * 100);
+
+        let name = 'Новолуние';
+        if (phase < 0.03 || phase >= 0.97) name = 'Новолуние';
+        else if (phase < 0.22) name = 'Растущий серп';
+        else if (phase < 0.28) name = 'Первая четверть';
+        else if (phase < 0.47) name = 'Растущая Луна';
+        else if (phase < 0.53) name = 'Полнолуние';
+        else if (phase < 0.72) name = 'Убывающая Луна';
+        else if (phase < 0.78) name = 'Последняя четверть';
+        else name = 'Стареющий серп';
+
+        return { phase, age, illumination, name };
+      }
+
+      function formatCoords(lat, lon) {
+        const latDir = lat >= 0 ? 'N' : 'S';
+        const lonDir = lon >= 0 ? 'E' : 'W';
+        return `${Math.abs(lat).toFixed(4)}° ${latDir}, ${Math.abs(lon).toFixed(4)}° ${lonDir}`;
+      }
+
+      function formatAutoSubtitle() {
+        const utc = getEffectiveUtcDate();
+        const localMs = utc.getTime() + state.tz * 3600000;
+        const d = new Date(localMs);
+        const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+        const day = d.getUTCDate();
+        const mon = months[d.getUTCMonth()];
+        const yr = d.getUTCFullYear();
+        const hh = String(d.getUTCHours()).padStart(2, '0');
+        const mm = String(d.getUTCMinutes()).padStart(2, '0');
+        const cityPart = state.cityName ? `${state.cityName} · ` : '';
+        return `${cityPart}${day} ${mon} ${yr}, ${hh}:${mm}`;
+      }
+
+      function formatLST(lstDeg) {
+        const totalHours = lstDeg / 15.0;
+        const h = Math.floor(totalHours);
+        const m = Math.floor((totalHours - h) * 60);
+        return `LST ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+
+      // =========================================================================
+      // 6. CANVAS RENDERER (SHARED BY LIVE PREVIEW & 1080×1350 PNG EXPORT)
+      // =========================================================================
+      function drawMoonIcon(ctx, cx, cy, r, phase, lightColor, darkColor, strokeColor) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = darkColor;
+        ctx.fill();
+        ctx.clip();
+
+        // Lit half + terminator ellipse
+        const waxing = phase < 0.5;
+        ctx.fillStyle = lightColor;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, waxing ? -Math.PI / 2 : Math.PI / 2, waxing ? Math.PI / 2 : -Math.PI / 2, false);
+        ctx.fill();
+
+        const k = Math.cos(phase * 2 * Math.PI);
+        const rx = Math.abs(k) * r;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, Math.max(0.5, rx), r, 0, 0, Math.PI * 2);
+        if (phase < 0.25 || phase > 0.75) {
+          ctx.fillStyle = darkColor;
+        } else {
+          ctx.fillStyle = lightColor;
+        }
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = Math.max(1, r * 0.08);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderPosterToCanvas(canvasEl, W, H) {
+        const ctx = canvasEl.getContext('2d');
+        const scale = W / 1080;
+        const theme = THEMES.find(t => t.id === state.themeId) || THEMES[0];
+        const utcDate = getEffectiveUtcDate();
+        const jd = computeJulianDate(utcDate);
+        const lstDeg = computeLSTDeg(jd, state.lon);
+        const moon = computeMoonPhase(jd);
+
+        // Background gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, theme.bg1);
+        bgGrad.addColorStop(1, theme.bg2);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle outer poster frame
+        const pad = 42 * scale;
+        ctx.strokeStyle = theme.frame;
+        ctx.lineWidth = 2 * scale;
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.strokeStyle = theme.grid;
+        ctx.lineWidth = 1 * scale;
+        ctx.strokeRect(pad + 10 * scale, pad + 10 * scale, W - (pad + 10 * scale) * 2, H - (pad + 10 * scale) * 2);
+
+        // Sky Circle Geometry
+        const cx = W / 2;
+        const cy = 505 * scale;
+        const R = 398 * scale;
+
+        // Sky disc background
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        const skyGrad = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, R);
+        skyGrad.addColorStop(0, theme.skyCenter);
+        skyGrad.addColorStop(1, theme.skyEdge);
+        ctx.fillStyle = skyGrad;
+        ctx.fill();
+        ctx.clip();
+
+        // Layer 1: Milky Way hazy band along Galactic Equator
+        if (state.layers.milkyWay) {
+          for (let l = 0; l < 360; l += 4) {
+            for (const bOff of [-6, 0, 6]) {
+              const eq = galacticToRaDec(l, bOff);
+              const hz = raDecToAltAz(eq.raHours, eq.decDeg, state.lat, lstDeg);
+              if (hz.alt > -5) {
+                const pt = projectStereographic(Math.max(0, hz.alt), hz.az, cx, cy, R);
+                const puffR = (bOff === 0 ? 44 : 30) * scale;
+                const g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, puffR);
+                g.addColorStop(0, theme.milkyWay);
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, puffR, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+        }
+
+        // Layer 2: Alt-Az Coordinate Grid & Ecliptic
+        if (state.layers.grid) {
+          ctx.strokeStyle = theme.grid;
+          ctx.lineWidth = 1.1 * scale;
+          // Almucantars at 30° and 60° altitude
+          for (const alt of [30, 60]) {
+            const rad = R * Math.tan(((90 - alt) * DEG2RAD) / 2);
+            ctx.beginPath();
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          // Azimuth spokes every 45°
+          for (let az = 0; az < 360; az += 45) {
+            const a = az * DEG2RAD;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx - R * Math.sin(a), cy - R * Math.cos(a));
+            ctx.stroke();
+          }
+
+          // Ecliptic dashed arc
+          ctx.save();
+          ctx.strokeStyle = theme.ecliptic;
+          ctx.lineWidth = 1.4 * scale;
+          ctx.setLineDash([6 * scale, 6 * scale]);
+          ctx.beginPath();
+          let started = false;
+          const eps = 23.4393 * DEG2RAD;
+          for (let lam = 0; lam <= 360; lam += 3) {
+            const lr = lam * DEG2RAD;
+            const raRad = Math.atan2(Math.sin(lr) * Math.cos(eps), Math.cos(lr));
+            const decRad = Math.asin(Math.sin(eps) * Math.sin(lr));
+            const raH = (((raRad * RAD2DEG) % 360 + 360) % 360) / 15.0;
+            const hz = raDecToAltAz(raH, decRad * RAD2DEG, state.lat, lstDeg);
+            if (hz.alt > 0) {
+              const pt = projectStereographic(hz.alt, hz.az, cx, cy, R);
+              if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+              else ctx.lineTo(pt.x, pt.y);
+            } else {
+              started = false;
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Project all stars above horizon (Alt > 0°)
+        const projected = {};
+        let visibleCount = 0;
+        for (const s of ALL_STARS) {
+          const hz = raDecToAltAz(s[1], s[2], state.lat, lstDeg);
+          if (hz.alt > 0) {
+            const pt = projectStereographic(hz.alt, hz.az, cx, cy, R);
+            projected[s[0]] = { x: pt.x, y: pt.y, alt: hz.alt, mag: s[3], spec: s[4], name: s[5] || '' };
+            visibleCount++;
+          }
+        }
+
+        // Layer 3: Constellation Lines
+        if (state.layers.constLines) {
+          ctx.strokeStyle = theme.constLine;
+          ctx.lineWidth = 1.35 * scale;
+          ctx.beginPath();
+          for (const con of CONSTELLATIONS) {
+            for (const [idA, idB] of con.lines) {
+              const a = projected[idA];
+              const b = projected[idB];
+              if (a && b) {
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+              }
+            }
+          }
+          ctx.stroke();
+        }
+
+        // Layer 4: Stars (real magnitude sizing + spectral color + soft glow)
+        const palSpec = theme.isLight ? SPECTRAL_LIGHT : SPECTRAL_DARK;
+        for (const key in projected) {
+          const st = projected[key];
+          const color = palSpec[st.spec] || (theme.isLight ? '#0f172a' : '#ffffff');
+          const radius = Math.max(0.95, (4.8 - st.mag) * 0.82) * scale;
+
+          if (!theme.isLight && st.mag < 1.9) {
+            const glowR = radius * 3.6;
+            const g = ctx.createRadialGradient(st.x, st.y, 0, st.x, st.y, glowR);
+            g.addColorStop(0, color);
+            g.addColorStop(0.35, color + '55');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, glowR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Brightest landmark star names
+          if (state.layers.constNames && st.name && st.mag <= 1.25) {
+            ctx.fillStyle = theme.starLabel;
+            ctx.font = `500 ${11.5 * scale}px "Inter", sans-serif`;
+            ctx.textAlign = 'left';
+            ctx.fillText(st.name, st.x + radius + 4 * scale, st.y + 3 * scale);
+          }
+        }
+
+        // Layer 5: Constellation Russian Names
+        if (state.layers.constNames) {
+          ctx.fillStyle = theme.constLabel;
+          ctx.font = `600 ${12.5 * scale}px "Space Grotesk", sans-serif`;
+          ctx.textAlign = 'center';
+          for (const con of CONSTELLATIONS) {
+            let sx = 0, sy = 0, cnt = 0;
+            const seen = new Set();
+            for (const [a, b] of con.lines) {
+              for (const id of [a, b]) {
+                if (!seen.has(id) && projected[id]) {
+                  seen.add(id);
+                  sx += projected[id].x;
+                  sy += projected[id].y;
+                  cnt++;
+                }
+              }
+            }
+            if (cnt >= 2) {
+              ctx.fillText(con.name.toUpperCase(), sx / cnt, sy / cnt - 10 * scale);
+            }
+          }
+        }
+
+        ctx.restore();
+
+        // Horizon Ring & Degree Ticks
+        ctx.save();
+        ctx.strokeStyle = theme.horizonRing;
+        ctx.lineWidth = 2.4 * scale;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = theme.frame;
+        ctx.lineWidth = 1.2 * scale;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R + 12 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Cardinal Labels (С / Ю / В / З)
+        ctx.fillStyle = theme.accent;
+        ctx.font = `700 ${18 * scale}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const cardDist = R + 28 * scale;
+        ctx.fillText('С', cx, cy - cardDist);
+        ctx.fillText('Ю', cx, cy + cardDist);
+        ctx.fillText('В', cx - cardDist, cy);
+        ctx.fillText('З', cx + cardDist, cy);
+        ctx.restore();
+
+        // Poster Typography Section (Bottom)
+        const titleY = 1020 * scale;
+        ctx.fillStyle = theme.titleColor;
+        ctx.font = `700 ${42 * scale}px "Space Grotesk", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        const posterTitle = (state.title || 'ЗВЁЗДНАЯ КАРТА').trim();
+        ctx.fillText(posterTitle, cx, titleY, W - 160 * scale);
+
+        // Divider accent
+        ctx.strokeStyle = theme.horizonRing;
+        ctx.lineWidth = 1.5 * scale;
+        ctx.beginPath();
+        ctx.moveTo(cx - 90 * scale, titleY + 28 * scale);
+        ctx.lineTo(cx + 90 * scale, titleY + 28 * scale);
+        ctx.stroke();
+
+        // Subtitle & Coordinates
+        const subText = state.customSubtitle.trim() || formatAutoSubtitle();
+        ctx.fillStyle = theme.subColor;
+        ctx.font = `500 ${23 * scale}px "Inter", sans-serif`;
+        ctx.fillText(subText, cx, titleY + 68 * scale, W - 160 * scale);
+
+        ctx.font = `500 ${19 * scale}px "JetBrains Mono", monospace`;
+        ctx.fillText(`${formatCoords(state.lat, state.lon)}  ·  ${formatLST(lstDeg)}`, cx, titleY + 104 * scale, W - 160 * scale);
+
+        // Moon Phase Card on Poster (optional layer)
+        if (state.layers.moonCard) {
+          const cardW = 360 * scale;
+          const cardH = 68 * scale;
+          const cardX = cx - cardW / 2;
+          const cardY = titleY + 128 * scale;
+
+          ctx.save();
+          ctx.fillStyle = theme.isLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.05)';
+          ctx.strokeStyle = theme.frame;
+          ctx.lineWidth = 1.2 * scale;
+          ctx.beginPath();
+          ctx.roundRect(cardX, cardY, cardW, cardH, 16 * scale);
+          ctx.fill();
+          ctx.stroke();
+
+          drawMoonIcon(ctx, cardX + 36 * scale, cardY + cardH / 2, 18 * scale, moon.phase, theme.moonLight, theme.moonDark, theme.frame);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = theme.titleColor;
+          ctx.font = `600 ${17 * scale}px "Space Grotesk", sans-serif`;
+          ctx.fillText(moon.name, cardX + 68 * scale, cardY + 30 * scale);
+
+          ctx.fillStyle = theme.subColor;
+          ctx.font = `500 ${14 * scale}px "JetBrains Mono", monospace`;
+          ctx.fillText(`Освещённость ${moon.illumination}% · ${moon.age.toFixed(1)} сут.`, cardX + 68 * scale, cardY + 51 * scale);
+          ctx.restore();
+        }
+
+        // Bottom Brand Mark
+        ctx.fillStyle = theme.subColor;
+        ctx.globalAlpha = 0.7;
+        ctx.font = `600 ${15 * scale}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText('VIBE LAB × 408/∞?', cx, H - 68 * scale);
+        ctx.globalAlpha = 1.0;
+
+        return { jd, lstDeg, moon, visibleCount };
+      }
+
+      // =========================================================================
+      // 7. UI RENDERING & BINDINGS
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.classList.remove('hidden', 'toast-anim');
+        void el.offsetWidth;
+        el.classList.add('toast-anim');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function updateLivePreview() {
+        const preview = document.getElementById('previewCanvas');
+        const info = renderPosterToCanvas(preview, preview.width, preview.height);
+
+        document.getElementById('liveLstBadge').textContent = formatLST(info.lstDeg);
+        document.getElementById('liveVisibleStars').textContent = `${info.visibleCount} звёзд`;
+        document.getElementById('moonPhaseName').textContent = info.moon.name;
+        document.getElementById('moonPhaseDetail').textContent = `Освещённость ${info.moon.illumination}% · возраст ${info.moon.age.toFixed(1)} дн.`;
+        document.getElementById('astroJdText').textContent = `JD ${info.jd.toFixed(3)}`;
+        document.getElementById('astroCoordsText').textContent = formatCoords(state.lat, state.lon);
+
+        const miniMoon = document.getElementById('miniMoonCanvas');
+        const mCtx = miniMoon.getContext('2d');
+        mCtx.clearRect(0, 0, miniMoon.width, miniMoon.height);
+        drawMoonIcon(mCtx, 22, 22, 18, info.moon.phase, '#f8fafc', '#181e34', 'rgba(148,163,184,0.45)');
+      }
+
+      function renderPresets() {
+        const grid = document.getElementById('cityPresetsGrid');
+        grid.innerHTML = CITIES.map(c => {
+          const active = state.cityName === c.name;
+          return `
+            <button type="button" data-city="${c.name}" class="px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+              active
+                ? 'bg-purple-500/30 text-white border border-purple-400/55'
+                : 'bg-white/[0.04] hover:bg-white/10 text-slate-300 border border-white/[0.08]'
+            }">${c.name}</button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('button[data-city]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const city = CITIES.find(c => c.name === btn.dataset.city);
+            if (!city) return;
+            state.cityName = city.name;
+            state.lat = city.lat;
+            state.lon = city.lon;
+            state.tz = city.tz;
+            syncInputsFromState();
+            renderPresets();
+            updateLivePreview();
+          });
+        });
+      }
+
+      function renderThemes() {
+        const grid = document.getElementById('themeGrid');
+        grid.innerHTML = THEMES.map(t => {
+          const active = t.id === state.themeId;
+          return `
+            <button type="button" data-theme="${t.id}" class="flex items-center gap-2.5 p-2 rounded-xl border text-left transition ${
+              active
+                ? 'bg-purple-500/20 border-purple-400/60 text-white'
+                : 'bg-white/[0.03] border-white/[0.08] text-slate-300 hover:border-white/20'
+            }">
+              <span class="w-6 h-6 rounded-lg shrink-0 border border-white/20" style="background:${t.swatch}"></span>
+              <span class="text-xs font-medium truncate">${t.name}</span>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('button[data-theme]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.themeId = btn.dataset.theme;
+            renderThemes();
+            updateLivePreview();
+          });
+        });
+      }
+
+      const LAYER_META = [
+        { key: 'constLines', label: 'Линии созвездий' },
+        { key: 'constNames', label: 'Названия созвездий' },
+        { key: 'grid', label: 'Сетка координат и эклиптика' },
+        { key: 'milkyWay', label: 'Млечный Путь' },
+        { key: 'moonCard', label: 'Карточка фазы Луны' }
+      ];
+
+      function renderLayers() {
+        const grid = document.getElementById('layersGrid');
+        grid.innerHTML = LAYER_META.map(l => {
+          const on = !!state.layers[l.key];
+          return `
+            <button type="button" data-layer="${l.key}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs transition ${
+              on
+                ? 'bg-cyan-500/12 border-cyan-400/35 text-white'
+                : 'bg-white/[0.03] border-white/[0.07] text-slate-400 hover:text-slate-200'
+            }">
+              <span class="truncate">${l.label}</span>
+              <span class="w-8 h-4 rounded-full p-0.5 transition-colors shrink-0 ${on ? 'bg-cyan-500' : 'bg-white/15'}">
+                <span class="block w-3 h-3 rounded-full bg-white transform transition-transform ${on ? 'translate-x-4' : 'translate-x-0'}"></span>
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('button[data-layer]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.layer;
+            state.layers[k] = !state.layers[k];
+            renderLayers();
+            updateLivePreview();
+          });
+        });
+      }
+
+      function syncInputsFromState() {
+        document.getElementById('dateInput').value = state.date;
+        document.getElementById('timeInput').value = state.time;
+        document.getElementById('tzInput').value = state.tz;
+        document.getElementById('latInput').value = state.lat.toFixed(4);
+        document.getElementById('lonInput').value = state.lon.toFixed(4);
+        document.getElementById('titleInput').value = state.title;
+        document.getElementById('subtitleInput').value = state.customSubtitle;
+      }
+
+      function exportHighResCanvas() {
+        const off = document.createElement('canvas');
+        off.width = 1080;
+        off.height = 1350;
+        renderPosterToCanvas(off, 1080, 1350);
+        return off;
+      }
+
+      function downloadPosterPng() {
+        const off = exportHighResCanvas();
+        const a = document.createElement('a');
+        a.download = `star-map-408-${state.date}.png`;
+        a.href = off.toDataURL('image/png');
+        a.click();
+        showToast('Постер 1080×1350 сохранён');
+      }
+
+      async function sharePoster() {
+        const off = exportHighResCanvas();
+        const text = `${state.title} — ${state.customSubtitle.trim() || formatAutoSubtitle()} (${formatCoords(state.lat, state.lon)}) · VIBE LAB × 408/∞?`;
+        try {
+          if (navigator.share) {
+            const blob = await new Promise(res => off.toBlob(res, 'image/png'));
+            const file = blob ? new File([blob], `star-map-408-${state.date}.png`, { type: 'image/png' }) : null;
+            if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: 'STAR MAP 408', text, files: [file] });
+              return;
+            }
+            await navigator.share({ title: 'STAR MAP 408', text });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        downloadPosterPng();
+      }
+
+      // Time-lapse Play / Pause Loop
+      let playRaf = null;
+      let lastPlayTs = 0;
+
+      function syncPlayButtons() {
+        const icon = state.playing ? 'pause' : 'play';
+        const txt = state.playing ? 'Пауза' : 'Перемотка времени';
+        document.getElementById('playTimeBtn').innerHTML = `<i data-lucide="${icon}" class="w-3.5 h-3.5 text-cyan-300"></i><span id="playTimeLabel">${txt}</span>`;
+        document.getElementById('hdrPlayBtn').innerHTML = `<i data-lucide="${icon}" class="w-3.5 h-3.5"></i><span class="hidden sm:inline" id="hdrPlayLabel">${state.playing ? 'Пауза' : 'Перемотка'}</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function toggleTimeLapse() {
+        state.playing = !state.playing;
+        syncPlayButtons();
+        if (state.playing) {
+          lastPlayTs = performance.now();
+          const tick = (now) => {
+            if (!state.playing) return;
+            const dt = Math.min((now - lastPlayTs) / 1000, 0.1);
+            lastPlayTs = now;
+            // Advance sky smoothly ~90 minutes per second
+            state.simMinutesOffset += dt * 90;
+            updateLivePreview();
+            playRaf = requestAnimationFrame(tick);
+          };
+          playRaf = requestAnimationFrame(tick);
+        } else if (playRaf) {
+          cancelAnimationFrame(playRaf);
+          playRaf = null;
+        }
+      }
+
+      // Bind Event Listeners
+      document.getElementById('dateInput').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.date = e.target.value;
+        state.simMinutesOffset = 0;
+        updateLivePreview();
+      });
+
+      document.getElementById('timeInput').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.time = e.target.value;
+        state.simMinutesOffset = 0;
+        updateLivePreview();
+      });
+
+      document.getElementById('tzInput').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v)) {
+          state.tz = Math.max(-12, Math.min(14, v));
+          updateLivePreview();
+        }
+      });
+
+      document.getElementById('latInput').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v)) {
+          state.lat = Math.max(-90, Math.min(90, v));
+          state.cityName = '';
+          renderPresets();
+          updateLivePreview();
+        }
+      });
+
+      document.getElementById('lonInput').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v)) {
+          state.lon = Math.max(-180, Math.min(180, v));
+          state.cityName = '';
+          renderPresets();
+          updateLivePreview();
+        }
+      });
+
+      document.getElementById('titleInput').addEventListener('input', (e) => {
+        state.title = e.target.value;
+        updateLivePreview();
+      });
+
+      document.getElementById('subtitleInput').addEventListener('input', (e) => {
+        state.customSubtitle = e.target.value;
+        updateLivePreview();
+      });
+
+      document.getElementById('resetSubtitleBtn').addEventListener('click', () => {
+        state.customSubtitle = '';
+        document.getElementById('subtitleInput').value = '';
+        updateLivePreview();
+      });
+
+      document.getElementById('nowBtn').addEventListener('click', () => {
+        const n = new Date();
+        state.date = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+        state.time = `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`;
+        state.tz = -n.getTimezoneOffset() / 60;
+        state.simMinutesOffset = 0;
+        syncInputsFromState();
+        updateLivePreview();
+        showToast('Установлено текущее время');
+      });
+
+      document.getElementById('geoBtn').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('Геолокация не поддерживается браузером');
+          return;
+        }
+        showToast('Определяем координаты...');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            state.lat = pos.coords.latitude;
+            state.lon = pos.coords.longitude;
+            state.tz = -new Date().getTimezoneOffset() / 60;
+            state.cityName = 'Мои координаты';
+            syncInputsFromState();
+            renderPresets();
+            updateLivePreview();
+            showToast('Координаты обновлены');
+          },
+          () => {
+            showToast('Доступ к геолокации отклонён');
+          },
+          { enableHighAccuracy: false, timeout: 8000 }
+        );
+      });
+
+      document.getElementById('playTimeBtn').addEventListener('click', toggleTimeLapse);
+      document.getElementById('hdrPlayBtn').addEventListener('click', toggleTimeLapse);
+      document.getElementById('downloadPngBtn').addEventListener('click', downloadPosterPng);
+      document.getElementById('hdrDownloadBtn').addEventListener('click', downloadPosterPng);
+      document.getElementById('sharePosterBtn').addEventListener('click', sharePoster);
+
+      // Boot
+      syncInputsFromState();
+      renderPresets();
+      renderThemes();
+      renderLayers();
+      syncPlayButtons();
+      updateLivePreview();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

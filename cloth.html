@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CLOTH LAB — Физика ткани и паутины | VIBE LAB × 408/∞?</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: #06070c;
+      color: #f4f5fa;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #clothCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      z-index: 1;
+    }
+
+    #clothCanvas.tool-cut {
+      cursor: crosshair;
+    }
+
+    #clothCanvas.tool-impulse {
+      cursor: cell;
+    }
+
+    #clothCanvas.is-grabbing {
+      cursor: grabbing;
+    }
+
+    .hud-glass {
+      background: rgba(12, 14, 24, 0.74);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: all 0.18s ease;
+    }
+
+    .hud-pill:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.1);
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a855f7, #22d3ee);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.6);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a855f7, #22d3ee);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+
+    .safe-top {
+      top: max(12px, env(safe-area-inset-top));
+    }
+
+    .safe-bottom {
+      bottom: max(12px, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="font-sans">
+
+  <!-- Fullscreen Physics Canvas -->
+  <canvas id="clothCanvas"></canvas>
+
+  <!-- Toast -->
+  <div id="toastEl" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-200 px-3.5 py-2 rounded-xl hud-glass text-xs font-mono text-cyan-200"></div>
+
+  <!-- TOP-LEFT HUD -->
+  <div class="fixed left-3 safe-top z-20 flex flex-wrap items-center gap-1.5 max-w-[68vw]">
+    <a href="./index.html" class="hud-glass h-9 px-2.5 rounded-xl inline-flex items-center text-xs font-medium text-zinc-200 hover:text-white hover:border-cyan-400/50 transition-colors">
+      ← Главная
+    </a>
+    <div class="hud-glass h-9 px-2.5 rounded-xl inline-flex items-center gap-1.5">
+      <span class="font-display font-bold text-xs tracking-tight text-white hidden sm:inline">VIBE LAB</span>
+      <span class="px-1.5 py-0.5 rounded-md font-mono text-[10px] font-semibold bg-gradient-to-r from-purple-500/25 via-fuchsia-500/25 to-cyan-500/25 border border-purple-400/40 text-cyan-200">
+        408/∞?
+      </span>
+      <span id="telemetryText" class="font-mono text-[10px] text-zinc-400 pl-1 border-l border-white/10">
+        0 нитей
+      </span>
+    </div>
+  </div>
+
+  <!-- TOP-RIGHT QUICK ACTIONS -->
+  <div class="fixed right-3 safe-top z-20 flex items-center gap-1.5">
+    <button id="quickUnpinBtn" type="button" class="hud-glass h-9 px-2.5 rounded-xl inline-flex items-center gap-1.5 text-xs font-medium text-amber-200 hover:text-white hover:border-amber-400/50 transition-colors" title="Убрать крепления">
+      <i data-lucide="pin-off" class="w-3.5 h-3.5"></i>
+      <span class="hidden sm:inline">Отцепить</span>
+    </button>
+    <button id="quickResetBtn" type="button" class="hud-glass w-9 h-9 rounded-xl flex items-center justify-center text-cyan-300 hover:text-white hover:border-cyan-400/50 transition-colors" title="Сбросить ткань">
+      <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- BOTTOM COLLAPSIBLE GLASS HUD -->
+  <div class="fixed left-1/2 -translate-x-1/2 safe-bottom z-20 w-[calc(100%-24px)] max-w-xl pointer-events-none">
+    <div class="hud-glass rounded-2xl pointer-events-auto overflow-hidden transition-all duration-200">
+
+      <!-- Always-visible Compact Tool Bar -->
+      <div class="px-2.5 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1">
+          <button type="button" data-tool="pull" class="tool-btn h-8 px-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 border transition-all">
+            <i data-lucide="hand" class="w-3.5 h-3.5"></i>
+            <span>Тянуть</span>
+          </button>
+          <button type="button" data-tool="cut" class="tool-btn h-8 px-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 border transition-all">
+            <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+            <span>Ножницы</span>
+          </button>
+          <button type="button" data-tool="impulse" class="tool-btn h-8 px-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 border transition-all">
+            <i data-lucide="wind" class="w-3.5 h-3.5"></i>
+            <span>Импульс</span>
+          </button>
+        </div>
+
+        <button id="toggleHudBtn" type="button" class="shrink-0 h-8 px-2.5 rounded-xl bg-purple-500/20 border border-purple-400/40 text-xs font-mono font-semibold text-purple-100 inline-flex items-center gap-1.5 hover:bg-purple-500/30 transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-cyan-300"></i>
+          <span class="hidden sm:inline">Пульт</span>
+          <i id="hudChevron" data-lucide="chevron-up" class="w-3.5 h-3.5 transition-transform"></i>
+        </button>
+      </div>
+
+      <!-- Expandable Drawer -->
+      <div id="hudDrawer" class="hidden border-t border-white/[0.08] px-3 py-3 space-y-3 max-h-[58vh] overflow-y-auto">
+        <!-- 4 Geometry Presets -->
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Геометрия</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" data-preset="grid" class="preset-btn py-2 px-2 rounded-xl text-xs font-medium text-center border transition-all">🕸️ Неоновая сетка</button>
+            <button type="button" data-preset="web" class="preset-btn py-2 px-2 rounded-xl text-xs font-medium text-center border transition-all">🕷️ Паутина</button>
+            <button type="button" data-preset="flag" class="preset-btn py-2 px-2 rounded-xl text-xs font-medium text-center border transition-all">🚩 Флаг на ветру</button>
+            <button type="button" data-preset="hammock" class="preset-btn py-2 px-2 rounded-xl text-xs font-medium text-center border transition-all">🌙 Гамак</button>
+          </div>
+        </div>
+
+        <!-- 4 Color Schemes -->
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">Цветовая схема</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" data-theme="tension" class="theme-btn py-1.5 px-2 rounded-xl text-xs font-medium text-center border transition-all">⚡ Натяжение</button>
+            <button type="button" data-theme="cyan" class="theme-btn py-1.5 px-2 rounded-xl text-xs font-medium text-center border transition-all">💎 Кибер-циан</button>
+            <button type="button" data-theme="matrix" class="theme-btn py-1.5 px-2 rounded-xl text-xs font-medium text-center border transition-all">💚 Матрица</button>
+            <button type="button" data-theme="rainbow" class="theme-btn py-1.5 px-2 rounded-xl text-xs font-medium text-center border transition-all">🌈 Неон-радуга</button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400">Гравитация</span>
+              <span id="gravVal" class="font-mono text-cyan-300">0.55</span>
+            </div>
+            <input id="gravSlider" type="range" min="0" max="2.0" step="0.05" value="0.55" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400">Ветер</span>
+              <span id="windVal" class="font-mono text-purple-300">0.15</span>
+            </div>
+            <input id="windSlider" type="range" min="0" max="2.5" step="0.05" value="0.15" class="w-full" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400">Прочность</span>
+              <span id="strengthVal" class="font-mono text-fuchsia-300">3.2x</span>
+            </div>
+            <input id="strengthSlider" type="range" min="1.6" max="8.0" step="0.2" value="3.2" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Bottom Action Buttons -->
+        <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+          <button id="resetBtn" type="button" class="hud-pill py-2 px-2 rounded-xl text-xs font-medium text-cyan-200 inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Сбросить</span>
+          </button>
+          <button id="unpinBtn" type="button" class="hud-pill py-2 px-2 rounded-xl text-xs font-medium text-amber-200 hover:border-amber-400/50 inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="pin-off" class="w-3.5 h-3.5"></i>
+            <span>Убрать крепления</span>
+          </button>
+          <button id="screenshotBtn" type="button" class="hud-pill py-2 px-2 rounded-xl text-xs font-medium text-emerald-200 hover:border-emerald-400/50 inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+            <span>PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('clothCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const DAMPING = 0.992;
+      const SOLVER_ITERATIONS = 5;
+
+      const state = {
+        points: [],
+        sticks: [],
+        sparks: [],
+        waves: [],
+        bladeTrail: [],
+
+        tool: 'pull', // 'pull' | 'cut' | 'impulse'
+        preset: 'grid', // 'grid' | 'web' | 'flag' | 'hammock'
+        theme: 'tension', // 'tension' | 'cyan' | 'matrix' | 'rainbow'
+        hudOpen: false,
+
+        gravity: 0.55,
+        wind: 0.15,
+        tearMult: 3.2, // >= 7.8 treated as unbreakable (∞)
+
+        // Pointer state
+        pointerDown: false,
+        pointerId: null,
+        px: 0,
+        py: 0,
+        prevPx: 0,
+        prevPy: 0,
+        grabbed: [] // [{ point, ox, oy }]
+      };
+
+      // ==================== TOAST ====================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1700);
+      }
+
+      // ==================== RESIZE ====================
+      function resizeCanvas(rebuild = false) {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (rebuild) buildPreset(state.preset, false);
+      }
+
+      // ==================== GEOMETRY HELPERS ====================
+      function addPoint(x, y, pinned = false) {
+        const p = { x, y, oldx: x, oldy: y, pinned };
+        state.points.push(p);
+        return p;
+      }
+
+      function addStick(p1, p2, lenOverride = null) {
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const length = lenOverride ?? Math.hypot(dx, dy);
+        state.sticks.push({ p1, p2, length, active: true, stress: 0 });
+      }
+
+      function buildPreset(presetName, adjustSliders = true) {
+        state.preset = presetName;
+        state.points = [];
+        state.sticks = [];
+        state.sparks = [];
+        state.waves = [];
+        state.grabbed = [];
+
+        const isMobile = width < 520;
+        const isTablet = width >= 520 && width < 960;
+        const topSafe = Math.max(72, height * 0.11);
+        const bottomSafe = 90;
+        const availW = width - (isMobile ? 28 : 90);
+        const availH = height - topSafe - bottomSafe;
+
+        if (presetName === 'grid' || presetName === 'hammock') {
+          const cols = isMobile ? 20 : isTablet ? 30 : 38;
+          const rows = isMobile ? 15 : isTablet ? 19 : 23;
+          const spacing = Math.min(availW / (cols - 1), (availH * 0.82) / (rows - 1), isMobile ? 18 : 22);
+          const meshW = spacing * (cols - 1);
+          const startX = (width - meshW) / 2;
+          const startY = topSafe + 8;
+
+          const grid = [];
+          for (let r = 0; r < rows; r++) {
+            const rowArr = [];
+            for (let c = 0; c < cols; c++) {
+              let pinned = false;
+              if (r === 0) {
+                if (presetName === 'hammock') {
+                  pinned = (c === 0 || c === cols - 1 || c === 1 || c === cols - 2);
+                } else {
+                  const pinStep = isMobile ? 4 : 5;
+                  pinned = (c === 0 || c === cols - 1 || c % pinStep === 0);
+                }
+              }
+              const p = addPoint(startX + c * spacing, startY + r * spacing, pinned);
+              rowArr.push(p);
+            }
+            grid.push(rowArr);
+          }
+
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (c < cols - 1) addStick(grid[r][c], grid[r][c + 1], spacing);
+              if (r < rows - 1) addStick(grid[r][c], grid[r + 1][c], spacing);
+            }
+          }
+
+          if (adjustSliders) {
+            setSliders(0.55, 0.15, 3.2);
+          }
+        } else if (presetName === 'flag') {
+          const cols = isMobile ? 22 : isTablet ? 30 : 36;
+          const rows = isMobile ? 13 : isTablet ? 16 : 19;
+          const spacing = Math.min((availW * 0.78) / (cols - 1), (availH * 0.65) / (rows - 1), isMobile ? 16 : 20);
+          const startX = isMobile ? 26 : Math.max(60, width * 0.14);
+          const startY = topSafe + (availH - spacing * (rows - 1)) * 0.25;
+
+          const grid = [];
+          for (let r = 0; r < rows; r++) {
+            const rowArr = [];
+            for (let c = 0; c < cols; c++) {
+              const pinned = (c === 0 && (r === 0 || r === rows - 1 || r % 3 === 0));
+              rowArr.push(addPoint(startX + c * spacing, startY + r * spacing, pinned));
+            }
+            grid.push(rowArr);
+          }
+
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (c < cols - 1) addStick(grid[r][c], grid[r][c + 1], spacing);
+              if (r < rows - 1) addStick(grid[r][c], grid[r + 1][c], spacing);
+            }
+          }
+
+          if (adjustSliders) {
+            setSliders(0.30, 1.55, 3.8);
+          }
+        } else if (presetName === 'web') {
+          const rings = isMobile ? 8 : isTablet ? 10 : 12;
+          const spokes = isMobile ? 16 : isTablet ? 20 : 24;
+          const cx = width / 2;
+          const cy = topSafe + availH * 0.5;
+          const maxR = Math.min(availW, availH) * 0.47;
+
+          const center = addPoint(cx, cy, false);
+          const ringNodes = [];
+
+          for (let r = 1; r <= rings; r++) {
+            const rad = (r / rings) * maxR;
+            const arr = [];
+            for (let s = 0; s < spokes; s++) {
+              const a = (s / spokes) * Math.PI * 2 - Math.PI / 2;
+              const pinned = (r === rings);
+              arr.push(addPoint(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, pinned));
+            }
+            ringNodes.push(arr);
+          }
+
+          // Connect center to ring 1
+          for (let s = 0; s < spokes; s++) {
+            addStick(center, ringNodes[0][s]);
+          }
+          // Connect spokes & concentric rings
+          for (let r = 0; r < rings; r++) {
+            for (let s = 0; s < spokes; s++) {
+              const curr = ringNodes[r][s];
+              const nextSpoke = ringNodes[r][(s + 1) % spokes];
+              // Slight pre-tension on rings so web stays crisp
+              addStick(curr, nextSpoke, Math.hypot(nextSpoke.x - curr.x, nextSpoke.y - curr.y) * 0.98);
+              if (r < rings - 1) {
+                const outer = ringNodes[r + 1][s];
+                addStick(curr, outer, Math.hypot(outer.x - curr.x, outer.y - curr.y) * 0.98);
+              }
+            }
+          }
+
+          if (adjustSliders) {
+            setSliders(0.20, 0.10, 2.8);
+          }
+        }
+
+        updatePresetUI();
+      }
+
+      function setSliders(grav, wind, strength) {
+        state.gravity = grav;
+        state.wind = wind;
+        state.tearMult = strength;
+        document.getElementById('gravSlider').value = grav;
+        document.getElementById('windSlider').value = wind;
+        document.getElementById('strengthSlider').value = strength;
+        updateSliderLabels();
+      }
+
+      function updateSliderLabels() {
+        document.getElementById('gravVal').textContent = state.gravity === 0 ? '0 (Невесом.)' : state.gravity.toFixed(2);
+        document.getElementById('windVal').textContent = state.wind.toFixed(2);
+        document.getElementById('strengthVal').textContent = state.tearMult >= 7.8 ? '∞ (Не рвётся)' : `${state.tearMult.toFixed(1)}x`;
+      }
+
+      // ==================== SPARKS & INTERSECTION ====================
+      function spawnSparks(x, y, count = 6, color = '#f472b6') {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 1.0 + Math.random() * 3.8;
+          state.sparks.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            r: 1.1 + Math.random() * 1.9,
+            color: i % 2 === 0 ? '#ffffff' : color,
+            life: 1.0,
+            decay: 0.03 + Math.random() * 0.03
+          });
+        }
+      }
+
+      function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+        const denom = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx);
+        if (Math.abs(denom) < 1e-6) return null;
+        const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / denom;
+        const u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / denom;
+        if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+          return { x: ax + t * (bx - ax), y: ay + t * (by - ay) };
+        }
+        return null;
+      }
+
+      function cutAlongSegment(x1, y1, x2, y2) {
+        let cutCount = 0;
+        const tapRadiusSq = 12 * 12;
+        for (let i = 0; i < state.sticks.length; i++) {
+          const s = state.sticks[i];
+          if (!s.active) continue;
+          const hit = segmentsIntersect(x1, y1, x2, y2, s.p1.x, s.p1.y, s.p2.x, s.p2.y);
+          if (hit) {
+            s.active = false;
+            cutCount++;
+            spawnSparks(hit.x, hit.y, 5, '#22d3ee');
+          } else {
+            // Also cut if tap is directly on stick midpoint
+            const mx = (s.p1.x + s.p2.x) * 0.5;
+            const my = (s.p1.y + s.p2.y) * 0.5;
+            const ddx = mx - x2;
+            const ddy = my - y2;
+            if (ddx * ddx + ddy * ddy < tapRadiusSq) {
+              s.active = false;
+              cutCount++;
+              spawnSparks(mx, my, 4, '#f472b6');
+            }
+          }
+        }
+        return cutCount;
+      }
+
+      function applyImpulseWave(cx, cy, createRing = true) {
+        const radius = width < 520 ? 115 : 155;
+        const rSq = radius * radius;
+        const power = 9.5;
+        for (let i = 0; i < state.points.length; i++) {
+          const p = state.points[i];
+          if (p.pinned) continue;
+          const dx = p.x - cx;
+          const dy = p.y - cy;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < rSq && d2 > 0.01) {
+            const d = Math.sqrt(d2);
+            const falloff = (1 - d / radius);
+            const push = falloff * falloff * power;
+            p.oldx -= (dx / d) * push;
+            p.oldy -= (dy / d) * push;
+          }
+        }
+        if (createRing) {
+          state.waves.push({ x: cx, y: cy, r: 8, maxR: radius, life: 1.0 });
+        }
+      }
+
+      // ==================== PHYSICS STEP ====================
+      function stepPhysics(timeSec) {
+        const pts = state.points;
+        const sticks = state.sticks;
+        const grav = state.gravity;
+        const windBase = state.wind;
+        const unbreakable = state.tearMult >= 7.8;
+        const tearMult = state.tearMult;
+
+        // 1) Verlet integration
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          if (p.pinned) continue;
+
+          const vx = (p.x - p.oldx) * DAMPING;
+          const vy = (p.y - p.oldy) * DAMPING;
+          p.oldx = p.x;
+          p.oldy = p.y;
+
+          let wx = 0;
+          if (windBase > 0) {
+            const gust = 0.55 + 0.45 * Math.sin(timeSec * 2.4 + p.y * 0.016 + p.x * 0.008);
+            const flutter = Math.sin(timeSec * 6.5 + p.x * 0.04) * 0.18;
+            wx = windBase * (gust + flutter) * 0.42;
+          }
+
+          p.x += vx + wx;
+          p.y += vy + grav * 0.45;
+        }
+
+        // Apply active grab constraints
+        if (state.pointerDown && state.tool === 'pull' && state.grabbed.length > 0) {
+          for (let i = 0; i < state.grabbed.length; i++) {
+            const g = state.grabbed[i];
+            if (g.point.pinned) continue;
+            const targetX = state.px + g.ox;
+            const targetY = state.py + g.oy;
+            g.point.x += (targetX - g.point.x) * 0.55;
+            g.point.y += (targetY - g.point.y) * 0.55;
+          }
+        }
+
+        // 2) Constraint relaxation + tearing
+        for (let iter = 0; iter < SOLVER_ITERATIONS; iter++) {
+          for (let i = 0; i < sticks.length; i++) {
+            const s = sticks[i];
+            if (!s.active) continue;
+
+            const dx = s.p2.x - s.p1.x;
+            const dy = s.p2.y - s.p1.y;
+            const dist = Math.sqrt(dx * dx + dy * dy) || 0.0001;
+
+            if (iter === 0) {
+              const ratio = dist / s.length;
+              s.stress = Math.max(0, ratio - 1);
+              if (!unbreakable && ratio > tearMult) {
+                s.active = false;
+                spawnSparks((s.p1.x + s.p2.x) * 0.5, (s.p1.y + s.p2.y) * 0.5, 4, '#ec4899');
+                continue;
+              }
+            }
+
+            const diff = (s.length - dist) / dist;
+            if (!s.p1.pinned && !s.p2.pinned) {
+              const ox = dx * diff * 0.5;
+              const oy = dy * diff * 0.5;
+              s.p1.x -= ox; s.p1.y -= oy;
+              s.p2.x += ox; s.p2.y += oy;
+            } else if (!s.p1.pinned) {
+              s.p1.x -= dx * diff;
+              s.p1.y -= dy * diff;
+            } else if (!s.p2.pinned) {
+              s.p2.x += dx * diff;
+              s.p2.y += dy * diff;
+            }
+          }
+
+          // Soft viewport floor & walls
+          const floorY = height - 6;
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (p.pinned) continue;
+            if (p.y > floorY) {
+              p.y = floorY;
+              p.oldx += (p.x - p.oldx) * 0.15; // floor friction
+            }
+            if (p.y < 4) p.y = 4;
+            if (p.x < 4) p.x = 4;
+            if (p.x > width - 4) p.x = width - 4;
+          }
+        }
+
+        // 3) Update sparks, waves, blade trail
+        for (let i = state.sparks.length - 1; i >= 0; i--) {
+          const sp = state.sparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vy += 0.06;
+          sp.life -= sp.decay;
+          if (sp.life <= 0) state.sparks.splice(i, 1);
+        }
+
+        for (let i = state.waves.length - 1; i >= 0; i--) {
+          const w = state.waves[i];
+          w.r += (w.maxR - w.r) * 0.22;
+          w.life -= 0.065;
+          if (w.life <= 0) state.waves.splice(i, 1);
+        }
+
+        for (let i = state.bladeTrail.length - 1; i >= 0; i--) {
+          state.bladeTrail[i].life -= 0.1;
+          if (state.bladeTrail[i].life <= 0) state.bladeTrail.splice(i, 1);
+        }
+      }
+
+      // ==================== RENDERER ====================
+      function getStickColor(s, timeSec) {
+        if (state.theme === 'tension') {
+          // 0 stress -> cyan (190), high stress -> purple/pink/red (340)
+          const t = Math.min(1, s.stress * 1.45);
+          const hue = 190 + t * 155;
+          const light = 54 + t * 14;
+          return `hsl(${hue.toFixed(0)}, 95%, ${light.toFixed(0)}%)`;
+        }
+        if (state.theme === 'cyan') {
+          const l = Math.min(82, 56 + s.stress * 30);
+          return `hsl(190, 95%, ${l.toFixed(0)}%)`;
+        }
+        if (state.theme === 'matrix') {
+          const l = Math.min(78, 48 + s.stress * 35);
+          return `hsl(148, 88%, ${l.toFixed(0)}%)`;
+        }
+        // rainbow
+        const mx = (s.p1.x + s.p2.x) * 0.5;
+        const my = (s.p1.y + s.p2.y) * 0.5;
+        const hue = ((mx / Math.max(1, width)) * 220 + (my / Math.max(1, height)) * 120 + timeSec * 28) % 360;
+        return `hsl(${hue.toFixed(0)}, 92%, 62%)`;
+      }
+
+      function render(now) {
+        const timeSec = now * 0.001;
+
+        // Deep obsidian backdrop
+        ctx.fillStyle = '#06070c';
+        ctx.fillRect(0, 0, width, height);
+
+        // Ambient cyber glow
+        const g1 = ctx.createRadialGradient(width * 0.5, height * 0.3, 10, width * 0.5, height * 0.3, Math.max(width, height) * 0.65);
+        g1.addColorStop(0, 'rgba(139, 92, 246, 0.11)');
+        g1.addColorStop(0.5, 'rgba(6, 182, 212, 0.05)');
+        g1.addColorStop(1, 'rgba(6, 7, 12, 0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, width, height);
+
+        // Draw sticks
+        let activeCount = 0;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < state.sticks.length; i++) {
+          const s = state.sticks[i];
+          if (!s.active) continue;
+          activeCount++;
+          ctx.strokeStyle = getStickColor(s, timeSec);
+          ctx.lineWidth = s.stress > 0.35 ? 2.1 : 1.35;
+          ctx.beginPath();
+          ctx.moveTo(s.p1.x, s.p1.y);
+          ctx.lineTo(s.p2.x, s.p2.y);
+          ctx.stroke();
+        }
+
+        // Draw pinned anchor nodes
+        for (let i = 0; i < state.points.length; i++) {
+          const p = state.points[i];
+          if (!p.pinned) continue;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Draw impulse shockwaves
+        for (let i = 0; i < state.waves.length; i++) {
+          const w = state.waves[i];
+          ctx.strokeStyle = `rgba(34, 211, 238, ${w.life * 0.65})`;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Draw scissor blade trail
+        if (state.bladeTrail.length > 1) {
+          for (let i = 1; i < state.bladeTrail.length; i++) {
+            const a = state.bladeTrail[i - 1];
+            const b = state.bladeTrail[i];
+            ctx.strokeStyle = `rgba(244, 114, 182, ${b.life * 0.85})`;
+            ctx.lineWidth = 2.5 * b.life;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+
+        // Draw sparks
+        for (let i = 0; i < state.sparks.length; i++) {
+          const sp = state.sparks[i];
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        document.getElementById('telemetryText').textContent = `${activeCount} нитей`;
+      }
+
+      function loop(now) {
+        stepPhysics(now * 0.001);
+        render(now);
+        requestAnimationFrame(loop);
+      }
+
+      // ==================== POINTER INPUT ====================
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        state.pointerDown = true;
+        state.pointerId = e.pointerId;
+        state.px = state.prevPx = e.clientX;
+        state.py = state.prevPy = e.clientY;
+
+        if (state.tool === 'pull') {
+          canvas.classList.add('is-grabbing');
+          const grabRadius = width < 520 ? 44 : 38;
+          const rSq = grabRadius * grabRadius;
+          state.grabbed = [];
+          for (let i = 0; i < state.points.length; i++) {
+            const p = state.points[i];
+            if (p.pinned) continue;
+            const dx = p.x - state.px;
+            const dy = p.y - state.py;
+            if (dx * dx + dy * dy <= rSq) {
+              state.grabbed.push({ point: p, ox: dx * 0.35, oy: dy * 0.35 });
+            }
+          }
+        } else if (state.tool === 'cut') {
+          state.bladeTrail.push({ x: state.px, y: state.py, life: 1.0 });
+          cutAlongSegment(state.px - 1, state.py - 1, state.px + 1, state.py + 1);
+        } else if (state.tool === 'impulse') {
+          applyImpulseWave(state.px, state.py, true);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.pointerDown || e.pointerId !== state.pointerId) return;
+        state.prevPx = state.px;
+        state.prevPy = state.py;
+        state.px = e.clientX;
+        state.py = e.clientY;
+
+        if (state.tool === 'cut') {
+          state.bladeTrail.push({ x: state.px, y: state.py, life: 1.0 });
+          cutAlongSegment(state.prevPx, state.prevPy, state.px, state.py);
+        } else if (state.tool === 'impulse') {
+          const moved = Math.hypot(state.px - state.prevPx, state.py - state.prevPy);
+          applyImpulseWave(state.px, state.py, moved > 14);
+        }
+      });
+
+      function releasePointer(e) {
+        if (e.pointerId !== state.pointerId) return;
+        state.pointerDown = false;
+        state.pointerId = null;
+        state.grabbed = [];
+        canvas.classList.remove('is-grabbing');
+      }
+
+      canvas.addEventListener('pointerup', releasePointer);
+      canvas.addEventListener('pointercancel', releasePointer);
+
+      // ==================== UI WIRING ====================
+      function updateToolUI() {
+        canvas.classList.remove('tool-cut', 'tool-impulse');
+        if (state.tool === 'cut') canvas.classList.add('tool-cut');
+        if (state.tool === 'impulse') canvas.classList.add('tool-impulse');
+
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+          const active = btn.dataset.tool === state.tool;
+          btn.className = `tool-btn h-8 px-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 border transition-all ${
+            active
+              ? 'bg-cyan-500/20 border-cyan-400/60 text-white shadow-[0_0_12px_rgba(34,211,238,0.22)]'
+              : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
+          }`;
+        });
+      }
+
+      function updatePresetUI() {
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          const active = btn.dataset.preset === state.preset;
+          btn.className = `preset-btn py-2 px-2 rounded-xl text-xs font-medium text-center border transition-all ${
+            active
+              ? 'bg-purple-500/25 border-purple-400/55 text-white'
+              : 'hud-pill text-zinc-300'
+          }`;
+        });
+      }
+
+      function updateThemeUI() {
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          const active = btn.dataset.theme === state.theme;
+          btn.className = `theme-btn py-1.5 px-2 rounded-xl text-xs font-medium text-center border transition-all ${
+            active
+              ? 'bg-fuchsia-500/25 border-fuchsia-400/55 text-white'
+              : 'hud-pill text-zinc-300'
+          }`;
+        });
+      }
+
+      function unpinAll() {
+        let count = 0;
+        for (let i = 0; i < state.points.length; i++) {
+          if (state.points[i].pinned) {
+            state.points[i].pinned = false;
+            count++;
+          }
+        }
+        if (count > 0) showToast('Крепления сняты!');
+      }
+
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tool = btn.dataset.tool;
+          updateToolUI();
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          buildPreset(btn.dataset.preset, true);
+          showToast(`Геометрия: ${btn.textContent.trim()}`);
+        });
+      });
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.theme;
+          updateThemeUI();
+        });
+      });
+
+      document.getElementById('toggleHudBtn').addEventListener('click', () => {
+        state.hudOpen = !state.hudOpen;
+        document.getElementById('hudDrawer').classList.toggle('hidden', !state.hudOpen);
+        document.getElementById('hudChevron').style.transform = state.hudOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      document.getElementById('gravSlider').addEventListener('input', (e) => {
+        state.gravity = parseFloat(e.target.value);
+        updateSliderLabels();
+      });
+
+      document.getElementById('windSlider').addEventListener('input', (e) => {
+        state.wind = parseFloat(e.target.value);
+        updateSliderLabels();
+      });
+
+      document.getElementById('strengthSlider').addEventListener('input', (e) => {
+        state.tearMult = parseFloat(e.target.value);
+        updateSliderLabels();
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => { buildPreset(state.preset, false); showToast('Ткань сброшена'); });
+      document.getElementById('quickResetBtn').addEventListener('click', () => { buildPreset(state.preset, false); showToast('Ткань сброшена'); });
+      document.getElementById('unpinBtn').addEventListener('click', unpinAll);
+      document.getElementById('quickUnpinBtn').addEventListener('click', unpinAll);
+
+      document.getElementById('screenshotBtn').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `cloth-vibelab-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('Скриншот сохранён в PNG!');
+      });
+
+      let resizeTimeout = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => resizeCanvas(true), 160);
+      });
+
+      // ==================== BOOT ====================
+      window.addEventListener('load', () => {
+        resizeCanvas(false);
+        buildPreset('grid', true);
+        updateToolUI();
+        updateThemeUI();
+        if (window.lucide) window.lucide.createIcons();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

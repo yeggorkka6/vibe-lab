@@ -311,6 +311,7 @@
       <!-- Center Nav (md+) -->
       <nav aria-label="Навигация по разделам" class="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/[0.03] border border-white/[0.07]">
         <a href="#modes" class="px-3.5 py-1.5 rounded-full text-sm text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-colors">Режимы</a>
+        <a href="#extras" class="px-3.5 py-1.5 rounded-full text-sm text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-colors">Интерактив</a>
         <a href="#features" class="px-3.5 py-1.5 rounded-full text-sm text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-colors">Фишки</a>
         <a href="#combos" class="px-3.5 py-1.5 rounded-full text-sm text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-colors">Комбо</a>
         <a href="#faq" class="px-3.5 py-1.5 rounded-full text-sm text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-colors">FAQ</a>
@@ -360,7 +361,7 @@
           <div class="flex flex-wrap gap-2.5 pt-2">
             <div class="glass-card rounded-xl px-3 py-2 flex items-center gap-2">
               <i data-lucide="layers" class="w-4 h-4 text-violet-400 shrink-0"></i>
-              <span class="text-xs sm:text-[13px] font-medium text-zinc-200 whitespace-nowrap">15 режимов</span>
+              <span class="text-xs sm:text-[13px] font-medium text-zinc-200 whitespace-nowrap">21 инструмент</span>
             </div>
             <div class="glass-card rounded-xl px-3 py-2 flex items-center gap-2">
               <i data-lucide="shield-check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
@@ -525,6 +526,194 @@
         <button id="resetFiltersBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-medium text-white transition-colors cursor-pointer">
           Показать все 15 режимов
         </button>
+      </div>
+    </section>
+
+    <!-- 3.5. Interactive Extras (Games, Physics & Utilities) -->
+    <section id="extras" class="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-fuchsia-300">За пределами фото и звука</span>
+          <h2 class="font-display font-bold text-2xl sm:text-4xl text-white mt-1">Игры, физика и утилиты</h2>
+        </div>
+        <p class="font-mono text-xs sm:text-sm text-zinc-400">6 отдельных модулей • для компании, залипания и фокуса</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- 1. Карманный ведущий -->
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3 mb-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-fuchsia-500/15 border-fuchsia-400/30 text-fuchsia-300">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Карманный ведущий</h3>
+                <span class="font-mono text-[11px] text-zinc-400 block">Для компании</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-3.5">
+              4 игры на одном смартфоне для компании: полноценная Городская Мафия с пультом ведущего и автобалансом, Шпион, Бункер и Правда или действие.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-fuchsia-500/10 border-fuchsia-400/20 text-fuchsia-200">Мафия</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-fuchsia-500/10 border-fuchsia-400/20 text-fuchsia-200">Шпион</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-fuchsia-500/10 border-fuchsia-400/20 text-fuchsia-200">Бункер</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-fuchsia-500/10 border-fuchsia-400/20 text-fuchsia-200">200+ карточек</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-white/[0.07]">
+            <a href="./party.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Открыть</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-fuchsia-300"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 2. Турнир «Что выбрать?» -->
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3 mb-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-amber-500/15 border-amber-400/30 text-amber-300">
+                <i data-lucide="trophy" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Турнир «Что выбрать?»</h3>
+                <span class="font-mono text-[11px] text-zinc-400 block">Решения и споры</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-3.5">
+              Сетка плей-офф 1 на 1 на выбывание для любых споров — от выбора фильма и еды до игр. Есть монетка, визуальная сетка и экспорт итогов.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-amber-500/10 border-amber-400/20 text-amber-200">1 на 1</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-amber-500/10 border-amber-400/20 text-amber-200">Плей-офф</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-amber-500/10 border-amber-400/20 text-amber-200">Итоги PNG</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-white/[0.07]">
+            <a href="./bracket.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Открыть</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-amber-300"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 3. Космо-песочница -->
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3 mb-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-cyan-500/15 border-cyan-400/30 text-cyan-300">
+                <i data-lucide="orbit" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Космо-песочница</h3>
+                <span class="font-mono text-[11px] text-zinc-400 block">Физика и залипание</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-3.5">
+              Физическая симуляция гравитации N-body: запускай планеты и звёзды рогаткой с прогнозом орбиты, создавай чёрные дыры и сталкивай галактики.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-cyan-500/10 border-cyan-400/20 text-cyan-200">Физика 60 FPS</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-cyan-500/10 border-cyan-400/20 text-cyan-200">Орбиты</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-cyan-500/10 border-cyan-400/20 text-cyan-200">Песочница</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-white/[0.07]">
+            <a href="./gravity.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Открыть</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-cyan-300"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 4. Физика ткани -->
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3 mb-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-violet-500/15 border-violet-400/30 text-violet-300">
+                <i data-lucide="grid" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Физика ткани</h3>
+                <span class="font-mono text-[11px] text-zinc-400 block">Физика и залипание</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-3.5">
+              Интерактивная неоновая сетка и паутина на движке Верле — растягивай пальцем, включай ветер, убирай гравитацию или режь нити ножницами.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-violet-500/10 border-violet-400/20 text-violet-200">Verlet</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-violet-500/10 border-violet-400/20 text-violet-200">Антистресс</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-violet-500/10 border-violet-400/20 text-violet-200">Ножницы</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-white/[0.07]">
+            <a href="./cloth.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Открыть</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-violet-300"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 5. Жизнь в неделях -->
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3 mb-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-emerald-500/15 border-emerald-400/30 text-emerald-300">
+                <i data-lucide="calendar-range" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Жизнь в неделях</h3>
+                <span class="font-mono text-[11px] text-zinc-400 block">Утилита и рефлексия</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-3.5">
+              Минималистичная матрица всех недель жизни и прогресс текущего года в реальном времени с личными вехами и экспортом постера.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-emerald-500/10 border-emerald-400/20 text-emerald-200">Сетка года</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-emerald-500/10 border-emerald-400/20 text-emerald-200">Заметки</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-emerald-500/10 border-emerald-400/20 text-emerald-200">Постер PNG</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-white/[0.07]">
+            <a href="./weeks.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Открыть</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-300"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 6. RPG-таймер фокуса -->
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3 mb-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-rose-500/15 border-rose-400/30 text-rose-300">
+                <i data-lucide="flame" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">RPG-таймер фокуса</h3>
+                <span class="font-mono text-[11px] text-zinc-400 block">Фокус и продуктивность</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-3.5">
+              Таймер концентрации с растущим неоновым городом или варп-кораблём, уровнями, рангами, магазином тем и жёстким режимом без свёртывания.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-rose-500/10 border-rose-400/20 text-rose-200">XP и уровни</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-rose-500/10 border-rose-400/20 text-rose-200">Неоновый город</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-rose-500/10 border-rose-400/20 text-rose-200">Таймер</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-white/[0.07]">
+            <a href="./focus.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Открыть</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-rose-300"></i>
+            </a>
+          </div>
+        </article>
       </div>
     </section>
 

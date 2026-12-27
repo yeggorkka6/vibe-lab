@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FOCUS RPG — Неоновый город | VIBE LAB × 408/∞?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07080d',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      background-color: #07080d;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: clip;
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(600px 420px at 12% 10%, rgba(139, 92, 246, 0.14), transparent 70%),
+        radial-gradient(520px 380px at 88% 18%, rgba(6, 182, 212, 0.12), transparent 70%),
+        radial-gradient(540px 420px at 50% 92%, rgba(236, 72, 153, 0.08), transparent 72%);
+    }
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 85% 70% at 50% 15%, #000 45%, transparent 100%);
+    }
+    .glass {
+      background: rgba(17, 19, 28, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+    }
+    .glass-soft {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+    }
+    .badge-408 {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.18));
+      border: 1px solid rgba(139, 92, 246, 0.38);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.16);
+    }
+    .neon-btn {
+      background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+      box-shadow: 0 6px 26px rgba(124, 58, 237, 0.34);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .neon-btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 8px 32px rgba(6, 182, 212, 0.36);
+    }
+    .neon-btn:active {
+      transform: scale(0.98);
+    }
+    .toggle-track {
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .toggle-track[data-on="true"] {
+      background: rgba(236, 72, 153, 0.38);
+      border-color: rgba(236, 72, 153, 0.65);
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.3);
+    }
+    .toggle-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #fff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toggle-track[data-on="true"] .toggle-thumb {
+      transform: translateX(20px);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="selection:bg-violet-500/30 selection:text-white">
+  <div class="ambient-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#07080d]/80 backdrop-blur-xl" style="padding-top: env(safe-area-inset-top);">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="./index.html" class="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 transition hover:border-violet-400/40 hover:bg-white/[0.08] shrink-0">
+          <span>← Главная</span>
+        </a>
+        <div class="hidden sm:flex items-center gap-2 min-w-0">
+          <span class="font-display text-sm font-bold tracking-wide text-white">VIBE LAB</span>
+          <span class="text-slate-600">×</span>
+          <span class="badge-408 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold text-violet-200">408/∞?</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <span class="sm:hidden badge-408 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold text-violet-200">408/∞?</span>
+        <div class="flex items-center gap-1.5 rounded-xl border border-amber-400/25 bg-amber-400/10 px-2.5 py-1.5 font-mono text-xs font-semibold text-amber-300" title="Монеты фокуса">
+          <i data-lucide="coins" class="h-3.5 w-3.5 text-amber-400"></i>
+          <span id="headerCoins">0</span>
+        </div>
+        <div class="hidden xs:flex sm:flex items-center gap-1.5 rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1.5 font-mono text-xs font-semibold text-cyan-200" title="Текущий уровень">
+          <i data-lucide="shield" class="h-3.5 w-3.5 text-cyan-400"></i>
+          <span id="headerLevel">LVL 1</span>
+        </div>
+        <button id="muteBtn" type="button" class="inline-flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-300 transition hover:border-cyan-400/40 hover:text-white" title="Звук" aria-label="Переключить звук">
+          <i data-lucide="volume-2" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-5 sm:px-6 sm:pt-7">
+    <!-- Top Title & Scene Switcher -->
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="mb-1 flex items-center gap-2">
+          <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-cyan-400">FOCUS RPG ENGINE</span>
+          <span id="liveStatusPill" class="hidden items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse-soft"></span>
+            В ПОТОКЕ
+          </span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          Таймер <span class="bg-gradient-to-r from-violet-400 via-cyan-300 to-pink-400 bg-clip-text text-transparent">неонового фокуса</span>
+        </h1>
+      </div>
+
+      <!-- Scene Mode Switcher -->
+      <div class="inline-flex self-start rounded-2xl border border-white/10 bg-white/[0.035] p-1">
+        <button id="sceneCityBtn" type="button" class="flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-medium transition">
+          <i data-lucide="building-2" class="h-4 w-4"></i>
+          <span>Неоновый город</span>
+        </button>
+        <button id="sceneWarpBtn" type="button" class="flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-medium transition">
+          <i data-lucide="rocket" class="h-4 w-4"></i>
+          <span>Варп-корабль</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Grid -->
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- Left Column: Live Canvas + Timer Controls -->
+      <section class="flex flex-col gap-5 lg:col-span-7">
+        <!-- Live Canvas Viewport Card -->
+        <div class="glass relative overflow-hidden rounded-3xl p-2.5 sm:p-3 shadow-2xl shadow-black/40">
+          <div class="relative h-[260px] sm:h-[330px] w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-[#04050a]">
+            <canvas id="sceneCanvas" class="block h-full w-full"></canvas>
+
+            <!-- Top Canvas Overlay -->
+            <div class="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="canvasThemeTag" class="rounded-lg border border-white/10 bg-[#07080d]/70 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-200 backdrop-blur-md">
+                  Кибер-ночь
+                </span>
+                <span id="canvasWeatherTag" class="hidden items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-950/60 px-2.5 py-1 font-mono text-[11px] font-medium text-cyan-200 backdrop-blur-md">
+                  <i data-lucide="cloud-rain" class="h-3 w-3"></i>
+                  Ночной дождь
+                </span>
+              </div>
+              <div class="rounded-lg border border-white/10 bg-[#07080d]/70 px-2.5 py-1 font-mono text-xs font-semibold text-cyan-300 backdrop-blur-md">
+                <span id="canvasProgressPct">0%</span>
+              </div>
+            </div>
+
+            <!-- Bottom Canvas Overlay -->
+            <div class="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+              <div class="min-w-0">
+                <p id="canvasTaskLabel" class="truncate rounded-lg bg-[#07080d]/65 px-2.5 py-1 text-xs font-medium text-slate-200 backdrop-blur-md">
+                  Готов к запуску сессии
+                </p>
+              </div>
+              <div class="rounded-lg border border-white/10 bg-[#07080d]/75 px-3 py-1 font-mono text-lg sm:text-xl font-bold tracking-wider text-white backdrop-blur-md">
+                <span id="canvasTimerDisplay">25:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Linear Progress Bar -->
+          <div class="mt-2.5 px-1">
+            <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+              <div id="sessionProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-violet-500 via-cyan-400 to-pink-500 transition-[width] duration-300"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timer Controls Card -->
+        <div class="glass rounded-3xl p-4 sm:p-5">
+          <!-- Task Input -->
+          <div class="mb-4">
+            <label for="taskInput" class="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Над чем работаю
+            </label>
+            <div class="relative">
+              <i data-lucide="target" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-violet-400"></i>
+              <input
+                id="taskInput"
+                type="text"
+                maxlength="60"
+                placeholder="Например: Курсовая, Монтаж, Код..."
+                class="w-full min-h-[44px] rounded-xl border border-white/10 bg-white/[0.04] pl-10 pr-4 text-sm text-white placeholder-slate-500 outline-none transition focus:border-violet-400/60 focus:bg-white/[0.06]"
+              />
+            </div>
+          </div>
+
+          <!-- Duration Presets -->
+          <div class="mb-4">
+            <div class="mb-1.5 flex items-center justify-between">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">Длительность сессии</span>
+              <span id="rewardPreview" class="font-mono text-[11px] text-cyan-300">+375 XP • +250 монет</span>
+            </div>
+            <div id="presetGrid" class="grid grid-cols-3 gap-2 sm:grid-cols-5">
+              <button type="button" data-min="15" class="preset-btn min-h-[42px] rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 font-mono text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-violet-400/40">15 мин</button>
+              <button type="button" data-min="25" class="preset-btn min-h-[42px] rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 font-mono text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-violet-400/40">25 мин</button>
+              <button type="button" data-min="45" class="preset-btn min-h-[42px] rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 font-mono text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-violet-400/40">45 мин</button>
+              <button type="button" data-min="60" class="preset-btn min-h-[42px] rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 font-mono text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-violet-400/40">60 мин</button>
+              <button type="button" data-min="1" class="preset-btn col-span-2 sm:col-span-1 min-h-[42px] rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-2 font-mono text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60">1 мин (тест)</button>
+            </div>
+          </div>
+
+          <!-- Hard Mode Toggle -->
+          <div class="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] px-3.5 py-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-pink-500/30 bg-pink-500/15 text-pink-400">
+                <i data-lucide="flame" class="h-4 w-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-sm font-semibold text-white">Жёсткий режим</span>
+                  <span class="rounded-md bg-pink-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-pink-300">+50% XP и монет</span>
+                </div>
+                <p class="mt-0.5 text-xs text-slate-400">Свернёшь вкладку дольше чем на 10 сек — сессия сгорит.</p>
+              </div>
+            </div>
+            <button id="hardModeBtn" type="button" role="switch" aria-checked="false" aria-label="Жёсткий режим" class="toggle-track" data-on="false">
+              <span class="toggle-thumb"></span>
+            </button>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center gap-2.5">
+            <button id="startPauseBtn" type="button" class="neon-btn flex flex-1 min-h-[48px] items-center justify-center gap-2 rounded-2xl px-5 py-3 font-display text-sm sm:text-base font-bold text-white">
+              <i data-lucide="play" class="h-4 w-4"></i>
+              <span id="startPauseLabel">Начать фокус</span>
+            </button>
+            <button id="resetBtn" type="button" class="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-medium text-slate-300 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white" title="Сбросить таймер">
+              <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+              <span class="hidden sm:inline">Сброс</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: RPG Profile + Shop + Log -->
+      <aside class="flex flex-col gap-5 lg:col-span-5">
+        <!-- RPG Character / Rank Card -->
+        <div class="glass rounded-3xl p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-violet-300">ПРОФИЛЬ ИГРОКА</span>
+              <h2 id="rankTitle" class="mt-0.5 font-display text-xl font-bold text-white">LVL 1 • Искатель</h2>
+            </div>
+            <div class="flex items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 font-mono text-sm font-bold text-amber-300">
+              <i data-lucide="coins" class="h-4 w-4 text-amber-400"></i>
+              <span id="profileCoins">0</span>
+            </div>
+          </div>
+
+          <!-- XP Bar -->
+          <div class="mt-3.5">
+            <div class="mb-1.5 flex items-center justify-between font-mono text-xs">
+              <span id="xpText" class="text-slate-300">0 / 100 XP</span>
+              <span id="nextRankHint" class="text-slate-400">До LVL 2: 100 XP</span>
+            </div>
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+              <div id="xpBar" class="h-full w-0 rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-cyan-400 transition-[width] duration-500"></div>
+            </div>
+          </div>
+
+          <!-- 3 Compact Stat Tiles -->
+          <div class="mt-4 grid grid-cols-3 gap-2.5">
+            <div class="glass-soft rounded-2xl p-3">
+              <div class="flex items-center gap-1.5 text-slate-400">
+                <i data-lucide="flame" class="h-3.5 w-3.5 text-orange-400"></i>
+                <span class="font-mono text-[10px] uppercase">Стрик</span>
+              </div>
+              <p id="statStreak" class="mt-1 font-mono text-base sm:text-lg font-bold text-white">0 дн.</p>
+            </div>
+            <div class="glass-soft rounded-2xl p-3">
+              <div class="flex items-center gap-1.5 text-slate-400">
+                <i data-lucide="clock" class="h-3.5 w-3.5 text-cyan-400"></i>
+                <span class="font-mono text-[10px] uppercase">В фокусе</span>
+              </div>
+              <p id="statTotalTime" class="mt-1 font-mono text-base sm:text-lg font-bold text-white">0 мин</p>
+            </div>
+            <div class="glass-soft rounded-2xl p-3">
+              <div class="flex items-center gap-1.5 text-slate-400">
+                <i data-lucide="check-circle-2" class="h-3.5 w-3.5 text-emerald-400"></i>
+                <span class="font-mono text-[10px] uppercase">Сессий</span>
+              </div>
+              <p id="statSessions" class="mt-1 font-mono text-base sm:text-lg font-bold text-white">0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini-Shop & Session Log Tabs -->
+        <div class="glass flex flex-1 flex-col rounded-3xl p-4 sm:p-5">
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <div class="inline-flex rounded-xl border border-white/10 bg-white/[0.03] p-1">
+              <button id="tabShopBtn" type="button" class="flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition">
+                <i data-lucide="shopping-bag" class="h-3.5 w-3.5"></i>
+                <span>Магазин</span>
+              </button>
+              <button id="tabLogBtn" type="button" class="flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition">
+                <i data-lucide="history" class="h-3.5 w-3.5"></i>
+                <span>Журнал</span>
+              </button>
+            </div>
+            <span id="rightPanelMeta" class="font-mono text-[11px] text-slate-400">Эффекты и палитры</span>
+          </div>
+
+          <!-- Shop Panel -->
+          <div id="shopPanel" class="flex flex-col gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Log Panel -->
+          <div id="logPanel" class="hidden flex-col gap-2.5 max-h-[340px] overflow-y-auto custom-scroll pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal (Completion / Hard Mode Fail) -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+    <div class="glass relative w-full max-w-md rounded-3xl p-6 shadow-2xl">
+      <div id="modalIconWrap" class="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-400/35 bg-cyan-400/15 text-cyan-300">
+        <i id="modalIcon" data-lucide="trophy" class="h-7 w-7"></i>
+      </div>
+      <h3 id="modalTitle" class="text-center font-display text-xl font-bold text-white">Сессия завершена!</h3>
+      <p id="modalBody" class="mt-2 text-center text-sm text-slate-300"></p>
+      <div id="modalRewards" class="mt-4 hidden grid-cols-2 gap-2.5">
+        <div class="rounded-2xl border border-violet-400/25 bg-violet-500/10 p-3 text-center">
+          <span class="block font-mono text-[10px] uppercase text-violet-300">Получено XP</span>
+          <span id="modalXp" class="mt-0.5 block font-mono text-lg font-bold text-white">+0 XP</span>
+        </div>
+        <div class="rounded-2xl border border-amber-400/25 bg-amber-500/10 p-3 text-center">
+          <span class="block font-mono text-[10px] uppercase text-amber-300">Монеты</span>
+          <span id="modalCoins" class="mt-0.5 block font-mono text-lg font-bold text-amber-300">+0</span>
+        </div>
+      </div>
+      <p id="modalLevelUp" class="mt-3 hidden rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-center font-mono text-xs font-semibold text-emerald-300"></p>
+      <button id="modalCloseBtn" type="button" class="neon-btn mt-5 w-full min-h-[44px] rounded-2xl px-4 py-2.5 font-display text-sm font-bold text-white">
+        Продолжить
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-6 opacity-0 transition-all duration-300">
+    <div id="toastInner" class="glass flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-medium text-white shadow-xl">
+      <span id="toastText">Готово</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'vibelab_focus_rpg_v1';
+
+      // ---------- Ranks & XP Curve ----------
+      const RANKS = [
+        { level: 1, title: 'Искатель', xpNeeded: 0 },
+        { level: 2, title: 'Неоновый ученик', xpNeeded: 100 },
+        { level: 3, title: 'Ночной кодер', xpNeeded: 260 },
+        { level: 4, title: 'Синт-оператор', xpNeeded: 500 },
+        { level: 5, title: 'Архитектор', xpNeeded: 850 },
+        { level: 6, title: 'Кибер-навигатор', xpNeeded: 1300 },
+        { level: 7, title: 'Хранитель ритма', xpNeeded: 1900 },
+        { level: 8, title: 'Мастер потока', xpNeeded: 2650 },
+        { level: 9, title: 'Призрак матрицы', xpNeeded: 3600 },
+        { level: 10, title: 'Легенда 408', xpNeeded: 4800 },
+      ];
+
+      function getLevelInfo(totalXp) {
+        let current = RANKS[0];
+        let next = RANKS[1];
+        for (let i = 0; i < RANKS.length; i++) {
+          if (totalXp >= RANKS[i].xpNeeded) {
+            current = RANKS[i];
+            next = RANKS[i + 1] || null;
+          }
+        }
+        if (!next) {
+          // Endless levels past 10
+          const extra = Math.floor((totalXp - current.xpNeeded) / 1500);
+          const lvl = 10 + extra;
+          const baseXp = current.xpNeeded + extra * 1500;
+          const nextXp = baseXp + 1500;
+          return {
+            level: lvl,
+            title: 'Легенда 408',
+            xpInLevel: totalXp - baseXp,
+            xpForNext: 1500,
+            xpRemaining: nextXp - totalXp,
+            pct: Math.min(100, ((totalXp - baseXp) / 1500) * 100),
+          };
+        }
+        const span = next.xpNeeded - current.xpNeeded;
+        const into = totalXp - current.xpNeeded;
+        return {
+          level: current.level,
+          title: current.title,
+          xpInLevel: into,
+          xpForNext: span,
+          xpRemaining: next.xpNeeded - totalXp,
+          pct: Math.min(100, (into / span) * 100),
+        };
+      }
+
+      // ---------- Shop Catalog & Palettes ----------
+      const PALETTES = {
+        cyber: {
+          id: 'cyber',
+          name: 'Кибер-ночь',
+          skyTop: '#05060f',
+          skyMid: '#0d1024',
+          skyBot: '#1b1438',
+          horizonGlow: 'rgba(139, 92, 246, 0.36)',
+          accent1: '#8b5cf6',
+          accent2: '#06b6d4',
+          accent3: '#ec4899',
+          windowWarm: '#f5d0fe',
+          windowCool: '#67e8f9',
+          buildingDark: '#0b0d18',
+          buildingMid: '#121526',
+          buildingFront: '#171a30',
+        },
+        tokyo: {
+          id: 'tokyo',
+          name: 'Закат Токио',
+          skyTop: '#0d0718',
+          skyMid: '#2a1134',
+          skyBot: '#6b1d45',
+          horizonGlow: 'rgba(251, 113, 133, 0.45)',
+          accent1: '#fb7185',
+          accent2: '#f59e0b',
+          accent3: '#c084fc',
+          windowWarm: '#fde68a',
+          windowCool: '#fda4af',
+          buildingDark: '#130b1c',
+          buildingMid: '#1d1029',
+          buildingFront: '#251333',
+        },
+        acid: {
+          id: 'acid',
+          name: 'Кислотный неон',
+          skyTop: '#040b0c',
+          skyMid: '#081b20',
+          skyBot: '#122c2a',
+          horizonGlow: 'rgba(52, 211, 153, 0.36)',
+          accent1: '#a3e635',
+          accent2: '#22d3ee',
+          accent3: '#c026d3',
+          windowWarm: '#d9f99d',
+          windowCool: '#67e8f9',
+          buildingDark: '#071113',
+          buildingMid: '#0c1a1d',
+          buildingFront: '#112427',
+        },
+        golden: {
+          id: 'golden',
+          name: 'Золотой час',
+          skyTop: '#0b0a14',
+          skyMid: '#231b2e',
+          skyBot: '#5c3824',
+          horizonGlow: 'rgba(251, 191, 36, 0.44)',
+          accent1: '#fbbf24',
+          accent2: '#fb923c',
+          accent3: '#38bdf8',
+          windowWarm: '#fef08a',
+          windowCool: '#fed7aa',
+          buildingDark: '#120e17',
+          buildingMid: '#1c1522',
+          buildingFront: '#261c2a',
+        },
+      };
+
+      const SHOP_ITEMS = [
+        {
+          id: 'rain',
+          type: 'weather',
+          name: 'Ночной дождь',
+          desc: 'Неоновые капли дождя и отражения в атмосфере города',
+          price: 20,
+          swatches: ['#06b6d4', '#38bdf8', '#818cf8'],
+        },
+        {
+          id: 'tokyo',
+          type: 'palette',
+          name: 'Закат Токио',
+          desc: 'Малиново-пурпурное небо и тёплые коралловые огни',
+          price: 40,
+          swatches: ['#fb7185', '#f59e0b', '#c084fc'],
+        },
+        {
+          id: 'acid',
+          type: 'palette',
+          name: 'Кислотный неон',
+          desc: 'Токсичный лайм, бирюза и ультрафиолетовый киберпанк',
+          price: 60,
+          swatches: ['#a3e635', '#22d3ee', '#c026d3'],
+        },
+        {
+          id: 'golden',
+          type: 'palette',
+          name: 'Золотой час',
+          desc: 'Янтарный горизонт, золотые окна и глубокий индиго',
+          price: 90,
+          swatches: ['#fbbf24', '#fb923c', '#38bdf8'],
+        },
+      ];
+
+      // ---------- Persistent State ----------
+      const defaultProfile = {
+        xp: 0,
+        coins: 0,
+        totalMinutes: 0,
+        completedSessions: 0,
+        streak: 0,
+        lastFocusDate: null,
+        unlocked: ['cyber'],
+        activePalette: 'cyber',
+        rainEnabled: false,
+        scene: 'city',
+        hardMode: false,
+        muted: false,
+        selectedMinutes: 25,
+        logs: [],
+      };
+
+      function loadProfile() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultProfile };
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultProfile,
+            ...parsed,
+            unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : ['cyber'],
+            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+          };
+        } catch {
+          return { ...defaultProfile };
+        }
+      }
+
+      function saveProfile() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+        } catch {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      let profile = loadProfile();
+
+      // ---------- Runtime Timer State ----------
+      const timerState = {
+        durationSec: profile.selectedMinutes * 60,
+        remainingSec: profile.selectedMinutes * 60,
+        running: false,
+        paused: false,
+        endTimestamp: null,
+        hiddenAt: null,
+        arrivalFlash: 0,
+        tickInterval: null,
+      };
+
+      // ---------- DOM Refs ----------
+      const els = {
+        headerCoins: document.getElementById('headerCoins'),
+        headerLevel: document.getElementById('headerLevel'),
+        muteBtn: document.getElementById('muteBtn'),
+        liveStatusPill: document.getElementById('liveStatusPill'),
+        sceneCityBtn: document.getElementById('sceneCityBtn'),
+        sceneWarpBtn: document.getElementById('sceneWarpBtn'),
+        sceneCanvas: document.getElementById('sceneCanvas'),
+        canvasThemeTag: document.getElementById('canvasThemeTag'),
+        canvasWeatherTag: document.getElementById('canvasWeatherTag'),
+        canvasProgressPct: document.getElementById('canvasProgressPct'),
+        canvasTaskLabel: document.getElementById('canvasTaskLabel'),
+        canvasTimerDisplay: document.getElementById('canvasTimerDisplay'),
+        sessionProgressBar: document.getElementById('sessionProgressBar'),
+        taskInput: document.getElementById('taskInput'),
+        rewardPreview: document.getElementById('rewardPreview'),
+        presetGrid: document.getElementById('presetGrid'),
+        hardModeBtn: document.getElementById('hardModeBtn'),
+        startPauseBtn: document.getElementById('startPauseBtn'),
+        startPauseLabel: document.getElementById('startPauseLabel'),
+        resetBtn: document.getElementById('resetBtn'),
+        rankTitle: document.getElementById('rankTitle'),
+        profileCoins: document.getElementById('profileCoins'),
+        xpText: document.getElementById('xpText'),
+        nextRankHint: document.getElementById('nextRankHint'),
+        xpBar: document.getElementById('xpBar'),
+        statStreak: document.getElementById('statStreak'),
+        statTotalTime: document.getElementById('statTotalTime'),
+        statSessions: document.getElementById('statSessions'),
+        tabShopBtn: document.getElementById('tabShopBtn'),
+        tabLogBtn: document.getElementById('tabLogBtn'),
+        rightPanelMeta: document.getElementById('rightPanelMeta'),
+        shopPanel: document.getElementById('shopPanel'),
+        logPanel: document.getElementById('logPanel'),
+        modalBackdrop: document.getElementById('modalBackdrop'),
+        modalIconWrap: document.getElementById('modalIconWrap'),
+        modalIcon: document.getElementById('modalIcon'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalBody: document.getElementById('modalBody'),
+        modalRewards: document.getElementById('modalRewards'),
+        modalXp: document.getElementById('modalXp'),
+        modalCoins: document.getElementById('modalCoins'),
+        modalLevelUp: document.getElementById('modalLevelUp'),
+        modalCloseBtn: document.getElementById('modalCloseBtn'),
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText'),
+      };
+
+      // ---------- Web Audio API Synth ----------
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (profile.muted) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, startOffset, duration, type = 'sine', gainVal = 0.08) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      }
+
+      function playSound(kind) {
+        if (profile.muted) return;
+        if (kind === 'start') {
+          playTone(440, 0, 0.14, 'triangle', 0.06);
+          playTone(659.25, 0.07, 0.18, 'sine', 0.06);
+        } else if (kind === 'complete') {
+          // Warm ascending futuristic chord arpeggio
+          const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+          notes.forEach((n, idx) => {
+            playTone(n, idx * 0.11, 0.55, idx === 4 ? 'triangle' : 'sine', 0.08);
+          });
+        } else if (kind === 'fail') {
+          playTone(311.13, 0, 0.22, 'sawtooth', 0.06);
+          playTone(233.08, 0.18, 0.34, 'sawtooth', 0.06);
+        } else if (kind === 'buy') {
+          playTone(587.33, 0, 0.12, 'triangle', 0.07);
+          playTone(880, 0.08, 0.22, 'sine', 0.08);
+        }
+      }
+
+      // ---------- Toast Helper ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toastText.textContent = msg;
+        els.toast.classList.remove('opacity-0', 'translate-y-6');
+        els.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('opacity-0', 'translate-y-6');
+          els.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      // ---------- Date & Formatting Helpers ----------
+      function getLocalDateStr(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getYesterdayDateStr() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return getLocalDateStr(d);
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function formatTotalMinutes(mins) {
+        if (mins < 60) return `${mins} мин`;
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return m > 0 ? `${h}ч ${m}м` : `${h}ч`;
+      }
+
+      function computeRewards(minutes, hardMode) {
+        const baseXp = minutes * 15;
+        const baseCoins = minutes * 10;
+        const mult = hardMode ? 1.5 : 1;
+        return {
+          xp: Math.round(baseXp * mult),
+          coins: Math.round(baseCoins * mult),
+        };
+      }
+
+      function getProgressRatio() {
+        if (timerState.durationSec <= 0) return 0;
+        const elapsed = timerState.durationSec - timerState.remainingSec;
+        return Math.max(0, Math.min(1, elapsed / timerState.durationSec));
+      }
+
+      // ---------- UI Sync ----------
+      let activeRightTab = 'shop';
+
+      function renderUI() {
+        const lvl = getLevelInfo(profile.xp);
+        els.headerCoins.textContent = profile.coins;
+        els.headerLevel.textContent = `LVL ${lvl.level}`;
+        els.profileCoins.textContent = profile.coins;
+        els.rankTitle.textContent = `LVL ${lvl.level} • ${lvl.title}`;
+        els.xpText.textContent = `${lvl.xpInLevel} / ${lvl.xpForNext} XP`;
+        els.nextRankHint.textContent = `До LVL ${lvl.level + 1}: ${lvl.xpRemaining} XP`;
+        els.xpBar.style.width = `${lvl.pct.toFixed(1)}%`;
+
+        els.statStreak.textContent = `${profile.streak} дн.`;
+        els.statTotalTime.textContent = formatTotalMinutes(profile.totalMinutes);
+        els.statSessions.textContent = String(profile.completedSessions);
+
+        // Scene buttons
+        const isCity = profile.scene === 'city';
+        els.sceneCityBtn.className = `flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-medium transition ${
+          isCity
+            ? 'bg-violet-600/35 text-white border border-violet-400/40 shadow-sm'
+            : 'text-slate-400 hover:text-white border border-transparent'
+        }`;
+        els.sceneWarpBtn.className = `flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-medium transition ${
+          !isCity
+            ? 'bg-cyan-500/30 text-white border border-cyan-400/40 shadow-sm'
+            : 'text-slate-400 hover:text-white border border-transparent'
+        }`;
+
+        // Canvas tags
+        const pal = PALETTES[profile.activePalette] || PALETTES.cyber;
+        els.canvasThemeTag.textContent = pal.name;
+        if (profile.rainEnabled && profile.unlocked.includes('rain')) {
+          els.canvasWeatherTag.classList.remove('hidden');
+          els.canvasWeatherTag.classList.add('inline-flex');
+        } else {
+          els.canvasWeatherTag.classList.add('hidden');
+          els.canvasWeatherTag.classList.remove('inline-flex');
+        }
+
+        // Mute button
+        els.muteBtn.innerHTML = profile.muted
+          ? '<i data-lucide="volume-x" class="h-4 w-4 text-slate-500"></i>'
+          : '<i data-lucide="volume-2" class="h-4 w-4 text-cyan-300"></i>';
+
+        // Hard mode toggle
+        els.hardModeBtn.setAttribute('data-on', String(profile.hardMode));
+        els.hardModeBtn.setAttribute('aria-checked', String(profile.hardMode));
+
+        // Preset buttons
+        const mins = profile.selectedMinutes;
+        els.presetGrid.querySelectorAll('.preset-btn').forEach((btn) => {
+          const m = Number(btn.dataset.min);
+          const active = m === mins;
+          btn.disabled = timerState.running;
+          btn.classList.toggle('opacity-50', timerState.running && !active);
+          if (active) {
+            btn.className =
+              'preset-btn min-h-[42px] rounded-xl border border-violet-400/70 bg-violet-600/30 px-2.5 py-2 font-mono text-xs sm:text-sm font-bold text-white shadow-[0_0_16px_rgba(139,92,246,0.28)] transition' +
+              (m === 1 ? ' col-span-2 sm:col-span-1' : '');
+          } else if (m === 1) {
+            btn.className =
+              'preset-btn col-span-2 sm:col-span-1 min-h-[42px] rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-2 font-mono text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60';
+          } else {
+            btn.className =
+              'preset-btn min-h-[42px] rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 font-mono text-xs sm:text-sm font-semibold text-slate-300 transition hover:border-violet-400/40 hover:text-white';
+          }
+        });
+
+        // Reward preview
+        const rew = computeRewards(mins, profile.hardMode);
+        els.rewardPreview.textContent = `+${rew.xp} XP • +${rew.coins} монет`;
+
+        // Timer display & live pill
+        renderTimerDisplay();
+
+        // Start / Pause button
+        if (timerState.running && !timerState.paused) {
+          els.startPauseBtn.innerHTML =
+            '<i data-lucide="pause" class="h-4 w-4"></i><span>Пауза</span>';
+          els.liveStatusPill.classList.remove('hidden');
+          els.liveStatusPill.classList.add('inline-flex');
+        } else if (timerState.running && timerState.paused) {
+          els.startPauseBtn.innerHTML =
+            '<i data-lucide="play" class="h-4 w-4"></i><span>Продолжить</span>';
+          els.liveStatusPill.classList.add('hidden');
+          els.liveStatusPill.classList.remove('inline-flex');
+        } else {
+          els.startPauseBtn.innerHTML =
+            '<i data-lucide="play" class="h-4 w-4"></i><span>Начать фокус</span>';
+          els.liveStatusPill.classList.add('hidden');
+          els.liveStatusPill.classList.remove('inline-flex');
+        }
+
+        // Task label on canvas
+        const taskVal = els.taskInput.value.trim();
+        if (timerState.running) {
+          els.canvasTaskLabel.textContent = taskVal || 'Фокус-сессия активна';
+        } else {
+          els.canvasTaskLabel.textContent = taskVal ? `Цель: ${taskVal}` : 'Готов к запуску сессии';
+        }
+
+        // Right tabs
+        const isShop = activeRightTab === 'shop';
+        els.tabShopBtn.className = `flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition ${
+          isShop ? 'bg-violet-600/35 text-white border border-violet-400/35' : 'text-slate-400 hover:text-white'
+        }`;
+        els.tabLogBtn.className = `flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition ${
+          !isShop ? 'bg-violet-600/35 text-white border border-violet-400/35' : 'text-slate-400 hover:text-white'
+        }`;
+        els.rightPanelMeta.textContent = isShop ? 'Эффекты и палитры' : `Последние (${profile.logs.length})`;
+        els.shopPanel.classList.toggle('hidden', !isShop);
+        els.logPanel.classList.toggle('hidden', isShop);
+
+        renderShop();
+        renderLogs();
+
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }
+
+      function renderTimerDisplay() {
+        const pct = Math.round(getProgressRatio() * 100);
+        els.canvasTimerDisplay.textContent = formatMMSS(timerState.remainingSec);
+        els.canvasProgressPct.textContent = `${pct}%`;
+        els.sessionProgressBar.style.width = `${(getProgressRatio() * 100).toFixed(2)}%`;
+        if (timerState.running && !timerState.paused) {
+          document.title = `${formatMMSS(timerState.remainingSec)} • FOCUS RPG`;
+        } else {
+          document.title = 'FOCUS RPG — Неоновый город | VIBE LAB × 408/∞?';
+        }
+      }
+
+      function renderShop() {
+        const itemsHtml = [];
+
+        // Base default palette row
+        const isCyberActive = profile.activePalette === 'cyber';
+        itemsHtml.push(`
+          <div class="glass-soft flex items-center justify-between gap-3 rounded-2xl p-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <div class="flex -space-x-1">
+                  <span class="h-3.5 w-3.5 rounded-full ring-1 ring-black" style="background:#8b5cf6"></span>
+                  <span class="h-3.5 w-3.5 rounded-full ring-1 ring-black" style="background:#06b6d4"></span>
+                  <span class="h-3.5 w-3.5 rounded-full ring-1 ring-black" style="background:#ec4899"></span>
+                </div>
+                <span class="text-sm font-semibold text-white">Кибер-ночь</span>
+                <span class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">База</span>
+              </div>
+              <p class="mt-0.5 text-xs text-slate-400">Классическая палитра VIBE LAB</p>
+            </div>
+            <button type="button" data-shop-action="equip-palette" data-id="cyber" class="min-h-[34px] shrink-0 rounded-xl px-3 py-1.5 font-mono text-xs font-semibold transition ${
+              isCyberActive
+                ? 'border border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
+                : 'border border-white/15 bg-white/[0.06] text-slate-200 hover:bg-white/[0.12]'
+            }">
+              ${isCyberActive ? 'Активно' : 'Выбрать'}
+            </button>
+          </div>
+        `);
+
+        SHOP_ITEMS.forEach((item) => {
+          const owned = profile.unlocked.includes(item.id);
+          const canAfford = profile.coins >= item.price;
+          let btnHtml = '';
+
+          if (owned) {
+            if (item.type === 'weather') {
+              const on = profile.rainEnabled;
+              btnHtml = `<button type="button" data-shop-action="toggle-rain" data-id="${item.id}" class="min-h-[34px] shrink-0 rounded-xl px-3 py-1.5 font-mono text-xs font-semibold transition ${
+                on
+                  ? 'border border-cyan-400/50 bg-cyan-500/20 text-cyan-200'
+                  : 'border border-white/15 bg-white/[0.06] text-slate-200 hover:bg-white/[0.12]'
+              }">${on ? 'Вкл' : 'Выкл'}</button>`;
+            } else {
+              const active = profile.activePalette === item.id;
+              btnHtml = `<button type="button" data-shop-action="equip-palette" data-id="${item.id}" class="min-h-[34px] shrink-0 rounded-xl px-3 py-1.5 font-mono text-xs font-semibold transition ${
+                active
+                  ? 'border border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
+                  : 'border border-white/15 bg-white/[0.06] text-slate-200 hover:bg-white/[0.12]'
+              }">${active ? 'Активно' : 'Выбрать'}</button>`;
+            }
+          } else {
+            btnHtml = `<button type="button" data-shop-action="buy" data-id="${item.id}" class="min-h-[34px] shrink-0 inline-flex items-center gap-1 rounded-xl px-3 py-1.5 font-mono text-xs font-semibold transition ${
+              canAfford
+                ? 'border border-amber-400/45 bg-amber-400/15 text-amber-200 hover:bg-amber-400/25'
+                : 'border border-white/10 bg-white/[0.03] text-slate-500 cursor-not-allowed'
+            }" ${canAfford ? '' : 'disabled'}>
+              <span>${item.price}</span>
+              <i data-lucide="coins" class="h-3 w-3"></i>
+            </button>`;
+          }
+
+          const dots = item.swatches
+            .map((c) => `<span class="h-3.5 w-3.5 rounded-full ring-1 ring-black" style="background:${c}"></span>`)
+            .join('');
+
+          itemsHtml.push(`
+            <div class="glass-soft flex items-center justify-between gap-3 rounded-2xl p-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <div class="flex -space-x-1">${dots}</div>
+                  <span class="text-sm font-semibold text-white truncate">${item.name}</span>
+                  ${item.type === 'weather' ? '<span class="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">Погода</span>' : ''}
+                </div>
+                <p class="mt-0.5 text-xs text-slate-400">${item.desc}</p>
+              </div>
+              ${btnHtml}
+            </div>
+          `);
+        });
+
+        els.shopPanel.innerHTML = itemsHtml.join('');
+      }
+
+      function renderLogs() {
+        if (!profile.logs.length) {
+          els.logPanel.innerHTML = `
+            <div class="glass-soft rounded-2xl p-6 text-center">
+              <p class="text-sm font-medium text-slate-300">Журнал пока пуст</p>
+              <p class="mt-1 text-xs text-slate-500">Запусти таймер (можно выбрать «1 мин (тест)»), чтобы получить первые XP и монеты.</p>
+            </div>
+          `;
+          return;
+        }
+
+        els.logPanel.innerHTML = profile.logs
+          .slice(0, 20)
+          .map((log) => {
+            const ok = log.status === 'done';
+            const badge = ok
+              ? `<span class="rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">+${log.xp} XP • +${log.coins}</span>`
+              : `<span class="rounded-lg border border-rose-400/30 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-300">Провал</span>`;
+            const safeTask = escapeHtml(log.task || 'Без названия');
+            return `
+              <div class="glass-soft flex items-center justify-between gap-2.5 rounded-2xl p-3">
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-semibold text-white">${safeTask}</p>
+                  <p class="mt-0.5 font-mono text-[11px] text-slate-400">
+                    ${log.minutes} мин • ${log.scene === 'warp' ? 'Варп' : 'Город'}${log.hardMode ? ' • Hard' : ''} • ${escapeHtml(log.timeLabel)}
+                  </p>
+                </div>
+                <div class="shrink-0">${badge}</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ---------- Modal ----------
+      function openModal({ type, title, body, xp = 0, coins = 0, levelUpText = '' }) {
+        els.modalTitle.textContent = title;
+        els.modalBody.textContent = body;
+
+        if (type === 'success') {
+          els.modalIconWrap.className =
+            'mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-400/35 bg-cyan-400/15 text-cyan-300';
+          els.modalIconWrap.innerHTML = '<i data-lucide="trophy" class="h-7 w-7"></i>';
+          els.modalRewards.classList.remove('hidden');
+          els.modalRewards.classList.add('grid');
+          els.modalXp.textContent = `+${xp} XP`;
+          els.modalCoins.textContent = `+${coins}`;
+        } else {
+          els.modalIconWrap.className =
+            'mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-500/40 bg-rose-500/15 text-rose-400';
+          els.modalIconWrap.innerHTML = '<i data-lucide="shield-alert" class="h-7 w-7"></i>';
+          els.modalRewards.classList.add('hidden');
+          els.modalRewards.classList.remove('grid');
+        }
+
+        if (levelUpText) {
+          els.modalLevelUp.textContent = levelUpText;
+          els.modalLevelUp.classList.remove('hidden');
+        } else {
+          els.modalLevelUp.classList.add('hidden');
+        }
+
+        els.modalBackdrop.classList.remove('hidden');
+        els.modalBackdrop.classList.add('flex');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function closeModal() {
+        els.modalBackdrop.classList.add('hidden');
+        els.modalBackdrop.classList.remove('flex');
+      }
+
+      // ---------- Timer Logic ----------
+      function stopInterval() {
+        if (timerState.tickInterval) {
+          clearInterval(timerState.tickInterval);
+          timerState.tickInterval = null;
+        }
+      }
+
+      function startTimer() {
+        getAudioCtx(); // unlock audio on user gesture
+        if (!timerState.running) {
+          timerState.durationSec = profile.selectedMinutes * 60;
+          timerState.remainingSec = timerState.durationSec;
+          timerState.running = true;
+          timerState.paused = false;
+          timerState.endTimestamp = Date.now() + timerState.remainingSec * 1000;
+          playSound('start');
+        } else if (timerState.paused) {
+          timerState.paused = false;
+          timerState.endTimestamp = Date.now() + timerState.remainingSec * 1000;
+          playSound('start');
+        }
+        stopInterval();
+        timerState.tickInterval = setInterval(tickTimer, 200);
+        renderUI();
+      }
+
+      function pauseTimer() {
+        if (!timerState.running || timerState.paused) return;
+        timerState.remainingSec = Math.max(0, (timerState.endTimestamp - Date.now()) / 1000);
+        timerState.paused = true;
+        timerState.hiddenAt = null;
+        stopInterval();
+        renderUI();
+      }
+
+      function resetTimer(silent = false) {
+        stopInterval();
+        timerState.running = false;
+        timerState.paused = false;
+        timerState.hiddenAt = null;
+        timerState.durationSec = profile.selectedMinutes * 60;
+        timerState.remainingSec = timerState.durationSec;
+        renderUI();
+        if (!silent) showToast('Таймер сброшен');
+      }
+
+      function tickTimer() {
+        if (!timerState.running || timerState.paused) return;
+        const left = (timerState.endTimestamp - Date.now()) / 1000;
+        if (left <= 0) {
+          timerState.remainingSec = 0;
+          completeSession();
+        } else {
+          timerState.remainingSec = left;
+          renderTimerDisplay();
+        }
+      }
+
+      function completeSession() {
+        stopInterval();
+        timerState.running = false;
+        timerState.paused = false;
+        timerState.hiddenAt = null;
+        timerState.arrivalFlash = 1.0;
+
+        const mins = profile.selectedMinutes;
+        const prevLevel = getLevelInfo(profile.xp).level;
+        const { xp, coins } = computeRewards(mins, profile.hardMode);
+
+        // Update streak
+        const today = getLocalDateStr();
+        const yesterday = getYesterdayDateStr();
+        if (profile.lastFocusDate === today) {
+          // already counted today
+        } else if (profile.lastFocusDate === yesterday) {
+          profile.streak += 1;
+        } else {
+          profile.streak = 1;
+        }
+        profile.lastFocusDate = today;
+
+        profile.xp += xp;
+        profile.coins += coins;
+        profile.totalMinutes += mins;
+        profile.completedSessions += 1;
+
+        const now = new Date();
+        const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const task = els.taskInput.value.trim() || 'Сессия фокуса';
+        profile.logs.unshift({
+          task,
+          minutes: mins,
+          xp,
+          coins,
+          scene: profile.scene,
+          hardMode: profile.hardMode,
+          status: 'done',
+          timeLabel,
+        });
+        if (profile.logs.length > 40) profile.logs.length = 40;
+
+        const newLvl = getLevelInfo(profile.xp);
+        const leveledUp = newLvl.level > prevLevel;
+
+        saveProfile();
+        playSound('complete');
+        renderUI();
+
+        openModal({
+          type: 'success',
+          title: profile.scene === 'warp' ? 'Гиперпрыжок завершён!' : 'Город построен!',
+          body: `Задача «${task}» (${mins} мин) успешно выполнена.${profile.hardMode ? ' Бонус жёсткого режима ×1.5 активирован.' : ''}`,
+          xp,
+          coins,
+          levelUpText: leveledUp ? `НОВЫЙ РАНГ: LVL ${newLvl.level} • ${newLvl.title}` : '',
+        });
+      }
+
+      function failHardModeSession(awaySec) {
+        stopInterval();
+        timerState.running = false;
+        timerState.paused = false;
+        timerState.hiddenAt = null;
+        timerState.durationSec = profile.selectedMinutes * 60;
+        timerState.remainingSec = timerState.durationSec;
+
+        const now = new Date();
+        const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const task = els.taskInput.value.trim() || 'Сессия фокуса';
+        profile.logs.unshift({
+          task,
+          minutes: profile.selectedMinutes,
+          xp: 0,
+          coins: 0,
+          scene: profile.scene,
+          hardMode: true,
+          status: 'fail',
+          timeLabel,
+        });
+        if (profile.logs.length > 40) profile.logs.length = 40;
+        saveProfile();
+
+        playSound('fail');
+        renderUI();
+
+        openModal({
+          type: 'fail',
+          title: 'Жёсткий режим: фокус сорван',
+          body: `Вкладка была неактивна ${Math.round(awaySec)} сек (лимит — 10 сек). Награда за эту сессию аннулирована, попробуй снова!`,
+        });
+      }
+
+      // Hard Mode visibility tracking
+      document.addEventListener('visibilitychange', () => {
+        if (!timerState.running || timerState.paused || !profile.hardMode) {
+          timerState.hiddenAt = null;
+          return;
+        }
+        if (document.hidden) {
+          timerState.hiddenAt = Date.now();
+        } else if (timerState.hiddenAt) {
+          const awaySec = (Date.now() - timerState.hiddenAt) / 1000;
+          timerState.hiddenAt = null;
+          if (awaySec > 10) {
+            failHardModeSession(awaySec);
+          } else if (awaySec >= 1.5) {
+            showToast(`Возврат за ${Math.round(awaySec)}с из 10с — держи фокус!`);
+          }
+        }
+      });
+
+      // ---------- Event Listeners ----------
+      els.sceneCityBtn.addEventListener('click', () => {
+        profile.scene = 'city';
+        saveProfile();
+        renderUI();
+      });
+
+      els.sceneWarpBtn.addEventListener('click', () => {
+        profile.scene = 'warp';
+        saveProfile();
+        renderUI();
+      });
+
+      els.muteBtn.addEventListener('click', () => {
+        profile.muted = !profile.muted;
+        saveProfile();
+        renderUI();
+        showToast(profile.muted ? 'Звук выключен' : 'Звук включён');
+      });
+
+      els.hardModeBtn.addEventListener('click', () => {
+        if (timerState.running) {
+          showToast('Сначала останови текущую сессию');
+          return;
+        }
+        profile.hardMode = !profile.hardMode;
+        saveProfile();
+        renderUI();
+      });
+
+      els.presetGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.preset-btn');
+        if (!btn || timerState.running) return;
+        const mins = Number(btn.dataset.min);
+        if (!mins) return;
+        profile.selectedMinutes = mins;
+        timerState.durationSec = mins * 60;
+        timerState.remainingSec = mins * 60;
+        saveProfile();
+        renderUI();
+      });
+
+      els.taskInput.addEventListener('input', () => {
+        const val = els.taskInput.value.trim();
+        els.canvasTaskLabel.textContent = timerState.running
+          ? val || 'Фокус-сессия активна'
+          : val
+            ? `Цель: ${val}`
+            : 'Готов к запуску сессии';
+      });
+
+      els.startPauseBtn.addEventListener('click', () => {
+        if (timerState.running && !timerState.paused) {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+      });
+
+      els.resetBtn.addEventListener('click', () => {
+        resetTimer(false);
+      });
+
+      els.tabShopBtn.addEventListener('click', () => {
+        activeRightTab = 'shop';
+        renderUI();
+      });
+
+      els.tabLogBtn.addEventListener('click', () => {
+        activeRightTab = 'log';
+        renderUI();
+      });
+
+      els.shopPanel.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-shop-action]');
+        if (!btn) return;
+        const action = btn.dataset.shopAction;
+        const id = btn.dataset.id;
+
+        if (action === 'equip-palette') {
+          if (profile.unlocked.includes(id)) {
+            profile.activePalette = id;
+            saveProfile();
+            renderUI();
+            showToast(`Палитра «${PALETTES[id].name}» активна`);
+          }
+        } else if (action === 'toggle-rain') {
+          if (profile.unlocked.includes('rain')) {
+            profile.rainEnabled = !profile.rainEnabled;
+            saveProfile();
+            renderUI();
+            showToast(profile.rainEnabled ? 'Ночной дождь включён' : 'Ночной дождь выключен');
+          }
+        } else if (action === 'buy') {
+          const item = SHOP_ITEMS.find((i) => i.id === id);
+          if (!item || profile.unlocked.includes(id)) return;
+          if (profile.coins < item.price) {
+            showToast('Недостаточно монет');
+            return;
+          }
+          profile.coins -= item.price;
+          profile.unlocked.push(id);
+          if (item.type === 'weather') {
+            profile.rainEnabled = true;
+          } else {
+            profile.activePalette = id;
+          }
+          saveProfile();
+          playSound('buy');
+          renderUI();
+          showToast(`Разблокировано: ${item.name}!`);
+        }
+      });
+
+      els.modalCloseBtn.addEventListener('click', closeModal);
+      els.modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === els.modalBackdrop) closeModal();
+      });
+
+      // ---------- Live 2D Canvas Engine (Neon City + Warp Ship) ----------
+      const canvas = els.sceneCanvas;
+      const ctx = canvas.getContext('2d');
+      let cw = 600;
+      let ch = 320;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Deterministic pseudo-random helper for consistent skyline
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const rand = mulberry32(4082026);
+
+      // Background stars
+      const stars = Array.from({ length: 110 }, () => ({
+        x: rand(),
+        y: rand() * 0.72,
+        r: 0.5 + rand() * 1.35,
+        phase: rand() * Math.PI * 2,
+        speed: 0.8 + rand() * 1.8,
+      }));
+
+      // Procedural cyberpunk buildings across 3 depth layers
+      const buildings = [];
+      const layerSpecs = [
+        { layer: 0, count: 14, minH: 0.24, maxH: 0.52, minW: 0.045, maxW: 0.085, startAt: 0.02, endAt: 0.55 },
+        { layer: 1, count: 12, minH: 0.28, maxH: 0.66, minW: 0.05, maxW: 0.095, startAt: 0.14, endAt: 0.82 },
+        { layer: 2, count: 10, minH: 0.18, maxH: 0.54, minW: 0.055, maxW: 0.11, startAt: 0.3, endAt: 0.96 },
+      ];
+      const signs = ['408', 'VIBE', '∞', 'LAB', 'SYNC', 'NEON'];
+
+      layerSpecs.forEach((spec) => {
+        for (let i = 0; i < spec.count; i++) {
+          const w = spec.minW + rand() * (spec.maxW - spec.minW);
+          const x = (i / spec.count) * (1 - w * 0.4) + (rand() - 0.5) * 0.04;
+          const h = spec.minH + rand() * (spec.maxH - spec.minH);
+          const cols = Math.max(2, Math.floor(w * 72));
+          const rows = Math.max(4, Math.floor(h * 34));
+          const winSeeds = [];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              winSeeds.push({
+                r,
+                c,
+                threshold: rand(),
+                warm: rand() > 0.45,
+                flicker: rand() * Math.PI * 2,
+              });
+            }
+          }
+          buildings.push({
+            layer: spec.layer,
+            x,
+            w,
+            h,
+            cols,
+            rows,
+            winSeeds,
+            startAt: spec.startAt + (i / spec.count) * 0.18,
+            endAt: Math.min(0.98, spec.endAt),
+            hasSpire: rand() > 0.52,
+            spireH: 0.04 + rand() * 0.09,
+            hasSign: spec.layer >= 1 && rand() > 0.55,
+            signText: signs[Math.floor(rand() * signs.length)],
+            accentIdx: Math.floor(rand() * 3),
+          });
+        }
+      });
+
+      // Flying neon traffic
+      const traffic = Array.from({ length: 18 }, () => ({
+        x: rand(),
+        y: 0.25 + rand() * 0.52,
+        speed: (0.04 + rand() * 0.09) * (rand() > 0.5 ? 1 : -1),
+        len: 14 + rand() * 28,
+        accentIdx: Math.floor(rand() * 3),
+        threshold: 0.25 + rand() * 0.65,
+      }));
+
+      // Rain drops
+      const rainDrops = Array.from({ length: 95 }, () => ({
+        x: rand(),
+        y: rand(),
+        speed: 0.65 + rand() * 0.7,
+        len: 10 + rand() * 14,
+      }));
+
+      // Warp starfield
+      const warpStars = Array.from({ length: 160 }, () => ({
+        angle: rand() * Math.PI * 2,
+        dist: 0.02 + rand() * 0.98,
+        speed: 0.4 + rand() * 1.1,
+        accent: rand() > 0.72,
+      }));
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        cw = Math.max(260, rect.width);
+        ch = Math.max(200, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+      }
+
+      function drawCityScene(t, progress, pal) {
+        const horizonY = ch * 0.84;
+        const accents = [pal.accent1, pal.accent2, pal.accent3];
+
+        // Sky gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        skyGrad.addColorStop(0, pal.skyTop);
+        skyGrad.addColorStop(0.62, pal.skyMid);
+        skyGrad.addColorStop(1, pal.skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Horizon atmospheric glow
+        const glowGrad = ctx.createRadialGradient(
+          cw * 0.5,
+          horizonY,
+          10,
+          cw * 0.5,
+          horizonY,
+          cw * 0.68
+        );
+        glowGrad.addColorStop(0, pal.horizonGlow);
+        glowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Moon / Synth sun orb behind buildings
+        const orbR = Math.min(cw, ch) * 0.13;
+        const orbX = cw * 0.76;
+        const orbY = ch * 0.28;
+        const orbGrad = ctx.createRadialGradient(orbX, orbY, orbR * 0.1, orbX, orbY, orbR * 2.1);
+        orbGrad.addColorStop(0, pal.accent2 + '55');
+        orbGrad.addColorStop(0.5, pal.accent1 + '22');
+        orbGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = orbGrad;
+        ctx.beginPath();
+        ctx.arc(orbX, orbY, orbR * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(orbX, orbY, orbR * 0.65, 0, Math.PI * 2);
+        ctx.fillStyle = pal.accent1 + '28';
+        ctx.fill();
+        ctx.strokeStyle = pal.accent2 + '55';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+
+        // Twinkling Stars
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * cw, s.y * ch, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle horizon line even at 0%
+        ctx.strokeStyle = pal.accent2 + '55';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.lineTo(cw, horizonY);
+        ctx.stroke();
+
+        // Buildings by layer
+        const layerFills = [pal.buildingDark, pal.buildingMid, pal.buildingFront];
+        for (let layer = 0; layer < 3; layer++) {
+          for (let i = 0; i < buildings.length; i++) {
+            const b = buildings[i];
+            if (b.layer !== layer) continue;
+
+            // At 0% keep a tiny sleeping silhouette (3% height), grow smoothly with progress
+            const localP =
+              progress <= 0.001
+                ? 0
+                : easeOutCubic((progress - b.startAt * 0.55) / Math.max(0.15, b.endAt - b.startAt * 0.55));
+            const fullH = b.h * (horizonY - 18);
+            const currH = Math.max(0, fullH * localP);
+            if (currH < 2) continue;
+
+            const bx = b.x * cw;
+            const bw = b.w * cw;
+            const by = horizonY - currH;
+            const accent = accents[b.accentIdx];
+
+            // Building body
+            ctx.fillStyle = layerFills[layer];
+            ctx.fillRect(bx, by, bw, currH);
+
+            // Neon edge highlight
+            ctx.strokeStyle = accent + (layer === 2 ? '66' : '33');
+            ctx.lineWidth = layer === 2 ? 1.2 : 0.8;
+            ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, currH);
+
+            // Rooftop spire
+            if (b.hasSpire && localP > 0.75) {
+              const spireScale = (localP - 0.75) / 0.25;
+              const sh = b.spireH * ch * spireScale;
+              ctx.strokeStyle = accent + 'aa';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(bx + bw * 0.5, by);
+              ctx.lineTo(bx + bw * 0.5, by - sh);
+              ctx.stroke();
+
+              // Blinking beacon
+              const blink = 0.4 + 0.6 * Math.sin(t * 3.5 + i);
+              ctx.fillStyle = pal.accent3;
+              ctx.globalAlpha = blink * spireScale;
+              ctx.beginPath();
+              ctx.arc(bx + bw * 0.5, by - sh, 2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+
+            // Windows lighting up progressively
+            if (localP > 0.2) {
+              const winPower = Math.min(1, (progress - 0.05) * 1.15);
+              const padX = 4;
+              const padY = 6;
+              const cellW = (bw - padX * 2) / b.cols;
+              const cellH = (fullH - padY * 2) / b.rows;
+              if (cellW >= 2.5 && cellH >= 3.5) {
+                for (let w = 0; w < b.winSeeds.length; w++) {
+                  const ws = b.winSeeds[w];
+                  if (ws.threshold > winPower * 0.78) continue;
+                  const wy = by + padY + ws.r * cellH;
+                  if (wy + cellH * 0.55 > horizonY - 3) continue;
+                  const wx = bx + padX + ws.c * cellW;
+                  const flick = 0.78 + 0.22 * Math.sin(t * 2 + ws.flicker);
+                  ctx.fillStyle = ws.warm ? pal.windowWarm : pal.windowCool;
+                  ctx.globalAlpha = (layer === 0 ? 0.35 : layer === 1 ? 0.58 : 0.82) * flick;
+                  ctx.fillRect(wx, wy, Math.max(1.5, cellW * 0.52), Math.max(2, cellH * 0.46));
+                }
+                ctx.globalAlpha = 1;
+              }
+            }
+
+            // Neon rooftop sign
+            if (b.hasSign && localP > 0.85 && bw > 34) {
+              const signAlpha = ((localP - 0.85) / 0.15) * (0.8 + 0.2 * Math.sin(t * 6 + i));
+              ctx.save();
+              ctx.globalAlpha = signAlpha;
+              ctx.font = '700 9px "JetBrains Mono", monospace';
+              ctx.fillStyle = accent;
+              ctx.shadowColor = accent;
+              ctx.shadowBlur = 8;
+              ctx.textAlign = 'center';
+              ctx.fillText(b.signText, bx + bw * 0.5, by - 5);
+              ctx.restore();
+            }
+          }
+        }
+
+        // Flying traffic light trails
+        for (let i = 0; i < traffic.length; i++) {
+          const tr = traffic[i];
+          if (progress < tr.threshold) continue;
+          tr.x += tr.speed * 0.016;
+          if (tr.x > 1.12) tr.x = -0.12;
+          if (tr.x < -0.12) tr.x = 1.12;
+
+          const tx = tr.x * cw;
+          const ty = tr.y * horizonY;
+          const dir = tr.speed > 0 ? 1 : -1;
+          const col = accents[tr.accentIdx];
+          const grad = ctx.createLinearGradient(tx, ty, tx - dir * tr.len, ty);
+          grad.addColorStop(0, col);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(tx - dir * tr.len, ty);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(tx, ty, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Reflective ground / cyber water
+        const waterGrad = ctx.createLinearGradient(0, horizonY, 0, ch);
+        waterGrad.addColorStop(0, '#090b16');
+        waterGrad.addColorStop(1, '#04050a');
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, horizonY, cw, ch - horizonY);
+
+        // Perspective grid + neon shimmer on ground
+        ctx.strokeStyle = pal.accent1 + '22';
+        ctx.lineWidth = 1;
+        for (let g = 1; g <= 5; g++) {
+          const gy = horizonY + Math.pow(g / 5, 1.45) * (ch - horizonY);
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(cw, gy);
+          ctx.stroke();
+        }
+        // Subtle neon light reflections
+        if (progress > 0.05) {
+          for (let r = 0; r < 14; r++) {
+            const rx = ((r + 0.5) / 14) * cw;
+            const rw = 16 + Math.sin(t * 2 + r) * 8;
+            const ry = horizonY + 6 + (r % 4) * 9;
+            ctx.fillStyle = accents[r % 3] + '26';
+            ctx.fillRect(rx - rw * 0.5, ry, rw, 2);
+          }
+        }
+
+        // Night Rain Weather Effect
+        if (profile.rainEnabled && profile.unlocked.includes('rain')) {
+          ctx.strokeStyle = pal.accent2 + '66';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let i = 0; i < rainDrops.length; i++) {
+            const d = rainDrops[i];
+            d.y += d.speed * 0.025;
+            d.x -= d.speed * 0.005;
+            if (d.y > 1) {
+              d.y = -0.05;
+              d.x = rand();
+            }
+            if (d.x < 0) d.x += 1;
+            const rx = d.x * cw;
+            const ry = d.y * ch;
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 3.5, ry + d.len);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function drawWarpScene(t, progress, pal) {
+        const cx = cw * 0.5;
+        const cy = ch * 0.5;
+        const maxR = Math.hypot(cx, cy);
+
+        // Deep space background
+        const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxR);
+        bgGrad.addColorStop(0, pal.skyBot);
+        bgGrad.addColorStop(0.55, pal.skyMid);
+        bgGrad.addColorStop(1, '#03040a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Speed scales smoothly with progress & running state
+        const activeBoost = timerState.running && !timerState.paused ? 1 : 0.28;
+        const speedMult = (0.35 + progress * 3.8) * activeBoost;
+
+        // Radial warp star streaks
+        for (let i = 0; i < warpStars.length; i++) {
+          const s = warpStars[i];
+          s.dist += s.speed * 0.008 * speedMult;
+          if (s.dist > 1.1) {
+            s.dist = 0.02 + rand() * 0.1;
+            s.angle = rand() * Math.PI * 2;
+          }
+          const r1 = s.dist * maxR;
+          const streak = (4 + progress * 48) * s.dist * activeBoost;
+          const r0 = Math.max(0, r1 - streak);
+          const x0 = cx + Math.cos(s.angle) * r0;
+          const y0 = cy + Math.sin(s.angle) * r0;
+          const x1 = cx + Math.cos(s.angle) * r1;
+          const y1 = cy + Math.sin(s.angle) * r1;
+
+          ctx.strokeStyle = s.accent ? pal.accent2 : '#e2e8f0';
+          ctx.globalAlpha = Math.min(1, s.dist * 1.15);
+          ctx.lineWidth = 0.8 + s.dist * 1.4;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Expanding hyperspace energy rings
+        const ringCount = 3;
+        for (let r = 0; r < ringCount; r++) {
+          const phase = ((t * (0.35 + progress * 0.9) + r / ringCount) % 1);
+          const radius = 24 + phase * maxR * 0.85;
+          ctx.strokeStyle = r % 2 === 0 ? pal.accent1 : pal.accent2;
+          ctx.globalAlpha = (1 - phase) * (0.12 + progress * 0.35);
+          ctx.lineWidth = 1.5 + progress * 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Ship glow aura
+        const hoverY = Math.sin(t * 2.6) * 5;
+        const bank = Math.sin(t * 1.4) * 0.06;
+        const shipY = cy + hoverY;
+
+        const auraR = 38 + progress * 56;
+        const aura = ctx.createRadialGradient(cx, shipY, 6, cx, shipY, auraR);
+        aura.addColorStop(0, pal.accent2 + '88');
+        aura.addColorStop(0.5, pal.accent1 + '33');
+        aura.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, shipY, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sleek geometric starship
+        ctx.save();
+        ctx.translate(cx, shipY);
+        ctx.rotate(bank);
+
+        // Engine thruster glow
+        const thrust = 16 + progress * 34 + Math.sin(t * 24) * 3;
+        const thrustGrad = ctx.createLinearGradient(0, 14, 0, 14 + thrust);
+        thrustGrad.addColorStop(0, '#ffffff');
+        thrustGrad.addColorStop(0.35, pal.accent2);
+        thrustGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = thrustGrad;
+        ctx.beginPath();
+        ctx.moveTo(-8, 16);
+        ctx.lineTo(8, 16);
+        ctx.lineTo(0, 16 + thrust);
+        ctx.closePath();
+        ctx.fill();
+
+        // Wings
+        ctx.fillStyle = '#14182b';
+        ctx.strokeStyle = pal.accent1;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -28);
+        ctx.lineTo(28, 16);
+        ctx.lineTo(10, 12);
+        ctx.lineTo(0, 20);
+        ctx.lineTo(-10, 12);
+        ctx.lineTo(-28, 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cockpit
+        ctx.fillStyle = pal.accent2;
+        ctx.shadowColor = pal.accent2;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(5, 2);
+        ctx.lineTo(0, 6);
+        ctx.lineTo(-5, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Optional cosmic rain particles if rain unlocked & enabled
+        if (profile.rainEnabled && profile.unlocked.includes('rain')) {
+          ctx.fillStyle = pal.accent3 + '88';
+          for (let i = 0; i < 36; i++) {
+            const d = rainDrops[i];
+            d.y = (d.y + 0.014) % 1;
+            ctx.beginPath();
+            ctx.arc(d.x * cw, d.y * ch, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      let rafId = null;
+      function animate(nowMs) {
+        const t = nowMs * 0.001;
+        const progress = getProgressRatio();
+        const pal = PALETTES[profile.activePalette] || PALETTES.cyber;
+
+        if (profile.scene === 'warp') {
+          drawWarpScene(t, progress, pal);
+        } else {
+          drawCityScene(t, progress, pal);
+        }
+
+        // Arrival / completion bright flash
+        if (timerState.arrivalFlash > 0.005) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${(timerState.arrivalFlash * 0.85).toFixed(3)})`;
+          ctx.fillRect(0, 0, cw, ch);
+          timerState.arrivalFlash *= 0.92;
+        }
+
+        rafId = requestAnimationFrame(animate);
+      }
+
+      // ---------- Init ----------
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        renderUI();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WEEKS — Жизнь в неделях и Сетка года | VIBE LAB × 408/∞?</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      background-color: #07080d;
+      color: #f4f5f9;
+      overflow-x: clip;
+      min-height: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      background-image:
+        radial-gradient(56rem 38rem at 10% -6%, rgba(168, 85, 247, 0.14), transparent 60%),
+        radial-gradient(48rem 34rem at 92% 10%, rgba(34, 211, 238, 0.11), transparent 60%),
+        radial-gradient(44rem 34rem at 50% 105%, rgba(236, 72, 153, 0.09), transparent 62%);
+      background-attachment: fixed;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 35%, transparent 100%);
+    }
+
+    .glass {
+      background: rgba(15, 17, 27, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-soft {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .text-gradient {
+      background: linear-gradient(110deg, #e9d5ff 0%, #67e8f9 52%, #f472b6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .neon-btn {
+      background: linear-gradient(135deg, #9333ea 0%, #ec4899 55%, #06b6d4 100%);
+      background-size: 180% 180%;
+      transition: background-position 0.3s ease, transform 0.15s ease, box-shadow 0.25s ease;
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.3);
+    }
+
+    .neon-btn:hover {
+      background-position: 100% 50%;
+    }
+
+    .day-cell {
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .day-cell:hover {
+      transform: scale(1.35);
+      z-index: 10;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.75); }
+      50% { box-shadow: 0 0 0 5px rgba(34, 211, 238, 0); }
+    }
+
+    .today-pulse {
+      animation: pulseRing 2s ease-in-out infinite;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-in {
+      animation: fadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .life-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .life-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 999px; }
+    .life-scroll::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="font-sans selection:bg-cyan-500/30 selection:text-white">
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Toast -->
+  <div id="toastEl" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 px-4 py-2.5 rounded-xl glass text-xs font-mono text-cyan-200 shadow-2xl"></div>
+
+  <!-- Milestone Modal -->
+  <div id="milestoneModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4 anim-in">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div id="modalSubtitle" class="text-[11px] font-mono uppercase text-cyan-300">Отметка</div>
+          <h3 id="modalTitle" class="font-display text-lg font-bold text-white">Добавить веху</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-9 h-9 rounded-xl glass-soft flex items-center justify-center text-zinc-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label for="milestoneInput" class="text-xs text-zinc-400 block">Название события</label>
+        <input
+          id="milestoneInput"
+          type="text"
+          maxlength="48"
+          placeholder="Например: Поступил, Поездка, Старт проекта..."
+          class="w-full h-11 rounded-xl bg-[#090b13] border border-white/10 focus:border-cyan-400/60 outline-none px-3.5 text-sm text-white placeholder:text-zinc-600"
+        />
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs text-zinc-400">Цвет точки</div>
+        <div id="colorSwatches" class="flex items-center gap-2.5"></div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="deleteMilestoneBtn" type="button" class="hidden h-11 px-3.5 rounded-xl bg-rose-500/15 border border-rose-400/35 text-xs font-semibold text-rose-200 hover:bg-rose-500/25">
+          Удалить
+        </button>
+        <button id="saveMilestoneBtn" type="button" class="neon-btn flex-1 h-11 rounded-xl text-sm font-bold text-white">
+          Сохранить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 border-b border-white/[0.07] bg-[#07080d]/80 backdrop-blur-xl">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-15 py-2.5 flex items-center justify-between gap-2">
+        <a href="./index.html" class="h-9 px-3 rounded-xl glass-soft inline-flex items-center text-xs sm:text-sm font-medium text-zinc-300 hover:text-white hover:border-cyan-400/45 transition-colors shrink-0">
+          ← Главная
+        </a>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-display font-bold text-sm sm:text-base tracking-tight text-white truncate">VIBE LAB</span>
+          <span class="text-zinc-600 font-mono text-xs">×</span>
+          <span class="px-2.5 py-0.5 rounded-full font-mono text-xs font-semibold bg-gradient-to-r from-purple-500/20 via-fuchsia-500/20 to-cyan-500/20 border border-purple-400/40 text-cyan-200 shrink-0">
+            408/∞?
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="exportPngBtn" type="button" class="h-9 px-2.5 sm:px-3 rounded-xl glass-soft text-xs font-medium text-cyan-200 hover:border-cyan-400/50 inline-flex items-center gap-1.5 transition-colors" title="Сохранить карточку PNG">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Постер PNG</span>
+          </button>
+          <button id="shareBtn" type="button" class="h-9 w-9 sm:w-auto sm:px-3 rounded-xl glass-soft text-xs font-medium text-fuchsia-200 hover:border-fuchsia-400/50 inline-flex items-center justify-center gap-1.5 transition-colors" title="Поделиться">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Поделиться</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <!-- Top Title + Mode Tabs -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-[11px] font-mono uppercase tracking-widest text-cyan-300">TIME VISUALIZER</div>
+          <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
+            Время в <span class="text-gradient">масштабе</span>
+          </h1>
+        </div>
+
+        <div class="inline-flex p-1 rounded-2xl glass-soft self-start sm:self-auto">
+          <button id="tabYearBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border">
+            Сетка года
+          </button>
+          <button id="tabLifeBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border">
+            Жизнь в неделях
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: YEAR GRID ==================== -->
+      <section id="yearSection" class="space-y-5 anim-in">
+        <!-- Live Year Progress Hero -->
+        <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="space-y-1">
+              <div id="yearLabel" class="text-xs font-mono uppercase tracking-wider text-zinc-400">ПРОГРЕСС 2026 ГОДА</div>
+              <div id="yearPctLive" class="font-mono text-3xl sm:text-5xl font-bold text-gradient tracking-tight">0.0000%</div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div class="px-3.5 py-2 rounded-2xl glass-soft">
+                <div class="text-[10px] font-mono text-zinc-400 uppercase">Пройдено</div>
+                <div id="yearPassedVal" class="font-mono text-sm sm:text-base font-bold text-white">—</div>
+              </div>
+              <div class="px-3.5 py-2 rounded-2xl glass-soft">
+                <div class="text-[10px] font-mono text-zinc-400 uppercase">Осталось</div>
+                <div id="yearLeftVal" class="font-mono text-sm sm:text-base font-bold text-cyan-300">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 rounded-full bg-white/[0.06] overflow-hidden border border-white/[0.06]">
+            <div id="yearProgressBar" class="h-full rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-cyan-400 shadow-[0_0_16px_rgba(34,211,238,0.5)]" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Year Grid Card -->
+        <div class="glass rounded-3xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-base sm:text-lg font-bold text-white">Дни года</h2>
+              <p class="text-xs text-zinc-400">Нажми на любой день, чтобы оставить заметку</p>
+            </div>
+            <div class="inline-flex p-0.5 rounded-xl glass-soft text-xs">
+              <button id="yearViewMonthsBtn" type="button" class="px-3 py-1.5 rounded-lg font-medium transition-all">По месяцам</button>
+              <button id="yearViewMatrixBtn" type="button" class="px-3 py-1.5 rounded-lg font-medium transition-all">Матрица</button>
+            </div>
+          </div>
+
+          <div id="yearGridContainer"></div>
+
+          <!-- Legend -->
+          <div class="pt-2 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-zinc-400">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-white/75"></span>Прожит</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span>Сегодня</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-white/10 border border-white/15"></span>Впереди</span>
+            </div>
+            <span id="yearDaysTotalLabel">365 дней</span>
+          </div>
+        </div>
+
+        <!-- Year Milestones List -->
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400">Личные отметки года</h3>
+            <span id="yearMilestonesCount" class="text-xs font-mono text-cyan-300">0</span>
+          </div>
+          <div id="yearMilestonesList" class="flex flex-wrap gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: LIFE IN WEEKS ==================== -->
+      <section id="lifeSection" class="hidden space-y-5 anim-in">
+        <!-- Birthdate & Horizon Controls -->
+        <div class="glass rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label for="birthDateInput" class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Дата рождения</label>
+              <input
+                id="birthDateInput"
+                type="date"
+                class="h-10 rounded-xl bg-[#090b13] border border-white/15 focus:border-cyan-400/60 outline-none px-3 text-sm font-mono text-white"
+              />
+            </div>
+
+            <div>
+              <div class="text-[10px] font-mono uppercase text-zinc-400 mb-1">Горизонт</div>
+              <div class="inline-flex p-0.5 rounded-xl glass-soft">
+                <button id="horizon80Btn" type="button" class="h-9 px-3 rounded-lg text-xs font-mono font-semibold transition-all">80 лет</button>
+                <button id="horizon90Btn" type="button" class="h-9 px-3 rounded-lg text-xs font-mono font-semibold transition-all">90 лет</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-mono text-zinc-400 mr-1">Масштаб:</span>
+            <button id="lifeZoom1Btn" type="button" class="h-8 px-2.5 rounded-lg text-xs font-mono border transition-all">1x</button>
+            <button id="lifeZoom2Btn" type="button" class="h-8 px-2.5 rounded-lg text-xs font-mono border transition-all">1.7x</button>
+          </div>
+        </div>
+
+        <!-- 4 Live Stats Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass rounded-2xl p-4 space-y-1">
+            <div class="text-[10px] font-mono uppercase text-zinc-400">Прожито недель</div>
+            <div id="statWeeksLived" class="font-display text-2xl font-bold text-white">—</div>
+            <div id="statWeeksTotal" class="text-[11px] font-mono text-zinc-500">из 4 160</div>
+          </div>
+          <div class="glass rounded-2xl p-4 space-y-1">
+            <div class="text-[10px] font-mono uppercase text-zinc-400">Прожито дней</div>
+            <div id="statDaysLived" class="font-display text-2xl font-bold text-cyan-300">—</div>
+            <div id="statAgeExact" class="text-[11px] font-mono text-zinc-500">—</div>
+          </div>
+          <div class="glass rounded-2xl p-4 space-y-1">
+            <div class="text-[10px] font-mono uppercase text-zinc-400">% пути</div>
+            <div id="statPctPath" class="font-display text-2xl font-bold text-gradient">—</div>
+            <div class="text-[11px] font-mono text-zinc-500">от горизонта</div>
+          </div>
+          <div class="glass rounded-2xl p-4 space-y-1">
+            <div class="text-[10px] font-mono uppercase text-zinc-400">Осталось</div>
+            <div id="statYearsLeft" class="font-display text-2xl font-bold text-purple-300">—</div>
+            <div id="statWeekendsLeft" class="text-[11px] font-mono text-zinc-500">— выходных</div>
+          </div>
+        </div>
+
+        <!-- 52-Column Interactive Canvas Matrix -->
+        <div class="glass rounded-3xl p-3 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div>
+              <h2 class="font-display text-base sm:text-lg font-bold text-white">Матрица жизни (52 недели × <span id="lifeHorizonTitle">80</span> лет)</h2>
+              <p class="text-xs text-zinc-400">Тапни по любой неделе, чтобы отметить важную веху</p>
+            </div>
+            <div id="lifeHoverInfo" class="text-xs font-mono text-cyan-300 min-h-[1rem]"></div>
+          </div>
+
+          <div id="lifeCanvasScroll" class="life-scroll overflow-x-auto rounded-2xl bg-[#05060b]/90 border border-white/[0.06] p-2 sm:p-3">
+            <canvas id="lifeCanvas" class="block mx-auto cursor-pointer"></canvas>
+          </div>
+        </div>
+
+        <!-- Life Milestones Legend -->
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400">Личные вехи на линии жизни</h3>
+            <span id="lifeMilestonesCount" class="text-xs font-mono text-purple-300">0</span>
+          </div>
+          <div id="lifeMilestonesList" class="flex flex-wrap gap-2"></div>
+        </div>
+      </section>
+
+      <!-- Bottom Export Bar -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button id="bottomExportBtn" type="button" class="neon-btn h-11 px-5 rounded-xl text-sm font-semibold text-white inline-flex items-center gap-2">
+          <i data-lucide="image-down" class="w-4 h-4"></i>
+          <span>Сохранить карточку PNG (1080×1350)</span>
+        </button>
+        <button id="bottomShareBtn" type="button" class="h-11 px-5 rounded-xl glass-soft border-fuchsia-400/35 hover:border-fuchsia-400/70 text-sm font-semibold text-fuchsia-100 inline-flex items-center gap-2 transition-colors">
+          <i data-lucide="share-2" class="w-4 h-4 text-fuchsia-300"></i>
+          <span>Поделиться</span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-[11px] font-mono text-zinc-500">
+      VIBE LAB // 408/∞? • Все даты и заметки хранятся локально в твоём браузере
+    </footer>
+  </div>
+
+  <!-- Offscreen Poster Canvas (1080x1350) -->
+  <canvas id="posterCanvas" width="1080" height="1350" class="hidden"></canvas>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'vibelab_weeks_v1';
+      const MONTHS_RU = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
+      const MONTHS_FULL_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
+      const COLORS = [
+        { id: 'cyan', label: 'Циан', hex: '#22d3ee' },
+        { id: 'pink', label: 'Розовый', hex: '#ec4899' },
+        { id: 'gold', label: 'Золото', hex: '#facc15' },
+        { id: 'emerald', label: 'Изумруд', hex: '#10b981' },
+        { id: 'purple', label: 'Фиолетовый', hex: '#a855f7' }
+      ];
+
+      const state = {
+        tab: 'year', // 'year' | 'life'
+        yearView: 'months', // 'months' | 'matrix'
+        birthDate: '2001-05-15',
+        horizon: 80, // 80 | 90
+        lifeZoom: 1, // 1 | 1.7
+        yearNotes: {}, // key: 'YYYY-MM-DD' -> { text, color }
+        lifeNotes: {}, // key: 'w_<weekIndex>' -> { text, color }
+        modalTarget: null, // { scope: 'year'|'life', key, title, subtitle }
+        modalColor: 'cyan'
+      };
+
+      // ==================== STORAGE ====================
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed.birthDate) state.birthDate = parsed.birthDate;
+          if (parsed.horizon === 80 || parsed.horizon === 90) state.horizon = parsed.horizon;
+          if (parsed.yearView === 'months' || parsed.yearView === 'matrix') state.yearView = parsed.yearView;
+          if (parsed.yearNotes && typeof parsed.yearNotes === 'object') state.yearNotes = parsed.yearNotes;
+          if (parsed.lifeNotes && typeof parsed.lifeNotes === 'object') state.lifeNotes = parsed.lifeNotes;
+        } catch {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            birthDate: state.birthDate,
+            horizon: state.horizon,
+            yearView: state.yearView,
+            yearNotes: state.yearNotes,
+            lifeNotes: state.lifeNotes
+          }));
+        } catch {}
+      }
+
+      // ==================== HELPERS ====================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2100);
+      }
+
+      function getColorHex(id) {
+        return (COLORS.find(c => c.id === id) || COLORS[0]).hex;
+      }
+
+      function isLeapYear(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatNum(n) {
+        return Math.max(0, Math.floor(n)).toLocaleString('ru-RU');
+      }
+
+      function escapeHtml(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+      }
+
+      // ==================== YEAR CALCULATIONS & RENDER ====================
+      function getYearStats() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const start = new Date(year, 0, 1, 0, 0, 0, 0);
+        const end = new Date(year + 1, 0, 1, 0, 0, 0, 0);
+        const totalMs = end - start;
+        const elapsedMs = Math.max(0, now - start);
+        const leftMs = Math.max(0, end - now);
+        const pct = (elapsedMs / totalMs) * 100;
+        const totalDays = isLeapYear(year) ? 366 : 365;
+        const passedDays = Math.floor(elapsedMs / 86400000);
+        const leftDays = Math.floor(leftMs / 86400000);
+        const leftHours = Math.floor((leftMs % 86400000) / 3600000);
+        const todayKey = `${year}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+        return { now, year, pct, totalDays, passedDays, leftDays, leftHours, todayKey };
+      }
+
+      function updateLiveYearClock() {
+        const s = getYearStats();
+        document.getElementById('yearLabel').textContent = `ПРОГРЕСС ${s.year} ГОДА`;
+        document.getElementById('yearPctLive').textContent = `${s.pct.toFixed(4)}%`;
+        document.getElementById('yearPassedVal').textContent = `${s.passedDays} / ${s.totalDays} дн.`;
+        document.getElementById('yearLeftVal').textContent = `${s.leftDays} дн. ${s.leftHours} ч.`;
+        document.getElementById('yearProgressBar').style.width = `${Math.min(100, s.pct).toFixed(3)}%`;
+        document.getElementById('yearDaysTotalLabel').textContent = `${s.totalDays} дней`;
+      }
+
+      function renderYearGrid() {
+        const container = document.getElementById('yearGridContainer');
+        container.innerHTML = '';
+        const { year, now, todayKey } = getYearStats();
+        const todayMidnight = new Date(year, now.getMonth(), now.getDate()).getTime();
+
+        const mBtn = document.getElementById('yearViewMonthsBtn');
+        const matBtn = document.getElementById('yearViewMatrixBtn');
+        mBtn.className = `px-3 py-1.5 rounded-lg font-medium transition-all ${state.yearView === 'months' ? 'bg-purple-500/30 text-white' : 'text-zinc-400 hover:text-white'}`;
+        matBtn.className = `px-3 py-1.5 rounded-lg font-medium transition-all ${state.yearView === 'matrix' ? 'bg-purple-500/30 text-white' : 'text-zinc-400 hover:text-white'}`;
+
+        const makeDayButton = (d, sizeClass) => {
+          const key = `${year}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+          const note = state.yearNotes[key];
+          const ts = d.getTime();
+          const isToday = key === todayKey;
+          const isPast = ts < todayMidnight;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = `${d.getDate()} ${MONTHS_FULL_RU[d.getMonth()]} ${year}${note ? ` • ${note.text}` : ''}`;
+
+          let styleAttr = '';
+          let cls = `day-cell rounded-[4px] ${sizeClass} `;
+          if (note) {
+            const hex = getColorHex(note.color);
+            styleAttr = `background:${hex}; box-shadow:0 0 10px ${hex}88;`;
+            cls += 'border border-white/40';
+          } else if (isToday) {
+            cls += 'bg-cyan-400 today-pulse';
+          } else if (isPast) {
+            cls += 'bg-white/75';
+          } else {
+            cls += 'bg-white/[0.08] border border-white/[0.07]';
+          }
+
+          btn.className = cls;
+          if (styleAttr) btn.style.cssText = styleAttr;
+          btn.addEventListener('click', () => {
+            openMilestoneModal({
+              scope: 'year',
+              key,
+              title: `${d.getDate()} ${MONTHS_FULL_RU[d.getMonth()]} ${year}`,
+              subtitle: 'Отметка в сетке года'
+            });
+          });
+          return btn;
+        };
+
+        if (state.yearView === 'months') {
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3';
+          for (let m = 0; m < 12; m++) {
+            const card = document.createElement('div');
+            card.className = 'p-3 rounded-2xl bg-white/[0.025] border border-white/[0.06] space-y-2';
+            card.innerHTML = `<div class="text-[11px] font-mono uppercase text-zinc-400">${MONTHS_RU[m]}</div>`;
+            const daysWrap = document.createElement('div');
+            daysWrap.className = 'grid grid-cols-7 gap-1.5';
+            const daysInMonth = new Date(year, m + 1, 0).getDate();
+            for (let day = 1; day <= daysInMonth; day++) {
+              daysWrap.appendChild(makeDayButton(new Date(year, m, day), 'w-full aspect-square'));
+            }
+            card.appendChild(daysWrap);
+            grid.appendChild(card);
+          }
+          container.appendChild(grid);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'grid gap-1.5';
+          wrap.style.gridTemplateColumns = 'repeat(auto-fill, minmax(14px, 1fr))';
+          const start = new Date(year, 0, 1);
+          const totalDays = isLeapYear(year) ? 366 : 365;
+          for (let i = 0; i < totalDays; i++) {
+            const d = new Date(year, 0, 1 + i);
+            wrap.appendChild(makeDayButton(d, 'w-full aspect-square'));
+          }
+          container.appendChild(wrap);
+        }
+
+        renderYearMilestonesList();
+      }
+
+      function renderYearMilestonesList() {
+        const list = document.getElementById('yearMilestonesList');
+        const year = new Date().getFullYear();
+        const entries = Object.entries(state.yearNotes)
+          .filter(([k]) => k.startsWith(`${year}-`))
+          .sort(([a], [b]) => a.localeCompare(b));
+
+        document.getElementById('yearMilestonesCount').textContent = entries.length;
+        list.innerHTML = '';
+
+        if (entries.length === 0) {
+          list.innerHTML = '<span class="text-xs text-zinc-500">Пока нет отметок — нажми на любой день выше, чтобы добавить.</span>';
+          return;
+        }
+
+        entries.forEach(([key, note]) => {
+          const [y, m, d] = key.split('-').map(Number);
+          const hex = getColorHex(note.color);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/25 inline-flex items-center gap-2 text-xs text-zinc-200 transition-colors';
+          chip.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${hex}; box-shadow:0 0 8px ${hex}"></span><span class="font-mono text-zinc-400">${d} ${MONTHS_RU[m - 1]}</span><span class="font-medium text-white">${escapeHtml(note.text)}</span>`;
+          chip.addEventListener('click', () => {
+            openMilestoneModal({
+              scope: 'year',
+              key,
+              title: `${d} ${MONTHS_FULL_RU[m - 1]} ${y}`,
+              subtitle: 'Редактировать отметку'
+            });
+          });
+          list.appendChild(chip);
+        });
+      }
+
+      // ==================== LIFE IN WEEKS (CANVAS MATRIX) ====================
+      function getLifeStats() {
+        const parts = state.birthDate.split('-').map(Number);
+        const birth = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(2001, 4, 15);
+        const now = new Date();
+        const diffMs = Math.max(0, now - birth);
+        const daysLived = Math.floor(diffMs / 86400000);
+        const weeksLived = Math.floor(daysLived / 7);
+        const totalWeeks = state.horizon * 52;
+        const pct = Math.min(100, (weeksLived / totalWeeks) * 100);
+        const yearsLivedExact = daysLived / 365.2425;
+        const yearsLeft = Math.max(0, state.horizon - yearsLivedExact);
+        const weekendsLeft = Math.max(0, totalWeeks - weeksLived);
+        return { birth, daysLived, weeksLived, totalWeeks, pct, yearsLivedExact, yearsLeft, weekendsLeft };
+      }
+
+      function updateLifeStatsUI() {
+        const s = getLifeStats();
+        document.getElementById('statWeeksLived').textContent = formatNum(s.weeksLived);
+        document.getElementById('statWeeksTotal').textContent = `из ${formatNum(s.totalWeeks)}`;
+        document.getElementById('statDaysLived').textContent = formatNum(s.daysLived);
+        document.getElementById('statAgeExact').textContent = `${s.yearsLivedExact.toFixed(1)} лет`;
+        document.getElementById('statPctPath').textContent = `${s.pct.toFixed(2)}%`;
+        document.getElementById('statYearsLeft').textContent = `${s.yearsLeft.toFixed(1)} л.`;
+        document.getElementById('statWeekendsLeft').textContent = `~${formatNum(s.weekendsLeft)} выходных`;
+        document.getElementById('lifeHorizonTitle').textContent = state.horizon;
+
+        const h80 = document.getElementById('horizon80Btn');
+        const h90 = document.getElementById('horizon90Btn');
+        h80.className = `h-9 px-3 rounded-lg text-xs font-mono font-semibold transition-all ${state.horizon === 80 ? 'bg-purple-500/30 text-white' : 'text-zinc-400'}`;
+        h90.className = `h-9 px-3 rounded-lg text-xs font-mono font-semibold transition-all ${state.horizon === 90 ? 'bg-purple-500/30 text-white' : 'text-zinc-400'}`;
+
+        const z1 = document.getElementById('lifeZoom1Btn');
+        const z2 = document.getElementById('lifeZoom2Btn');
+        z1.className = `h-8 px-2.5 rounded-lg text-xs font-mono border transition-all ${state.lifeZoom === 1 ? 'bg-cyan-500/20 border-cyan-400/50 text-white' : 'glass-soft text-zinc-400'}`;
+        z2.className = `h-8 px-2.5 rounded-lg text-xs font-mono border transition-all ${state.lifeZoom > 1 ? 'bg-cyan-500/20 border-cyan-400/50 text-white' : 'glass-soft text-zinc-400'}`;
+      }
+
+      // Geometry cache for Life Canvas hit-testing
+      const lifeGeom = { padLeft: 26, padTop: 22, cell: 8, gap: 2, cols: 52, rows: 80, cssW: 320, cssH: 600 };
+
+      function computeLifeCanvasLayout() {
+        const scrollWrap = document.getElementById('lifeCanvasScroll');
+        const availW = Math.max(290, scrollWrap.clientWidth - 20);
+        const targetW = availW * state.lifeZoom;
+        const padLeft = 26;
+        const padRight = 8;
+        const padTop = 22;
+        const padBottom = 10;
+        const cols = 52;
+        const rows = state.horizon;
+
+        const innerW = targetW - padLeft - padRight;
+        const step = innerW / cols;
+        const gap = Math.max(1.2, step * 0.24);
+        const cell = Math.max(2.6, step - gap);
+
+        // Add subtle extra vertical breathing every 10 years
+        const decadeExtra = 5;
+        const totalDecadeGaps = Math.floor((rows - 1) / 10) * decadeExtra;
+        const cssW = Math.ceil(padLeft + cols * step + padRight);
+        const cssH = Math.ceil(padTop + rows * step + totalDecadeGaps + padBottom);
+
+        Object.assign(lifeGeom, { padLeft, padTop, cell, gap, step, decadeExtra, cols, rows, cssW, cssH });
+
+        const canvas = document.getElementById('lifeCanvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(cssW * dpr);
+        canvas.height = Math.floor(cssH * dpr);
+        canvas.style.width = `${cssW}px`;
+        canvas.style.height = `${cssH}px`;
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function rowToY(r) {
+        return lifeGeom.padTop + r * lifeGeom.step + Math.floor(r / 10) * lifeGeom.decadeExtra;
+      }
+
+      function drawLifeCanvas(nowMs) {
+        if (state.tab !== 'life') return;
+        const canvas = document.getElementById('lifeCanvas');
+        const ctx = canvas.getContext('2d');
+        const { padLeft, cell, step, cols, rows, cssW, cssH } = lifeGeom;
+        const { weeksLived } = getLifeStats();
+
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        // Top week markers (1, 13, 26, 39, 52)
+        ctx.fillStyle = '#71717a';
+        ctx.font = '500 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        [1, 13, 26, 39, 52].forEach(w => {
+          const x = padLeft + (w - 1) * step + cell / 2;
+          ctx.fillText(String(w), x, 13);
+        });
+
+        // Pulse factor for current week
+        const pulse = 0.5 + 0.5 * Math.sin(nowMs * 0.0045);
+
+        for (let r = 0; r < rows; r++) {
+          const y = rowToY(r);
+
+          // Decade markers on left
+          if (r === 0 || r % 10 === 0) {
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = '600 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(String(r), padLeft - 6, y + cell * 0.85);
+          }
+
+          for (let c = 0; c < cols; c++) {
+            const idx = r * 52 + c;
+            const x = padLeft + c * step;
+            const note = state.lifeNotes[`w_${idx}`];
+
+            if (note) {
+              const hex = getColorHex(note.color);
+              ctx.fillStyle = hex;
+              ctx.fillRect(x, y, cell, cell);
+              ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+              ctx.lineWidth = 0.8;
+              ctx.strokeRect(x - 0.3, y - 0.3, cell + 0.6, cell + 0.6);
+            } else if (idx === weeksLived) {
+              // Pulsing current week
+              ctx.fillStyle = `rgba(34, 211, 238, ${0.25 + pulse * 0.4})`;
+              ctx.beginPath();
+              ctx.arc(x + cell / 2, y + cell / 2, cell * (0.95 + pulse * 0.55), 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = '#22d3ee';
+              ctx.fillRect(x, y, cell, cell);
+            } else if (idx < weeksLived) {
+              ctx.fillStyle = 'rgba(228, 228, 238, 0.72)';
+              ctx.fillRect(x, y, cell, cell);
+            } else {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+              ctx.fillRect(x, y, cell, cell);
+            }
+          }
+        }
+      }
+
+      function hitTestLifeCanvas(clientX, clientY) {
+        const canvas = document.getElementById('lifeCanvas');
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const { padLeft, step, cols, rows } = lifeGeom;
+
+        const c = Math.floor((x - padLeft) / step);
+        if (c < 0 || c >= cols) return null;
+
+        for (let r = 0; r < rows; r++) {
+          const ry = rowToY(r);
+          if (y >= ry - 1 && y <= ry + step) {
+            return { r, c, idx: r * 52 + c };
+          }
+        }
+        return null;
+      }
+
+      function weekIndexToApproxDate(idx) {
+        const { birth } = getLifeStats();
+        const d = new Date(birth.getTime() + idx * 7 * 86400000);
+        return `${MONTHS_RU[d.getMonth()]} ${d.getFullYear()}`;
+      }
+
+      function renderLifeMilestonesList() {
+        const list = document.getElementById('lifeMilestonesList');
+        const entries = Object.entries(state.lifeNotes)
+          .map(([key, note]) => ({ key, idx: Number(key.replace('w_', '')), note }))
+          .filter(x => !Number.isNaN(x.idx))
+          .sort((a, b) => a.idx - b.idx);
+
+        document.getElementById('lifeMilestonesCount').textContent = entries.length;
+        list.innerHTML = '';
+
+        if (entries.length === 0) {
+          list.innerHTML = '<span class="text-xs text-zinc-500">Пока нет вех — нажми на любую неделю в матрице, чтобы отметить важное событие.</span>';
+          return;
+        }
+
+        entries.forEach(({ key, idx, note }) => {
+          const yr = Math.floor(idx / 52);
+          const wk = (idx % 52) + 1;
+          const hex = getColorHex(note.color);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/25 inline-flex items-center gap-2 text-xs text-zinc-200 transition-colors';
+          chip.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${hex}; box-shadow:0 0 8px ${hex}"></span><span class="font-mono text-zinc-400">${yr}л ${wk}н</span><span class="font-medium text-white">${escapeHtml(note.text)}</span>`;
+          chip.addEventListener('click', () => {
+            openMilestoneModal({
+              scope: 'life',
+              key,
+              title: `Возраст ${yr} лет, Неделя ${wk}`,
+              subtitle: `~${weekIndexToApproxDate(idx)}`
+            });
+          });
+          list.appendChild(chip);
+        });
+      }
+
+      // ==================== MILESTONE MODAL ====================
+      function renderColorSwatches() {
+        const wrap = document.getElementById('colorSwatches');
+        wrap.innerHTML = '';
+        COLORS.forEach(c => {
+          const active = state.modalColor === c.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-9 h-9 rounded-full flex items-center justify-center transition-transform ${active ? 'scale-110 ring-2 ring-white ring-offset-2 ring-offset-[#0f111b]' : 'opacity-75 hover:opacity-100'}`;
+          btn.style.backgroundColor = c.hex;
+          btn.title = c.label;
+          btn.addEventListener('click', () => {
+            state.modalColor = c.id;
+            renderColorSwatches();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function openMilestoneModal(target) {
+        state.modalTarget = target;
+        const map = target.scope === 'year' ? state.yearNotes : state.lifeNotes;
+        const existing = map[target.key];
+
+        document.getElementById('modalTitle').textContent = target.title;
+        document.getElementById('modalSubtitle').textContent = target.subtitle;
+        document.getElementById('milestoneInput').value = existing ? existing.text : '';
+        state.modalColor = existing ? existing.color : 'cyan';
+        document.getElementById('deleteMilestoneBtn').classList.toggle('hidden', !existing);
+        renderColorSwatches();
+
+        document.getElementById('milestoneModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('milestoneInput').focus(), 60);
+      }
+
+      function closeMilestoneModal() {
+        document.getElementById('milestoneModal').classList.add('hidden');
+        state.modalTarget = null;
+      }
+
+      function saveMilestone() {
+        if (!state.modalTarget) return;
+        const text = document.getElementById('milestoneInput').value.trim();
+        const map = state.modalTarget.scope === 'year' ? state.yearNotes : state.lifeNotes;
+        if (!text) {
+          delete map[state.modalTarget.key];
+        } else {
+          map[state.modalTarget.key] = { text, color: state.modalColor };
+        }
+        saveState();
+        closeMilestoneModal();
+        if (state.tab === 'year') renderYearGrid();
+        else renderLifeMilestonesList();
+        showToast(text ? 'Отметка сохранена' : 'Отметка удалена');
+      }
+
+      function deleteMilestone() {
+        if (!state.modalTarget) return;
+        const map = state.modalTarget.scope === 'year' ? state.yearNotes : state.lifeNotes;
+        delete map[state.modalTarget.key];
+        saveState();
+        closeMilestoneModal();
+        if (state.tab === 'year') renderYearGrid();
+        else renderLifeMilestonesList();
+        showToast('Отметка удалена');
+      }
+
+      // ==================== POSTER EXPORT (1080x1350 PNG) ====================
+      function renderPosterCanvas() {
+        const canvas = document.getElementById('posterCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        // Background
+        ctx.fillStyle = '#07080d';
+        ctx.fillRect(0, 0, W, H);
+
+        // Ambient glows
+        const g1 = ctx.createRadialGradient(180, 140, 20, 180, 140, 560);
+        g1.addColorStop(0, 'rgba(168, 85, 247, 0.28)');
+        g1.addColorStop(1, 'rgba(7, 8, 13, 0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(W - 140, H - 200, 20, W - 140, H - 200, 540);
+        g2.addColorStop(0, 'rgba(34, 211, 238, 0.22)');
+        g2.addColorStop(1, 'rgba(7, 8, 13, 0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Header
+        ctx.fillStyle = '#22d3ee';
+        ctx.font = '600 22px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(state.tab === 'year' ? 'TIME VISUALIZER // YEAR GRID' : 'TIME VISUALIZER // LIFE IN WEEKS', 74, 92);
+
+        if (state.tab === 'year') {
+          const s = getYearStats();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 58px "Space Grotesk", sans-serif';
+          ctx.fillText(`Сетка ${s.year} года`, 74, 162);
+
+          ctx.fillStyle = '#67e8f9';
+          ctx.font = '700 44px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${s.pct.toFixed(2)}%`, W - 74, 158);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#a1a1aa';
+          ctx.font = '500 24px "JetBrains Mono", monospace';
+          ctx.fillText(`Пройдено: ${s.passedDays}/${s.totalDays} дн.   •   Осталось: ${s.leftDays} дн. ${s.leftHours} ч.`, 74, 216);
+
+          // Draw 365/366 day matrix (20 cols)
+          const cols = 20;
+          const cell = 36;
+          const gap = 10;
+          const gridW = cols * cell + (cols - 1) * gap;
+          const startX = (W - gridW) / 2;
+          const startY = 275;
+          const todayMid = new Date(s.year, s.now.getMonth(), s.now.getDate()).getTime();
+
+          for (let i = 0; i < s.totalDays; i++) {
+            const d = new Date(s.year, 0, 1 + i);
+            const key = `${s.year}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+            const note = state.yearNotes[key];
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const x = startX + col * (cell + gap);
+            const y = startY + row * (cell + gap);
+
+            if (note) ctx.fillStyle = getColorHex(note.color);
+            else if (key === s.todayKey) ctx.fillStyle = '#22d3ee';
+            else if (d.getTime() < todayMid) ctx.fillStyle = 'rgba(240, 242, 250, 0.78)';
+            else ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+
+            ctx.beginPath();
+            ctx.roundRect(x, y, cell, cell, 7);
+            ctx.fill();
+          }
+
+          // Milestones footer
+          const notes = Object.entries(state.yearNotes).filter(([k]) => k.startsWith(`${s.year}-`)).slice(0, 6);
+          if (notes.length > 0) {
+            let ny = 1175;
+            ctx.font = '500 20px "Inter", sans-serif';
+            notes.forEach(([k, n], idx) => {
+              const colX = idx % 2 === 0 ? 74 : W / 2 + 20;
+              const rowY = ny + Math.floor(idx / 2) * 34;
+              ctx.fillStyle = getColorHex(n.color);
+              ctx.beginPath();
+              ctx.arc(colX + 8, rowY - 6, 6, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#e4e4e7';
+              ctx.fillText(`${k.slice(5)} — ${n.text.slice(0, 26)}`, colX + 24, rowY);
+            });
+          }
+        } else {
+          const s = getLifeStats();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 54px "Space Grotesk", sans-serif';
+          ctx.fillText(`Жизнь в неделях (${state.horizon} лет)`, 74, 160);
+
+          ctx.fillStyle = '#a1a1aa';
+          ctx.font = '500 22px "JetBrains Mono", monospace';
+          ctx.fillText(`Прожито: ${formatNum(s.weeksLived)} нед. (${s.pct.toFixed(1)}%)   •   Осталось: ~${formatNum(s.weekendsLeft)} вых.`, 74, 210);
+
+          // Draw 52 x horizon matrix
+          const cols = 52;
+          const rows = state.horizon;
+          const padLeft = 104;
+          const padTop = 250;
+          const maxGridH = 920;
+          const stepX = (W - padLeft - 74) / cols;
+          const stepY = Math.min(stepX, maxGridH / rows);
+          const cell = Math.max(4, stepY * 0.72);
+
+          for (let r = 0; r < rows; r++) {
+            const y = padTop + r * stepY;
+            if (r % 10 === 0) {
+              ctx.fillStyle = '#71717a';
+              ctx.font = '600 15px "JetBrains Mono", monospace';
+              ctx.textAlign = 'right';
+              ctx.fillText(String(r), padLeft - 14, y + cell);
+            }
+            for (let c = 0; c < cols; c++) {
+              const idx = r * 52 + c;
+              const x = padLeft + c * stepX;
+              const note = state.lifeNotes[`w_${idx}`];
+              if (note) ctx.fillStyle = getColorHex(note.color);
+              else if (idx === s.weeksLived) ctx.fillStyle = '#22d3ee';
+              else if (idx < s.weeksLived) ctx.fillStyle = 'rgba(235, 238, 248, 0.75)';
+              else ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+              ctx.fillRect(x, y, cell, cell);
+            }
+          }
+
+          const notes = Object.entries(state.lifeNotes).slice(0, 4);
+          ctx.textAlign = 'left';
+          if (notes.length > 0) {
+            ctx.font = '500 20px "Inter", sans-serif';
+            notes.forEach(([k, n], idx) => {
+              const wk = Number(k.replace('w_', ''));
+              const colX = idx % 2 === 0 ? 74 : W / 2 + 20;
+              const rowY = 1210 + Math.floor(idx / 2) * 34;
+              ctx.fillStyle = getColorHex(n.color);
+              ctx.beginPath();
+              ctx.arc(colX + 8, rowY - 6, 6, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#e4e4e7';
+              ctx.fillText(`${Math.floor(wk / 52)}л — ${n.text.slice(0, 26)}`, colX + 24, rowY);
+            });
+          }
+        }
+
+        // Signature Footer
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#71717a';
+        ctx.font = '600 22px "JetBrains Mono", monospace';
+        ctx.fillText('VIBE LAB // 408/∞?', W / 2, H - 48);
+
+        return canvas;
+      }
+
+      function exportPosterPng() {
+        const canvas = renderPosterCanvas();
+        const link = document.createElement('a');
+        link.download = `weeks-${state.tab}-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('Постер 1080×1350 сохранён в PNG!');
+      }
+
+      async function sharePoster() {
+        const sY = getYearStats();
+        const sL = getLifeStats();
+        const text = state.tab === 'year'
+          ? `Сетка ${sY.year} года: пройдено ${sY.pct.toFixed(2)}% (${sY.passedDays}/${sY.totalDays} дн.) • VIBE LAB // 408/∞?`
+          : `Жизнь в неделях (${state.horizon} лет): прожито ${formatNum(sL.weeksLived)} нед. (${sL.pct.toFixed(1)}%) • VIBE LAB // 408/∞?`;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'VIBE LAB // 408/∞? — Время в масштабе', text });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast('Статистика скопирована в буфер!');
+      }
+
+      // ==================== TAB SWITCHING & EVENTS ====================
+      function switchTab(tab) {
+        state.tab = tab;
+        const isYear = tab === 'year';
+        document.getElementById('yearSection').classList.toggle('hidden', !isYear);
+        document.getElementById('lifeSection').classList.toggle('hidden', isYear);
+
+        document.getElementById('tabYearBtn').className = `px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border ${
+          isYear ? 'bg-purple-500/25 border-purple-400/50 text-white' : 'border-transparent text-zinc-400 hover:text-white'
+        }`;
+        document.getElementById('tabLifeBtn').className = `px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all border ${
+          !isYear ? 'bg-cyan-500/20 border-cyan-400/50 text-white' : 'border-transparent text-zinc-400 hover:text-white'
+        }`;
+
+        if (!isYear) {
+          updateLifeStatsUI();
+          computeLifeCanvasLayout();
+          renderLifeMilestonesList();
+        } else {
+          renderYearGrid();
+        }
+      }
+
+      document.getElementById('tabYearBtn').addEventListener('click', () => switchTab('year'));
+      document.getElementById('tabLifeBtn').addEventListener('click', () => switchTab('life'));
+
+      document.getElementById('yearViewMonthsBtn').addEventListener('click', () => { state.yearView = 'months'; saveState(); renderYearGrid(); });
+      document.getElementById('yearViewMatrixBtn').addEventListener('click', () => { state.yearView = 'matrix'; saveState(); renderYearGrid(); });
+
+      document.getElementById('birthDateInput').addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.birthDate = e.target.value;
+          saveState();
+          updateLifeStatsUI();
+        }
+      });
+
+      document.getElementById('horizon80Btn').addEventListener('click', () => {
+        state.horizon = 80;
+        saveState();
+        updateLifeStatsUI();
+        computeLifeCanvasLayout();
+      });
+
+      document.getElementById('horizon90Btn').addEventListener('click', () => {
+        state.horizon = 90;
+        saveState();
+        updateLifeStatsUI();
+        computeLifeCanvasLayout();
+      });
+
+      document.getElementById('lifeZoom1Btn').addEventListener('click', () => {
+        state.lifeZoom = 1;
+        updateLifeStatsUI();
+        computeLifeCanvasLayout();
+      });
+
+      document.getElementById('lifeZoom2Btn').addEventListener('click', () => {
+        state.lifeZoom = 1.7;
+        updateLifeStatsUI();
+        computeLifeCanvasLayout();
+      });
+
+      const lifeCanvas = document.getElementById('lifeCanvas');
+      lifeCanvas.addEventListener('mousemove', (e) => {
+        const hit = hitTestLifeCanvas(e.clientX, e.clientY);
+        const info = document.getElementById('lifeHoverInfo');
+        if (!hit) { info.textContent = ''; return; }
+        const note = state.lifeNotes[`w_${hit.idx}`];
+        info.textContent = `Возраст ${hit.r}л, нед. ${hit.c + 1} (~${weekIndexToApproxDate(hit.idx)})${note ? ` • ${note.text}` : ''}`;
+      });
+      lifeCanvas.addEventListener('mouseleave', () => {
+        document.getElementById('lifeHoverInfo').textContent = '';
+      });
+      lifeCanvas.addEventListener('click', (e) => {
+        const hit = hitTestLifeCanvas(e.clientX, e.clientY);
+        if (!hit) return;
+        openMilestoneModal({
+          scope: 'life',
+          key: `w_${hit.idx}`,
+          title: `Возраст ${hit.r} лет, Неделя ${hit.c + 1}`,
+          subtitle: `~${weekIndexToApproxDate(hit.idx)}`
+        });
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeMilestoneModal);
+      document.getElementById('saveMilestoneBtn').addEventListener('click', saveMilestone);
+      document.getElementById('deleteMilestoneBtn').addEventListener('click', deleteMilestone);
+      document.getElementById('milestoneInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); saveMilestone(); }
+      });
+
+      document.getElementById('exportPngBtn').addEventListener('click', exportPosterPng);
+      document.getElementById('bottomExportBtn').addEventListener('click', exportPosterPng);
+      document.getElementById('shareBtn').addEventListener('click', sharePoster);
+      document.getElementById('bottomShareBtn').addEventListener('click', sharePoster);
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.tab === 'life') computeLifeCanvasLayout();
+        }, 120);
+      });
+
+      // ==================== ANIMATION LOOP ====================
+      function animLoop(now) {
+        if (state.tab === 'life') {
+          drawLifeCanvas(now);
+        }
+        requestAnimationFrame(animLoop);
+      }
+
+      // ==================== INIT ====================
+      loadState();
+      document.getElementById('birthDateInput').value = state.birthDate;
+      updateLiveYearClock();
+      setInterval(updateLiveYearClock, 100);
+      switchTab('year');
+      if (window.lucide) window.lucide.createIcons();
+      requestAnimationFrame(animLoop);
+    })();
+  </script>
+</body>
+</html>

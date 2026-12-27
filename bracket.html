@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Что выбрать? — Турнирная сетка | VIBE LAB × 408/∞?</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07080d',
+            neon: {
+              purple: '#a855f7',
+              cyan: '#22d3ee',
+              pink: '#ec4899',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      background-color: #07080d;
+      color: #f4f4f8;
+      overflow-x: clip;
+      min-height: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      background-image:
+        radial-gradient(60rem 40rem at 12% -5%, rgba(168, 85, 247, 0.16), transparent 60%),
+        radial-gradient(50rem 36rem at 88% 8%, rgba(34, 211, 238, 0.13), transparent 60%),
+        radial-gradient(45rem 35rem at 50% 105%, rgba(236, 72, 153, 0.12), transparent 60%);
+      background-attachment: fixed;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+    }
+
+    .glass {
+      background: rgba(15, 17, 28, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .glass-soft {
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .duel-card {
+      position: relative;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease,
+                  box-shadow 0.22s ease,
+                  background-color 0.22s ease;
+    }
+
+    .duel-card-left:hover:not(:disabled),
+    .duel-card-left.is-highlight {
+      transform: translateY(-4px);
+      border-color: rgba(34, 211, 238, 0.65);
+      box-shadow:
+        0 20px 50px rgba(34, 211, 238, 0.16),
+        0 0 0 1px rgba(34, 211, 238, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      background: rgba(18, 25, 42, 0.85);
+    }
+
+    .duel-card-right:hover:not(:disabled),
+    .duel-card-right.is-highlight {
+      transform: translateY(-4px);
+      border-color: rgba(236, 72, 153, 0.65);
+      box-shadow:
+        0 20px 50px rgba(236, 72, 153, 0.16),
+        0 0 0 1px rgba(236, 72, 153, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      background: rgba(34, 18, 38, 0.85);
+    }
+
+    .duel-card.is-picked {
+      transform: scale(1.025);
+      border-color: rgba(168, 85, 247, 0.95) !important;
+      box-shadow:
+        0 0 38px rgba(168, 85, 247, 0.45),
+        inset 0 0 24px rgba(168, 85, 247, 0.18) !important;
+    }
+
+    .duel-card.is-dimmed {
+      opacity: 0.4;
+      transform: scale(0.97);
+    }
+
+    .neon-btn {
+      background: linear-gradient(135deg, #9333ea 0%, #ec4899 55%, #06b6d4 100%);
+      background-size: 180% 180%;
+      transition: background-position 0.35s ease, transform 0.18s ease, box-shadow 0.25s ease;
+      box-shadow: 0 10px 30px rgba(168, 85, 247, 0.32);
+    }
+
+    .neon-btn:hover:not(:disabled) {
+      background-position: 100% 50%;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 36px rgba(236, 72, 153, 0.42);
+    }
+
+    .neon-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .neon-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .text-gradient {
+      background: linear-gradient(110deg, #e9d5ff 0%, #67e8f9 48%, #f472b6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .vs-orb {
+      background: radial-gradient(circle at 30% 30%, #2a1845 0%, #101222 70%);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      box-shadow:
+        0 0 32px rgba(168, 85, 247, 0.38),
+        0 0 60px rgba(34, 211, 238, 0.15);
+    }
+
+    .bracket-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+
+    .bracket-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+    }
+
+    .bracket-scroll::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.35);
+      border-radius: 999px;
+    }
+
+    .bracket-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.55);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 28px rgba(168, 85, 247, 0.3), 0 0 60px rgba(34, 211, 238, 0.12); }
+      50% { box-shadow: 0 0 42px rgba(236, 72, 153, 0.42), 0 0 80px rgba(168, 85, 247, 0.22); }
+    }
+
+    .champion-glow {
+      animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+
+    /* Custom toggle switch */
+    .toggle-track {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .toggle-thumb {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    input:checked + .toggle-track {
+      background: linear-gradient(135deg, #9333ea, #06b6d4);
+      border-color: rgba(34, 211, 238, 0.6);
+    }
+    input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body class="font-sans selection:bg-fuchsia-500/30 selection:text-white">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Main Shell -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 border-b border-white/[0.07] bg-[#07080d]/75 backdrop-blur-xl">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <a
+          href="./index.html"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl glass-soft text-xs sm:text-sm font-medium text-zinc-300 hover:text-white hover:border-cyan-400/40 transition-colors shrink-0"
+        >
+          <span>← Главная</span>
+        </a>
+
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="font-display font-bold tracking-tight text-sm sm:text-base text-white truncate">
+            VIBE LAB
+          </span>
+          <span class="text-zinc-600 font-mono text-xs">×</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-xs font-semibold tracking-wide bg-gradient-to-r from-purple-500/20 via-fuchsia-500/20 to-cyan-500/20 border border-purple-400/35 text-cyan-200 shadow-[0_0_16px_rgba(168,85,247,0.25)] shrink-0">
+            408/∞?
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="headerResetBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-soft text-xs font-medium text-zinc-300 hover:text-white hover:border-fuchsia-400/45 transition-colors"
+            title="Вернуться к настройке"
+          >
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-fuchsia-400"></i>
+            <span class="hidden sm:inline">Настройка</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+      <!-- ==================== SCREEN 1: SETUP ==================== -->
+      <section id="setupScreen" class="animate-in space-y-6">
+        <div class="text-center max-w-2xl mx-auto space-y-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs font-mono text-cyan-300">
+            <i data-lucide="trophy" class="w-3.5 h-3.5 text-fuchsia-400"></i>
+            <span>KNOCKOUT 1 VS 1 • 3–32 УЧАСТНИКА</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight">
+            Турнирная сетка <span class="text-gradient">«Что выбрать?»</span>
+          </h1>
+          <p class="text-sm sm:text-base text-zinc-400">
+            Загрузи варианты или выбери пресет — сталкивай пары 1 на 1, пока не останется один абсолютный чемпион.
+          </p>
+        </div>
+
+        <!-- Presets Bar -->
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-purple-400"></i>
+              Быстрые пресеты
+            </span>
+            <span class="text-[11px] font-mono text-zinc-500">1 клик — и готово</span>
+          </div>
+          <div id="presetsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Main Setup Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Textarea -->
+          <div class="lg:col-span-8 glass rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="participantsInput" class="text-sm font-medium text-zinc-200 flex items-center gap-2">
+                <i data-lucide="list-ordered" class="w-4 h-4 text-cyan-400"></i>
+                Участники турнира
+                <span class="text-xs text-zinc-500 font-normal">(каждая строка — отдельный вариант)</span>
+              </label>
+              <button
+                id="clearInputBtn"
+                type="button"
+                class="text-xs font-mono text-zinc-400 hover:text-rose-400 transition-colors inline-flex items-center gap-1"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                Очистить
+              </button>
+            </div>
+
+            <textarea
+              id="participantsInput"
+              rows="10"
+              spellcheck="false"
+              placeholder="Пицца Пепперони&#10;Роллы Филадельфия&#10;Сочный бургер&#10;Том Ям с креветками&#10;..."
+              class="w-full rounded-xl bg-[#090b13]/90 border border-white/10 focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/20 outline-none p-4 text-sm sm:text-base text-zinc-100 placeholder:text-zinc-600 font-sans leading-relaxed resize-y transition-all"
+            ></textarea>
+
+            <!-- Live Validation & Bracket Preview Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div id="countBadge" class="inline-flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-zinc-300">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span>0 участников</span>
+              </div>
+              <div id="bracketMetaInfo" class="text-xs font-mono text-zinc-400">
+                Минимум 3, максимум 32 варианта
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Settings & Launch -->
+          <div class="lg:col-span-4 glass rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-6">
+            <div class="space-y-5">
+              <div>
+                <label for="tournamentTitleInput" class="block text-sm font-medium text-zinc-200 mb-2 flex items-center gap-2">
+                  <i data-lucide="pen-line" class="w-4 h-4 text-fuchsia-400"></i>
+                  Название турнира
+                </label>
+                <input
+                  id="tournamentTitleInput"
+                  type="text"
+                  maxlength="60"
+                  placeholder="Например: Битва ужинов"
+                  class="w-full rounded-xl bg-[#090b13]/90 border border-white/10 focus:border-fuchsia-400/60 focus:ring-2 focus:ring-fuchsia-400/20 outline-none px-4 py-3 text-sm text-white placeholder:text-zinc-600 transition-all"
+                />
+              </div>
+
+              <!-- Shuffle Toggle -->
+              <label class="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07] cursor-pointer hover:border-white/15 transition-colors">
+                <div class="space-y-0.5">
+                  <div class="text-sm font-medium text-zinc-100 flex items-center gap-2">
+                    <i data-lucide="shuffle" class="w-4 h-4 text-purple-400"></i>
+                    Перемешать пары
+                  </div>
+                  <p class="text-xs text-zinc-400">Случайный посев перед стартом</p>
+                </div>
+                <div class="relative shrink-0">
+                  <input id="shuffleToggle" type="checkbox" checked class="sr-only" />
+                  <div class="toggle-track w-11 h-6 rounded-full bg-zinc-800 border border-white/15 p-0.5 flex items-center">
+                    <div class="toggle-thumb w-4.5 h-4.5 w-[18px] h-[18px] rounded-full bg-white shadow-md"></div>
+                  </div>
+                </div>
+              </label>
+
+              <!-- Info Card -->
+              <div class="p-3.5 rounded-xl bg-purple-500/[0.07] border border-purple-400/20 text-xs text-zinc-300 space-y-1.5 leading-relaxed">
+                <div class="font-mono text-purple-300 font-semibold flex items-center gap-1.5">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                  Автодостройка сетки
+                </div>
+                <p class="text-zinc-400">
+                  Если вариантов не 4, 8, 16 или 32, сетка сама добавит <span class="text-cyan-300 font-mono">BYE</span> (автопроход) и распределит пары честно.
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <button
+                id="startTournamentBtn"
+                type="button"
+                class="neon-btn w-full py-3.5 px-5 rounded-xl font-display font-bold text-base text-white flex items-center justify-center gap-2"
+              >
+                <i data-lucide="swords" class="w-5 h-5"></i>
+                <span>Запустить турнир</span>
+              </button>
+              <p id="validationHint" class="text-center text-xs font-mono text-rose-400 min-h-[1rem]"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: DUELS ==================== -->
+      <section id="duelScreen" class="hidden animate-in space-y-6">
+        <!-- Top Status Bar -->
+        <div class="glass rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div id="duelTournamentName" class="text-xs font-mono uppercase tracking-wider text-zinc-400 truncate">
+                Турнир
+              </div>
+              <div id="duelRoundStatus" class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+                1/4 финала • Матч 1 из 4
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="duelProgressText" class="font-mono text-xs sm:text-sm text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 px-3 py-1 rounded-lg">
+                0 / 7
+              </span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 rounded-full bg-white/[0.06] overflow-hidden border border-white/[0.06]">
+            <div
+              id="duelProgressBar"
+              class="h-full rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-cyan-400 transition-all duration-300 ease-out shadow-[0_0_16px_rgba(34,211,238,0.5)]"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- VS Arena -->
+        <div class="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch py-1">
+          <!-- Card Left -->
+          <button
+            id="cardLeft"
+            type="button"
+            class="duel-card duel-card-left glass rounded-3xl p-6 sm:p-10 min-h-[200px] sm:min-h-[290px] flex flex-col justify-between text-left group focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span id="leftSeed" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/25 text-cyan-300">
+                #1
+              </span>
+              <span class="hidden md:inline-flex items-center gap-1 font-mono text-xs text-zinc-500 group-hover:text-cyan-300 transition-colors">
+                <kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10">←</kbd>
+              </span>
+            </div>
+
+            <div class="my-6">
+              <div id="leftName" class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight break-words">
+                Вариант А
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between w-full text-xs font-mono text-zinc-500 group-hover:text-cyan-300 transition-colors">
+              <span>Выбрать этого участника</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+            </div>
+          </button>
+
+          <!-- Center VS Badge -->
+          <div class="pointer-events-none md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 z-20 flex justify-center -my-3 md:my-0">
+            <div class="vs-orb w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center">
+              <span class="font-display font-bold text-lg sm:text-xl tracking-wider text-gradient">VS</span>
+            </div>
+          </div>
+
+          <!-- Card Right -->
+          <button
+            id="cardRight"
+            type="button"
+            class="duel-card duel-card-right glass rounded-3xl p-6 sm:p-10 min-h-[200px] sm:min-h-[290px] flex flex-col justify-between text-left group focus:outline-none focus:ring-2 focus:ring-fuchsia-400/60"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span id="rightSeed" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-fuchsia-500/10 border border-fuchsia-400/25 text-fuchsia-300">
+                #2
+              </span>
+              <span class="hidden md:inline-flex items-center gap-1 font-mono text-xs text-zinc-500 group-hover:text-fuchsia-300 transition-colors">
+                <kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10">→</kbd>
+              </span>
+            </div>
+
+            <div class="my-6">
+              <div id="rightName" class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight break-words">
+                Вариант Б
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between w-full text-xs font-mono text-zinc-500 group-hover:text-fuchsia-300 transition-colors">
+              <span>Выбрать этого участника</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+            </div>
+          </button>
+        </div>
+
+        <!-- Duel Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button
+            id="undoBtn"
+            type="button"
+            disabled
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-soft text-sm font-medium text-zinc-300 hover:text-white hover:border-white/25 disabled:opacity-35 disabled:cursor-not-allowed transition-all"
+          >
+            <i data-lucide="undo-2" class="w-4 h-4 text-zinc-400"></i>
+            <span>Шаг назад</span>
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <button
+              id="coinFlipBtn"
+              type="button"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500/20 via-fuchsia-500/20 to-cyan-500/20 border border-purple-400/40 hover:border-cyan-400/65 text-sm font-semibold text-white shadow-[0_0_24px_rgba(168,85,247,0.2)] hover:shadow-[0_0_28px_rgba(34,211,238,0.28)] transition-all"
+            >
+              <i data-lucide="dices" class="w-4 h-4 text-cyan-300"></i>
+              <span>Монетка</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="hidden md:block text-center text-xs font-mono text-zinc-500">
+          Подсказка: используй клавиши <kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 text-zinc-300">←</kbd> и <kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 text-zinc-300">→</kbd> для быстрого выбора, <kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 text-zinc-300">Backspace</kbd> — шаг назад
+        </p>
+      </section>
+
+      <!-- ==================== SCREEN 3: WINNER & BRACKET ==================== -->
+      <section id="resultScreen" class="hidden animate-in space-y-6">
+        <!-- Mode Switcher Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex p-1 rounded-xl glass-soft">
+            <button
+              id="tabSummaryBtn"
+              type="button"
+              class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all bg-purple-500/25 text-white border border-purple-400/40"
+            >
+              🏆 Итоги и пьедестал
+            </button>
+            <button
+              id="tabBracketBtn"
+              type="button"
+              class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-zinc-400 hover:text-white border border-transparent"
+            >
+              🌿 Полная сетка плей-офф
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="rematchBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-soft text-xs sm:text-sm font-medium text-zinc-200 hover:border-cyan-400/45 hover:text-white transition-all"
+            >
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>Реванш</span>
+            </button>
+            <button
+              id="newTournamentBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-soft text-xs sm:text-sm font-medium text-zinc-200 hover:border-fuchsia-400/45 hover:text-white transition-all"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-fuchsia-400"></i>
+              <span>Новый турнир</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: SUMMARY -->
+        <div id="summaryPanel" class="space-y-6">
+          <!-- Champion Hero Card -->
+          <div class="glass champion-glow rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+            <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_0%,rgba(168,85,247,0.22),transparent_60%)]"></div>
+
+            <div class="relative z-10 max-w-2xl mx-auto space-y-4">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/10 border border-amber-300/35 text-amber-300 font-mono text-xs font-semibold tracking-wider uppercase">
+                <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+                <span id="resultTournamentLabel">ЧЕМПИОН ТУРНИРА</span>
+              </div>
+
+              <h2 id="championName" class="font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-gradient py-1 break-words">
+                Победитель
+              </h2>
+
+              <p id="championSubtext" class="text-sm text-zinc-400 font-mono">
+                Прошёл всю сетку и забрал финал
+              </p>
+
+              <!-- Action Buttons -->
+              <div class="pt-4 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  id="copyResultBtn"
+                  type="button"
+                  class="neon-btn inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-white"
+                >
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  <span>Скопировать итоги</span>
+                </button>
+
+                <button
+                  id="downloadPngBtn"
+                  type="button"
+                  class="inline-flex items-center gap-2 px-5 py-3 rounded-xl glass-soft border-cyan-400/35 hover:border-cyan-400/70 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/10 transition-all"
+                >
+                  <i data-lucide="download" class="w-4 h-4 text-cyan-300"></i>
+                  <span>Скачать карточку PNG</span>
+                </button>
+
+                <button
+                  id="shareBtn"
+                  type="button"
+                  class="inline-flex items-center gap-2 px-5 py-3 rounded-xl glass-soft border-fuchsia-400/35 hover:border-fuchsia-400/70 text-sm font-semibold text-fuchsia-100 hover:bg-fuchsia-500/10 transition-all"
+                >
+                  <i data-lucide="share-2" class="w-4 h-4 text-fuchsia-300"></i>
+                  <span>Поделиться</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Podium: Runner-Up & Semifinalists -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 2nd Place -->
+            <div class="glass rounded-2xl p-5 flex items-start gap-4">
+              <div class="w-11 h-11 rounded-xl bg-zinc-200/10 border border-zinc-300/25 flex items-center justify-center shrink-0">
+                <span class="font-display font-bold text-lg text-zinc-200">2</span>
+              </div>
+              <div class="min-w-0 space-y-1">
+                <div class="text-xs font-mono uppercase tracking-wider text-zinc-400">Финалист (Топ-2)</div>
+                <div id="runnerUpName" class="font-display text-xl font-bold text-white break-words">—</div>
+                <div class="text-xs text-zinc-500">Уступил в главном финале</div>
+              </div>
+            </div>
+
+            <!-- Semifinalists -->
+            <div class="glass rounded-2xl p-5 flex items-start gap-4">
+              <div class="w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center shrink-0">
+                <i data-lucide="medal" class="w-5 h-5 text-purple-300"></i>
+              </div>
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="text-xs font-mono uppercase tracking-wider text-zinc-400">Полуфиналисты (Топ-4)</div>
+                <div id="semifinalistsList" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick jump to bracket -->
+          <div class="text-center">
+            <button
+              id="openBracketInlineBtn"
+              type="button"
+              class="inline-flex items-center gap-2 text-xs sm:text-sm font-mono text-cyan-300 hover:text-cyan-200 transition-colors"
+            >
+              <span>Посмотреть всю сетку плей-офф со всеми парами</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: FULL VISUAL BRACKET -->
+        <div id="bracketPanel" class="hidden space-y-4">
+          <div class="glass rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-white">Визуальная сетка плей-офф</h3>
+                <p class="text-xs text-zinc-400 font-mono">Скролль горизонтально, чтобы посмотреть все раунды</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-mono text-zinc-400">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Победитель</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-400/60"></span>BYE (автопроход)</span>
+              </div>
+            </div>
+
+            <div id="bracketViewport" class="bracket-scroll overflow-x-auto pb-4 pt-2">
+              <div id="bracketTree" class="inline-flex items-stretch gap-6 sm:gap-8 min-w-full"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/[0.06] py-5 mt-8">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-500">
+        <span>VIBE LAB × 408/∞? • Турнирная сетка «Что выбрать?»</span>
+        <span>1 на 1 на выбывание • Работает локально в браузере</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden canvas for PNG card export -->
+  <canvas id="exportCanvas" width="1080" height="1350" class="hidden"></canvas>
+
+  <script>
+    (() => {
+      // ==================== PRESETS ====================
+      const PRESETS = [
+        {
+          id: 'food',
+          label: '🍕 Что заказать поесть',
+          title: 'Битва ужинов',
+          items: [
+            'Пицца Пепперони',
+            'Роллы Филадельфия',
+            'Сочный бургер с беконом',
+            'Шаурма в сырном лаваше',
+            'Том Ям с креветками',
+            'Паста Карбонара',
+            'Хинкали с мясом',
+            'Поке с лососем'
+          ]
+        },
+        {
+          id: 'movie',
+          label: '🎬 Вечерний фильм/жанр',
+          title: 'Киновечер: выбор жанра',
+          items: [
+            'Научная фантастика',
+            'Психологический триллер',
+            'Киберпанк-аниме',
+            'Уютная комедия',
+            'Детективный нуар',
+            'Фэнтези-эпос',
+            'Хоррор на выживание',
+            'Документалка про космос'
+          ]
+        },
+        {
+          id: 'game',
+          label: '🎮 Во что поиграть',
+          title: 'Игровая сессия',
+          items: [
+            'Counter-Strike 2',
+            'Dota 2',
+            'Minecraft',
+            'Baldur’s Gate 3',
+            'Elden Ring',
+            'Valorant',
+            'Rocket League',
+            'Настолка: Бункер'
+          ]
+        },
+        {
+          id: 'place',
+          label: '🌃 Куда сходить',
+          title: 'План на выходной',
+          items: [
+            'Кофейня с десертами',
+            'Кинотеатр IMAX',
+            'Набережная на закате',
+            'Квиз или бар с играми',
+            'Боулинг с компанией',
+            'Антикафе с приставкой',
+            'Выставка современного искусства',
+            'Ночная поездка по городу'
+          ]
+        },
+        {
+          id: 'power',
+          label: '⚡ Идеальная суперсила',
+          title: 'Турнир суперсил',
+          items: [
+            'Телепортация',
+            'Остановка времени',
+            'Чтение мыслей',
+            'Невидимость',
+            'Полёт',
+            'Мгновенная регенерация',
+            'Путешествие во времени',
+            'Контроль гравитации'
+          ]
+        }
+      ];
+
+      // ==================== STATE ====================
+      const state = {
+        screen: 'setup', // 'setup' | 'duel' | 'result'
+        title: 'Битва ужинов',
+        rawParticipants: [],
+        bracketSize: 8,
+        rounds: [], // rounds[r][m] = { id, round, index, p1, p2, winner, isBye }
+        history: [], // snapshots for undo
+        currentMatch: null, // { r, m }
+        totalRealMatches: 0,
+        completedRealMatches: 0,
+        isAnimating: false,
+        activePresetId: 'food',
+        activeResultTab: 'summary', // 'summary' | 'bracket'
+      };
+
+      // ==================== DOM REFS ====================
+      const el = {
+        setupScreen: document.getElementById('setupScreen'),
+        duelScreen: document.getElementById('duelScreen'),
+        resultScreen: document.getElementById('resultScreen'),
+        headerResetBtn: document.getElementById('headerResetBtn'),
+
+        presetsContainer: document.getElementById('presetsContainer'),
+        participantsInput: document.getElementById('participantsInput'),
+        clearInputBtn: document.getElementById('clearInputBtn'),
+        countBadge: document.getElementById('countBadge'),
+        bracketMetaInfo: document.getElementById('bracketMetaInfo'),
+        tournamentTitleInput: document.getElementById('tournamentTitleInput'),
+        shuffleToggle: document.getElementById('shuffleToggle'),
+        startTournamentBtn: document.getElementById('startTournamentBtn'),
+        validationHint: document.getElementById('validationHint'),
+
+        duelTournamentName: document.getElementById('duelTournamentName'),
+        duelRoundStatus: document.getElementById('duelRoundStatus'),
+        duelProgressText: document.getElementById('duelProgressText'),
+        duelProgressBar: document.getElementById('duelProgressBar'),
+        cardLeft: document.getElementById('cardLeft'),
+        cardRight: document.getElementById('cardRight'),
+        leftSeed: document.getElementById('leftSeed'),
+        rightSeed: document.getElementById('rightSeed'),
+        leftName: document.getElementById('leftName'),
+        rightName: document.getElementById('rightName'),
+        undoBtn: document.getElementById('undoBtn'),
+        coinFlipBtn: document.getElementById('coinFlipBtn'),
+
+        tabSummaryBtn: document.getElementById('tabSummaryBtn'),
+        tabBracketBtn: document.getElementById('tabBracketBtn'),
+        summaryPanel: document.getElementById('summaryPanel'),
+        bracketPanel: document.getElementById('bracketPanel'),
+        openBracketInlineBtn: document.getElementById('openBracketInlineBtn'),
+        rematchBtn: document.getElementById('rematchBtn'),
+        newTournamentBtn: document.getElementById('newTournamentBtn'),
+
+        resultTournamentLabel: document.getElementById('resultTournamentLabel'),
+        championName: document.getElementById('championName'),
+        championSubtext: document.getElementById('championSubtext'),
+        runnerUpName: document.getElementById('runnerUpName'),
+        semifinalistsList: document.getElementById('semifinalistsList'),
+        copyResultBtn: document.getElementById('copyResultBtn'),
+        downloadPngBtn: document.getElementById('downloadPngBtn'),
+        shareBtn: document.getElementById('shareBtn'),
+        bracketTree: document.getElementById('bracketTree'),
+
+        toastContainer: document.getElementById('toastContainer'),
+        confettiCanvas: document.getElementById('confettiCanvas'),
+        exportCanvas: document.getElementById('exportCanvas'),
+      };
+
+      // ==================== HELPERS ====================
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'border-cyan-400/40 bg-[#0d1120]/95 text-cyan-100',
+          success: 'border-emerald-400/40 bg-[#0c1918]/95 text-emerald-100',
+          warn: 'border-amber-400/40 bg-[#1a150b]/95 text-amber-100',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-xl shadow-2xl text-xs sm:text-sm font-medium animate-in ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          setTimeout(() => toast.remove(), 260);
+        }, 2600);
+      }
+
+      function parseParticipants(text) {
+        return text
+          .split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(Boolean);
+      }
+
+      function nextPowerOfTwo(n) {
+        let p = 1;
+        while (p < n) p *= 2;
+        return p;
+      }
+
+      function standardSeedOrder(size) {
+        if (size === 1) return [0];
+        const prev = standardSeedOrder(size / 2);
+        const out = [];
+        for (const seed of prev) {
+          out.push(seed, size - 1 - seed);
+        }
+        return out;
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getRoundName(roundIndex, totalRounds) {
+        const fromEnd = totalRounds - 1 - roundIndex;
+        if (fromEnd === 0) return 'ФИНАЛ';
+        if (fromEnd === 1) return 'Полуфинал';
+        if (fromEnd === 2) return '1/4 финала';
+        if (fromEnd === 3) return '1/8 финала';
+        if (fromEnd === 4) return '1/16 финала';
+        return `Раунд ${roundIndex + 1}`;
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function copyTextFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+        }
+        return Promise.resolve(legacyCopy(text));
+      }
+
+      function legacyCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } finally {
+          ta.remove();
+        }
+      }
+
+      // ==================== BRACKET ENGINE ====================
+      function buildBracket(participantsList, shouldShuffle) {
+        const list = shouldShuffle ? shuffleArray(participantsList) : [...participantsList];
+        const seededParticipants = list.map((name, idx) => ({
+          id: idx + 1,
+          seed: idx + 1,
+          name
+        }));
+
+        const size = nextPowerOfTwo(seededParticipants.length);
+        const totalRounds = Math.log2(size);
+        const order = standardSeedOrder(size);
+
+        const rounds = [];
+        for (let r = 0; r < totalRounds; r++) {
+          const matchCount = size / Math.pow(2, r + 1);
+          const roundMatches = [];
+          for (let m = 0; m < matchCount; m++) {
+            roundMatches.push({
+              id: `r${r}_m${m}`,
+              round: r,
+              index: m,
+              p1: null,
+              p2: null,
+              winner: null,
+              isBye: false
+            });
+          }
+          rounds.push(roundMatches);
+        }
+
+        // Fill round 0 according to standard seeding so byes are evenly distributed
+        for (let m = 0; m < size / 2; m++) {
+          const idx1 = order[m * 2];
+          const idx2 = order[m * 2 + 1];
+          const p1 = idx1 < seededParticipants.length ? seededParticipants[idx1] : null;
+          const p2 = idx2 < seededParticipants.length ? seededParticipants[idx2] : null;
+          const match = rounds[0][m];
+          match.p1 = p1;
+          match.p2 = p2;
+          if (p1 && !p2) {
+            match.isBye = true;
+            match.winner = p1;
+          } else if (!p1 && p2) {
+            match.isBye = true;
+            match.winner = p2;
+          }
+        }
+
+        // Propagate bye winners into round 1
+        propagateWinners(rounds);
+
+        return {
+          size,
+          rounds,
+          totalRealMatches: seededParticipants.length - 1
+        };
+      }
+
+      function propagateWinners(rounds) {
+        for (let r = 0; r < rounds.length - 1; r++) {
+          for (let m = 0; m < rounds[r].length; m++) {
+            const match = rounds[r][m];
+            const nextMatch = rounds[r + 1][Math.floor(m / 2)];
+            if (m % 2 === 0) {
+              nextMatch.p1 = match.winner;
+            } else {
+              nextMatch.p2 = match.winner;
+            }
+          }
+        }
+      }
+
+      function findNextPendingMatch(rounds) {
+        for (let r = 0; r < rounds.length; r++) {
+          for (let m = 0; m < rounds[r].length; m++) {
+            const match = rounds[r][m];
+            if (match.p1 && match.p2 && !match.winner) {
+              return { r, m };
+            }
+          }
+        }
+        return null;
+      }
+
+      function countCompletedRealMatches(rounds) {
+        let count = 0;
+        for (const round of rounds) {
+          for (const match of round) {
+            if (!match.isBye && match.winner) count++;
+          }
+        }
+        return count;
+      }
+
+      function getPodium() {
+        const totalRounds = state.rounds.length;
+        const finalMatch = state.rounds[totalRounds - 1][0];
+        const champion = finalMatch.winner;
+        const runnerUp = finalMatch.p1 && finalMatch.p1.id === champion.id ? finalMatch.p2 : finalMatch.p1;
+
+        const semifinalists = [];
+        if (totalRounds >= 2) {
+          const sfRound = state.rounds[totalRounds - 2];
+          for (const m of sfRound) {
+            if (!m.isBye && m.p1 && m.p2 && m.winner) {
+              const loser = m.p1.id === m.winner.id ? m.p2 : m.p1;
+              if (loser) semifinalists.push(loser);
+            }
+          }
+        }
+        return { champion, runnerUp, semifinalists, finalMatch };
+      }
+
+      // ==================== SCREENS & UI ====================
+      function setScreen(name) {
+        state.screen = name;
+        el.setupScreen.classList.toggle('hidden', name !== 'setup');
+        el.duelScreen.classList.toggle('hidden', name !== 'duel');
+        el.resultScreen.classList.toggle('hidden', name !== 'result');
+        el.headerResetBtn.classList.toggle('hidden', name === 'setup');
+
+        if (name !== 'result') {
+          stopConfetti();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderPresets() {
+        el.presetsContainer.innerHTML = '';
+        for (const preset of PRESETS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = state.activePresetId === preset.id;
+          btn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all border ${
+            isActive
+              ? 'bg-purple-500/20 border-purple-400/60 text-white shadow-[0_0_18px_rgba(168,85,247,0.22)]'
+              : 'bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:text-white hover:border-cyan-400/40 hover:bg-white/[0.06]'
+          }`;
+          btn.textContent = preset.label;
+          btn.addEventListener('click', () => {
+            state.activePresetId = preset.id;
+            el.tournamentTitleInput.value = preset.title;
+            el.participantsInput.value = preset.items.join('\n');
+            renderPresets();
+            updateSetupValidation();
+          });
+          el.presetsContainer.appendChild(btn);
+        }
+      }
+
+      function updateSetupValidation() {
+        const list = parseParticipants(el.participantsInput.value);
+        const count = list.length;
+
+        if (count < 3) {
+          el.countBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>${count} из 3–32 участников</span>`;
+          el.bracketMetaInfo.textContent = `Добавь ещё ${3 - count} ${3 - count === 1 ? 'вариант' : 'варианта'}`;
+          el.startTournamentBtn.disabled = true;
+          el.validationHint.textContent = count > 0 ? 'Нужно минимум 3 участника' : '';
+          return;
+        }
+
+        if (count > 32) {
+          el.countBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>${count} участников (макс. 32)</span>`;
+          el.bracketMetaInfo.textContent = `Убери ${count - 32} лишних строк`;
+          el.startTournamentBtn.disabled = true;
+          el.validationHint.textContent = 'Максимум 32 участника для одной сетки';
+          return;
+        }
+
+        const size = nextPowerOfTwo(count);
+        const byes = size - count;
+        el.countBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${count} участников • ${count - 1} дуэлей</span>`;
+        el.bracketMetaInfo.textContent = byes > 0
+          ? `Сетка на ${size} • ${byes} автопроход${byes === 1 ? '' : byes < 5 ? 'а' : 'ов'} (BYE)`
+          : `Идеальная сетка на ${size} (без BYE)`;
+        el.startTournamentBtn.disabled = false;
+        el.validationHint.textContent = '';
+      }
+
+      function startTournament(customParticipants = null) {
+        const list = customParticipants || parseParticipants(el.participantsInput.value);
+        if (list.length < 3 || list.length > 32) {
+          updateSetupValidation();
+          return;
+        }
+
+        const customTitle = el.tournamentTitleInput.value.trim();
+        state.title = customTitle || 'Турнир «Что выбрать?»';
+        state.rawParticipants = list;
+
+        const { size, rounds, totalRealMatches } = buildBracket(list, el.shuffleToggle.checked);
+        state.bracketSize = size;
+        state.rounds = rounds;
+        state.totalRealMatches = totalRealMatches;
+        state.completedRealMatches = 0;
+        state.history = [];
+        state.isAnimating = false;
+        state.currentMatch = findNextPendingMatch(state.rounds);
+
+        setScreen('duel');
+        renderCurrentDuel();
+      }
+
+      function renderCurrentDuel() {
+        if (!state.currentMatch) {
+          showResults();
+          return;
+        }
+
+        const { r, m } = state.currentMatch;
+        const match = state.rounds[r][m];
+        const totalRounds = state.rounds.length;
+        const roundName = getRoundName(r, totalRounds);
+
+        // Calculate match number among real matches in this round
+        const realMatchesInRound = state.rounds[r].filter(item => !item.isBye);
+        const realIndex = realMatchesInRound.findIndex(item => item.index === m);
+
+        el.duelTournamentName.textContent = state.title;
+        el.duelRoundStatus.textContent =
+          roundName === 'ФИНАЛ'
+            ? '🔥 ФИНАЛ'
+            : `${roundName} • Матч ${realIndex + 1} из ${realMatchesInRound.length}`;
+
+        state.completedRealMatches = countCompletedRealMatches(state.rounds);
+        const pct = state.totalRealMatches > 0
+          ? Math.round((state.completedRealMatches / state.totalRealMatches) * 100)
+          : 0;
+        el.duelProgressText.textContent = `${state.completedRealMatches} / ${state.totalRealMatches}`;
+        el.duelProgressBar.style.width = `${pct}%`;
+
+        el.leftSeed.textContent = `#${match.p1.seed}`;
+        el.rightSeed.textContent = `#${match.p2.seed}`;
+        el.leftName.textContent = match.p1.name;
+        el.rightName.textContent = match.p2.name;
+
+        el.cardLeft.classList.remove('is-picked', 'is-dimmed', 'is-highlight');
+        el.cardRight.classList.remove('is-picked', 'is-dimmed', 'is-highlight');
+        el.cardLeft.disabled = false;
+        el.cardRight.disabled = false;
+        el.coinFlipBtn.disabled = false;
+        el.undoBtn.disabled = state.history.length === 0;
+      }
+
+      function pickWinner(side) {
+        if (state.screen !== 'duel' || state.isAnimating || !state.currentMatch) return;
+        state.isAnimating = true;
+
+        const { r, m } = state.currentMatch;
+        const match = state.rounds[r][m];
+        const chosen = side === 'left' ? match.p1 : match.p2;
+
+        // Visual feedback
+        el.cardLeft.disabled = true;
+        el.cardRight.disabled = true;
+        el.coinFlipBtn.disabled = true;
+
+        if (side === 'left') {
+          el.cardLeft.classList.add('is-picked');
+          el.cardRight.classList.add('is-dimmed');
+        } else {
+          el.cardRight.classList.add('is-picked');
+          el.cardLeft.classList.add('is-dimmed');
+        }
+
+        // Save snapshot for Undo
+        state.history.push(JSON.stringify({
+          rounds: state.rounds,
+          currentMatch: state.currentMatch
+        }));
+
+        setTimeout(() => {
+          match.winner = chosen;
+          propagateWinners(state.rounds);
+          state.currentMatch = findNextPendingMatch(state.rounds);
+          state.isAnimating = false;
+
+          if (state.currentMatch) {
+            renderCurrentDuel();
+          } else {
+            showResults();
+          }
+        }, 230);
+      }
+
+      function undoLastMove() {
+        if (state.screen !== 'duel' || state.isAnimating || state.history.length === 0) return;
+        const snapshot = JSON.parse(state.history.pop());
+        state.rounds = snapshot.rounds;
+        state.currentMatch = snapshot.currentMatch;
+        renderCurrentDuel();
+      }
+
+      function triggerCoinFlip() {
+        if (state.screen !== 'duel' || state.isAnimating || !state.currentMatch) return;
+        state.isAnimating = true;
+        el.cardLeft.disabled = true;
+        el.cardRight.disabled = true;
+        el.coinFlipBtn.disabled = true;
+        el.undoBtn.disabled = true;
+
+        const targetSide = Math.random() < 0.5 ? 'left' : 'right';
+        const totalSteps = 10 + (targetSide === 'right' ? 1 : 0);
+        let step = 0;
+
+        function tick() {
+          const isLeft = step % 2 === 0;
+          el.cardLeft.classList.toggle('is-highlight', isLeft);
+          el.cardRight.classList.toggle('is-highlight', !isLeft);
+
+          if (step < totalSteps) {
+            step++;
+            const delay = 55 + step * 12;
+            setTimeout(tick, delay);
+          } else {
+            const finalSide = step % 2 === 0 ? 'left' : 'right';
+            state.isAnimating = false;
+            showToast('Монетка решила исход дуэли!', 'info');
+            pickWinner(finalSide);
+          }
+        }
+
+        tick();
+      }
+
+      // ==================== RESULTS & VISUAL BRACKET ====================
+      function setResultTab(tab) {
+        state.activeResultTab = tab;
+        const isSummary = tab === 'summary';
+        el.summaryPanel.classList.toggle('hidden', !isSummary);
+        el.bracketPanel.classList.toggle('hidden', isSummary);
+
+        el.tabSummaryBtn.className = `px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border ${
+          isSummary
+            ? 'bg-purple-500/25 text-white border-purple-400/40'
+            : 'text-zinc-400 hover:text-white border-transparent'
+        }`;
+        el.tabBracketBtn.className = `px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border ${
+          !isSummary
+            ? 'bg-cyan-500/20 text-white border-cyan-400/40'
+            : 'text-zinc-400 hover:text-white border-transparent'
+        }`;
+      }
+
+      function showResults() {
+        setScreen('result');
+        setResultTab('summary');
+
+        const { champion, runnerUp, semifinalists } = getPodium();
+        el.resultTournamentLabel.textContent = `ЧЕМПИОН • ${state.title}`;
+        el.championName.textContent = champion ? champion.name : '—';
+        el.championSubtext.textContent = `${state.rawParticipants.length} участников • ${state.totalRealMatches} дуэлей позади`;
+        el.runnerUpName.textContent = runnerUp ? runnerUp.name : '—';
+
+        el.semifinalistsList.innerHTML = '';
+        if (semifinalists.length === 0) {
+          const span = document.createElement('span');
+          span.className = 'text-sm text-zinc-500';
+          span.textContent = 'Только финал';
+          el.semifinalistsList.appendChild(span);
+        } else {
+          for (const sf of semifinalists) {
+            const chip = document.createElement('span');
+            chip.className = 'px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm font-medium text-zinc-200';
+            chip.textContent = sf.name;
+            el.semifinalistsList.appendChild(chip);
+          }
+        }
+
+        renderBracketTree();
+        launchConfetti();
+      }
+
+      function renderBracketTree() {
+        el.bracketTree.innerHTML = '';
+        const totalRounds = state.rounds.length;
+
+        state.rounds.forEach((round, rIdx) => {
+          const col = document.createElement('div');
+          col.className = 'flex flex-col shrink-0 w-60 sm:w-64';
+
+          const header = document.createElement('div');
+          header.className = 'mb-3 pb-2 border-b border-white/[0.08] flex items-center justify-between';
+          const roundName = getRoundName(rIdx, totalRounds);
+          header.innerHTML = `
+            <span class="font-mono text-xs uppercase tracking-wider font-semibold ${rIdx === totalRounds - 1 ? 'text-amber-300' : 'text-cyan-300'}">${escapeHtml(roundName)}</span>
+            <span class="font-mono text-[11px] text-zinc-500">${round.length} ${round.length === 1 ? 'матч' : round.length < 5 ? 'матча' : 'матчей'}</span>
+          `;
+          col.appendChild(header);
+
+          const matchesWrap = document.createElement('div');
+          matchesWrap.className = 'flex-1 flex flex-col justify-around gap-3';
+
+          round.forEach((match) => {
+            const card = document.createElement('div');
+            card.className = `rounded-xl p-2.5 border transition-colors ${
+              rIdx === totalRounds - 1
+                ? 'bg-gradient-to-br from-purple-500/15 via-[#111322] to-cyan-500/10 border-purple-400/40 shadow-[0_0_24px_rgba(168,85,247,0.16)]'
+                : 'bg-[#0e101c]/90 border-white/[0.08]'
+            }`;
+
+            const renderSlot = (player, isWinner, isByeOpponent) => {
+              if (!player) {
+                return `
+                  <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-purple-500/[0.06] border border-dashed border-purple-400/20 text-xs font-mono text-purple-300/75">
+                    <span>BYE (автопроход)</span>
+                  </div>
+                `;
+              }
+              return `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm ${
+                  isWinner
+                    ? 'bg-cyan-500/15 border border-cyan-400/35 text-white font-semibold'
+                    : 'bg-white/[0.02] border border-transparent text-zinc-500 line-through decoration-zinc-600'
+                }">
+                  <span class="truncate">${escapeHtml(player.name)}</span>
+                  <span class="font-mono text-[10px] shrink-0 ${isWinner ? 'text-cyan-300' : 'text-zinc-600'}">
+                    ${isWinner ? (rIdx === totalRounds - 1 ? '🏆' : '✓') : `#${player.seed}`}
+                  </span>
+                </div>
+              `;
+            };
+
+            const p1Win = match.winner && match.p1 && match.winner.id === match.p1.id;
+            const p2Win = match.winner && match.p2 && match.winner.id === match.p2.id;
+
+            card.innerHTML = `
+              <div class="space-y-1.5">
+                ${renderSlot(match.p1, p1Win, !match.p2)}
+                ${renderSlot(match.p2, p2Win, !match.p1)}
+              </div>
+            `;
+            matchesWrap.appendChild(card);
+          });
+
+          col.appendChild(matchesWrap);
+          el.bracketTree.appendChild(col);
+        });
+      }
+
+      // ==================== EXPORT TEXT / SHARE / PNG ====================
+      function buildSummaryText() {
+        const { champion, runnerUp, semifinalists } = getPodium();
+        const lines = [
+          `🏆 ${state.title}`,
+          `━━━━━━━━━━━━━━━━━━`,
+          `🥇 Чемпион: ${champion ? champion.name : '—'}`,
+          `🥈 Финалист: ${runnerUp ? runnerUp.name : '—'}`,
+        ];
+        if (semifinalists.length > 0) {
+          lines.push(`🥉 Полуфинал: ${semifinalists.map(s => s.name).join(' • ')}`);
+        }
+        lines.push(`⚔️ Участников: ${state.rawParticipants.length} (${state.totalRealMatches} дуэлей)`);
+        lines.push(``);
+        lines.push(`VIBE LAB × 408/∞? • Турнирная сетка «Что выбрать?»`);
+        return lines.join('\n');
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth, maxLines = 3) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let current = '';
+
+        for (const word of words) {
+          const test = current ? `${current} ${word}` : word;
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            current = word;
+            if (lines.length === maxLines - 1) break;
+          }
+        }
+        if (current) lines.push(current);
+        return lines.slice(0, maxLines);
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function renderExportCardCanvas() {
+        const canvas = el.exportCanvas;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const { champion, runnerUp, semifinalists } = getPodium();
+
+        // Background
+        ctx.fillStyle = '#07080d';
+        ctx.fillRect(0, 0, W, H);
+
+        // Ambient radial glows
+        const g1 = ctx.createRadialGradient(180, 140, 20, 180, 140, 580);
+        g1.addColorStop(0, 'rgba(168, 85, 247, 0.34)');
+        g1.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(W - 140, 260, 20, W - 140, 260, 520);
+        g2.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
+        g2.addColorStop(1, 'rgba(34, 211, 238, 0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        const g3 = ctx.createRadialGradient(W / 2, H - 120, 20, W / 2, H - 120, 560);
+        g3.addColorStop(0, 'rgba(236, 72, 153, 0.24)');
+        g3.addColorStop(1, 'rgba(236, 72, 153, 0)');
+        ctx.fillStyle = g3;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= W; x += 54) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+        }
+        for (let y = 0; y <= H; y += 54) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+
+        // Top Brand Pill
+        roundRectPath(ctx, 84, 78, 370, 56, 28);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 22px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('VIBE LAB × 408/∞?', 116, 114);
+
+        // Tournament Meta Right
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 22px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${state.rawParticipants.length} УЧАСТНИКОВ • 1 VS 1`, W - 84, 114);
+
+        // Tournament Title
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '600 26px "JetBrains Mono", monospace';
+        ctx.fillText('ТУРНИРНАЯ СЕТКА «ЧТО ВЫБРАТЬ?»', 84, 210);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 52px "Space Grotesk", sans-serif';
+        const titleLines = wrapCanvasText(ctx, state.title, W - 168, 2);
+        titleLines.forEach((line, idx) => {
+          ctx.fillText(line, 84, 276 + idx * 62);
+        });
+
+        // Main Champion Card
+        const cardY = 390;
+        const cardH = 420;
+        roundRectPath(ctx, 84, cardY, W - 168, cardH, 36);
+        ctx.fillStyle = 'rgba(17, 19, 32, 0.85)';
+        ctx.fill();
+
+        const borderGrad = ctx.createLinearGradient(84, cardY, W - 84, cardY + cardH);
+        borderGrad.addColorStop(0, 'rgba(168, 85, 247, 0.85)');
+        borderGrad.addColorStop(0.5, 'rgba(34, 211, 238, 0.85)');
+        borderGrad.addColorStop(1, 'rgba(236, 72, 153, 0.85)');
+        ctx.strokeStyle = borderGrad;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fcd34d';
+        ctx.font = '700 24px "JetBrains Mono", monospace';
+        ctx.fillText('👑 ЧЕМПИОН ТУРНИРА', W / 2, cardY + 86);
+
+        const champGrad = ctx.createLinearGradient(200, cardY + 140, W - 200, cardY + 300);
+        champGrad.addColorStop(0, '#f5d0fe');
+        champGrad.addColorStop(0.5, '#67e8f9');
+        champGrad.addColorStop(1, '#f472b6');
+        ctx.fillStyle = champGrad;
+        ctx.font = '700 72px "Space Grotesk", sans-serif';
+        const champLines = wrapCanvasText(ctx, champion ? champion.name : '—', W - 260, 3);
+        const startY = cardY + 210 - ((champLines.length - 1) * 40);
+        champLines.forEach((line, i) => {
+          ctx.fillText(line, W / 2, startY + i * 84);
+        });
+
+        // Final Match Box
+        const finalY = 855;
+        roundRectPath(ctx, 84, finalY, W - 168, 175, 28);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#67e8f9';
+        ctx.font = '600 22px "JetBrains Mono", monospace';
+        ctx.fillText('ФИНАЛ • ТОП-2', 124, finalY + 56);
+
+        ctx.fillStyle = '#e4e4e7';
+        ctx.font = '600 34px "Space Grotesk", sans-serif';
+        const finalText = `${champion ? champion.name : '—'}  vs  ${runnerUp ? runnerUp.name : '—'}`;
+        const finalLines = wrapCanvasText(ctx, finalText, W - 248, 2);
+        finalLines.forEach((line, idx) => {
+          ctx.fillText(line, 124, finalY + 108 + idx * 42);
+        });
+
+        // Semifinalists Box
+        if (semifinalists.length > 0) {
+          const sfY = 1065;
+          roundRectPath(ctx, 84, sfY, W - 168, 130, 24);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#c084fc';
+          ctx.font = '600 20px "JetBrains Mono", monospace';
+          ctx.fillText('ПОЛУФИНАЛИСТЫ (ТОП-4)', 124, sfY + 48);
+
+          ctx.fillStyle = '#d4d4d8';
+          ctx.font = '500 28px "Inter", sans-serif';
+          const sfStr = semifinalists.map(s => s.name).join('   •   ');
+          const sfLines = wrapCanvasText(ctx, sfStr, W - 248, 1);
+          ctx.fillText(sfLines[0] || '', 124, sfY + 95);
+        }
+
+        // Footer
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#52525b';
+        ctx.font = '500 20px "JetBrains Mono", monospace';
+        ctx.fillText('VIBE LAB × 408/∞?  •  BRACKET.HTML', W / 2, H - 56);
+
+        return canvas;
+      }
+
+      function downloadPngCard() {
+        const canvas = renderExportCardCanvas();
+        const link = document.createElement('a');
+        const safeName = state.title
+          .toLowerCase()
+          .replace(/[^a-zа-яё0-9]+/gi, '-')
+          .replace(/^-+|-+$/g, '') || 'tournament';
+        link.download = `bracket-${safeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('Карточка победителя сохранена в PNG!', 'success');
+      }
+
+      async function shareResults() {
+        const text = buildSummaryText();
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: `${state.title} — Итоги турнира`,
+              text
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        await copyTextFallback(text);
+        showToast('Итоги скопированы в буфер для отправки!', 'success');
+      }
+
+      // ==================== CONFETTI (CANVAS) ====================
+      let confettiAnimId = null;
+      let confettiParticles = [];
+
+      function resizeConfetti() {
+        el.confettiCanvas.width = window.innerWidth;
+        el.confettiCanvas.height = window.innerHeight;
+      }
+
+      function launchConfetti() {
+        stopConfetti();
+        resizeConfetti();
+        const colors = ['#a855f7', '#22d3ee', '#ec4899', '#facc15', '#e9d5ff'];
+        confettiParticles = Array.from({ length: 85 }, () => ({
+          x: Math.random() * el.confettiCanvas.width,
+          y: -20 - Math.random() * 260,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 4,
+          vx: (Math.random() - 0.5) * 2.4,
+          vy: 2.2 + Math.random() * 3.4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.14,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 0.9
+        }));
+
+        const ctx = el.confettiCanvas.getContext('2d');
+        const startTime = performance.now();
+
+        function frame(now) {
+          const elapsed = now - startTime;
+          ctx.clearRect(0, 0, el.confettiCanvas.width, el.confettiCanvas.height);
+
+          let alive = 0;
+          for (const p of confettiParticles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (elapsed > 2400) {
+              p.alpha = Math.max(0, p.alpha - 0.015);
+            }
+            if (p.alpha > 0 && p.y < el.confettiCanvas.height + 30) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = p.alpha;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            }
+          }
+
+          if (alive > 0 && elapsed < 5200) {
+            confettiAnimId = requestAnimationFrame(frame);
+          } else {
+            stopConfetti();
+          }
+        }
+
+        confettiAnimId = requestAnimationFrame(frame);
+      }
+
+      function stopConfetti() {
+        if (confettiAnimId) {
+          cancelAnimationFrame(confettiAnimId);
+          confettiAnimId = null;
+        }
+        const ctx = el.confettiCanvas.getContext('2d');
+        ctx.clearRect(0, 0, el.confettiCanvas.width, el.confettiCanvas.height);
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      el.participantsInput.addEventListener('input', () => {
+        state.activePresetId = null;
+        renderPresets();
+        updateSetupValidation();
+      });
+
+      el.clearInputBtn.addEventListener('click', () => {
+        el.participantsInput.value = '';
+        state.activePresetId = null;
+        renderPresets();
+        updateSetupValidation();
+        el.participantsInput.focus();
+      });
+
+      el.startTournamentBtn.addEventListener('click', () => startTournament());
+
+      el.headerResetBtn.addEventListener('click', () => {
+        setScreen('setup');
+        updateSetupValidation();
+      });
+
+      el.cardLeft.addEventListener('click', () => pickWinner('left'));
+      el.cardRight.addEventListener('click', () => pickWinner('right'));
+      el.undoBtn.addEventListener('click', undoLastMove);
+      el.coinFlipBtn.addEventListener('click', triggerCoinFlip);
+
+      el.tabSummaryBtn.addEventListener('click', () => setResultTab('summary'));
+      el.tabBracketBtn.addEventListener('click', () => setResultTab('bracket'));
+      el.openBracketInlineBtn.addEventListener('click', () => setResultTab('bracket'));
+
+      el.rematchBtn.addEventListener('click', () => {
+        el.shuffleToggle.checked = true;
+        startTournament(state.rawParticipants);
+      });
+
+      el.newTournamentBtn.addEventListener('click', () => {
+        setScreen('setup');
+        updateSetupValidation();
+      });
+
+      el.copyResultBtn.addEventListener('click', async () => {
+        await copyTextFallback(buildSummaryText());
+        showToast('Итоги турнира скопированы!', 'success');
+      });
+
+      el.downloadPngBtn.addEventListener('click', downloadPngCard);
+      el.shareBtn.addEventListener('click', shareResults);
+
+      // Keyboard controls on Duel screen
+      document.addEventListener('keydown', (e) => {
+        if (state.screen !== 'duel') return;
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          pickWinner('left');
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          pickWinner('right');
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          undoLastMove();
+        }
+      });
+
+      window.addEventListener('resize', resizeConfetti);
+
+      // ==================== INIT ====================
+      function init() {
+        const defaultPreset = PRESETS[0];
+        state.activePresetId = defaultPreset.id;
+        el.tournamentTitleInput.value = defaultPreset.title;
+        el.participantsInput.value = defaultPreset.items.join('\n');
+        renderPresets();
+        updateSetupValidation();
+        resizeConfetti();
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

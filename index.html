@@ -422,7 +422,7 @@
         <div class="lg:col-span-7 space-y-6">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-400/25 text-violet-200 font-mono text-[10px] sm:text-xs tracking-wide">
             <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
-            <span>23 ИНСТРУМЕНТА • СТУДИЯ, ИГРЫ И ФИЗИКА • 100% ЛОКАЛЬНО</span>
+            <span>24 ИНСТРУМЕНТА • СТУДИЯ, ИГРЫ И ФИЗИКА • 100% ЛОКАЛЬНО</span>
           </div>
 
           <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[54px] leading-[1.06] tracking-tight text-white">
@@ -443,7 +443,7 @@
             <a href="#extras" class="btn-extras inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 via-sky-500 to-indigo-500 text-sm sm:text-base font-semibold text-white">
               <i data-lucide="gamepad-2" class="w-4 h-4 shrink-0"></i>
               <span>Игры и залипалки</span>
-              <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-black/25 border border-white/25 leading-none">8</span>
+              <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-black/25 border border-white/25 leading-none">9</span>
             </a>
             <button id="randomModeBtn" type="button" class="glass-card glass-card-hover inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-zinc-100 cursor-pointer shrink-0">
               <i data-lucide="shuffle" class="w-4 h-4 text-cyan-300 shrink-0"></i>
@@ -455,7 +455,7 @@
           <div class="flex flex-wrap xl:flex-nowrap gap-2 pt-2">
             <div class="glass-card rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
               <i data-lucide="layers" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i>
-              <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">23 инструмента</span>
+              <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">24 инструмента</span>
             </div>
             <div class="glass-card rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
               <i data-lucide="shield-check" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
@@ -630,19 +630,19 @@
           <span class="font-mono text-xs uppercase tracking-widest text-fuchsia-300">За пределами фото и звука</span>
           <h2 class="font-display font-bold text-2xl sm:text-4xl text-white mt-1">Игры, физика и утилиты</h2>
         </div>
-        <p class="font-mono text-xs sm:text-sm text-zinc-400">8 отдельных модулей • для компании, залипания и фокуса</p>
+        <p class="font-mono text-xs sm:text-sm text-zinc-400">9 отдельных модулей • для компании, залипания, фокуса и раскладов</p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div id="extrasGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- 1. Карманный ведущий -->
-        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div>
-            <div class="flex items-center gap-3 mb-3 min-w-0">
+            <div class="flex items-start gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-fuchsia-500/15 border-fuchsia-400/30 text-fuchsia-300">
                 <i data-lucide="users" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0">
-                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Карманный ведущий</h3>
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">Карманный ведущий</h3>
                 <span class="font-mono text-[11px] text-zinc-400 block">Для компании</span>
               </div>
             </div>
@@ -656,23 +656,27 @@
               <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-fuchsia-500/10 border-fuchsia-400/20 text-fuchsia-200">200+ карточек</span>
             </div>
           </div>
-          <div class="pt-3 border-t border-white/[0.07]">
-            <a href="./party.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.07]">
+            <a href="./party.html" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
               <span>Открыть</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-fuchsia-300"></i>
             </a>
+            <button type="button" data-open-extra="party" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>Подробнее</span>
+            </button>
           </div>
         </article>
 
         <!-- 2. Турнир «Что выбрать?» -->
-        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div>
-            <div class="flex items-center gap-3 mb-3 min-w-0">
+            <div class="flex items-start gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-amber-500/15 border-amber-400/30 text-amber-300">
                 <i data-lucide="trophy" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0">
-                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Турнир «Что выбрать?»</h3>
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">Турнир «Что выбрать?»</h3>
                 <span class="font-mono text-[11px] text-zinc-400 block">Решения и споры</span>
               </div>
             </div>
@@ -685,23 +689,27 @@
               <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-amber-500/10 border-amber-400/20 text-amber-200">Итоги PNG</span>
             </div>
           </div>
-          <div class="pt-3 border-t border-white/[0.07]">
-            <a href="./bracket.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.07]">
+            <a href="./bracket.html" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
               <span>Открыть</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-amber-300"></i>
             </a>
+            <button type="button" data-open-extra="bracket" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>Подробнее</span>
+            </button>
           </div>
         </article>
 
         <!-- 3. Космо-песочница -->
-        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div>
-            <div class="flex items-center gap-3 mb-3 min-w-0">
+            <div class="flex items-start gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-cyan-500/15 border-cyan-400/30 text-cyan-300">
                 <i data-lucide="orbit" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0">
-                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Космо-песочница</h3>
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">Космо-песочница</h3>
                 <span class="font-mono text-[11px] text-zinc-400 block">Физика и залипание</span>
               </div>
             </div>
@@ -714,23 +722,27 @@
               <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-cyan-500/10 border-cyan-400/20 text-cyan-200">Песочница</span>
             </div>
           </div>
-          <div class="pt-3 border-t border-white/[0.07]">
-            <a href="./gravity.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.07]">
+            <a href="./gravity.html" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
               <span>Открыть</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-cyan-300"></i>
             </a>
+            <button type="button" data-open-extra="gravity" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>Подробнее</span>
+            </button>
           </div>
         </article>
 
         <!-- 4. Физика ткани -->
-        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div>
-            <div class="flex items-center gap-3 mb-3 min-w-0">
+            <div class="flex items-start gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-violet-500/15 border-violet-400/30 text-violet-300">
                 <i data-lucide="grid" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0">
-                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Физика ткани</h3>
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">Физика ткани</h3>
                 <span class="font-mono text-[11px] text-zinc-400 block">Физика и залипание</span>
               </div>
             </div>
@@ -743,23 +755,27 @@
               <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-violet-500/10 border-violet-400/20 text-violet-200">Ножницы</span>
             </div>
           </div>
-          <div class="pt-3 border-t border-white/[0.07]">
-            <a href="./cloth.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.07]">
+            <a href="./cloth.html" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
               <span>Открыть</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-violet-300"></i>
             </a>
+            <button type="button" data-open-extra="cloth" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>Подробнее</span>
+            </button>
           </div>
         </article>
 
         <!-- 5. Жизнь в неделях -->
-        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div>
-            <div class="flex items-center gap-3 mb-3 min-w-0">
+            <div class="flex items-start gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-emerald-500/15 border-emerald-400/30 text-emerald-300">
                 <i data-lucide="calendar-range" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0">
-                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Жизнь в неделях</h3>
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">Жизнь в неделях</h3>
                 <span class="font-mono text-[11px] text-zinc-400 block">Утилита и рефлексия</span>
               </div>
             </div>
@@ -772,23 +788,27 @@
               <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-emerald-500/10 border-emerald-400/20 text-emerald-200">Постер PNG</span>
             </div>
           </div>
-          <div class="pt-3 border-t border-white/[0.07]">
-            <a href="./weeks.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.07]">
+            <a href="./weeks.html" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
               <span>Открыть</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-300"></i>
             </a>
+            <button type="button" data-open-extra="weeks" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>Подробнее</span>
+            </button>
           </div>
         </article>
 
         <!-- 6. RPG-таймер фокуса -->
-        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div>
-            <div class="flex items-center gap-3 mb-3 min-w-0">
+            <div class="flex items-start gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-rose-500/15 border-rose-400/30 text-rose-300">
                 <i data-lucide="flame" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0">
-                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">RPG-таймер фокуса</h3>
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">RPG-таймер фокуса</h3>
                 <span class="font-mono text-[11px] text-zinc-400 block">Фокус и продуктивность</span>
               </div>
             </div>
@@ -801,23 +821,27 @@
               <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-rose-500/10 border-rose-400/20 text-rose-200">Таймер</span>
             </div>
           </div>
-          <div class="pt-3 border-t border-white/[0.07]">
-            <a href="./focus.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.07]">
+            <a href="./focus.html" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
               <span>Открыть</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-rose-300"></i>
             </a>
+            <button type="button" data-open-extra="focus" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>Подробнее</span>
+            </button>
           </div>
         </article>
 
         <!-- 7. Секретная записка -->
-        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div>
-            <div class="flex items-center gap-3 mb-3 min-w-0">
+            <div class="flex items-start gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-fuchsia-500/15 border-fuchsia-400/30 text-fuchsia-300">
                 <i data-lucide="lock-keyhole" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0">
-                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Секретная записка</h3>
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">Секретная записка</h3>
                 <span class="font-mono text-[11px] text-zinc-400 block">Шифр и пранк</span>
               </div>
             </div>
@@ -830,23 +854,27 @@
               <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-fuchsia-500/10 border-fuchsia-400/20 text-fuchsia-200">Без сервера</span>
             </div>
           </div>
-          <div class="pt-3 border-t border-white/[0.07]">
-            <a href="./secret.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.07]">
+            <a href="./secret.html" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
               <span>Открыть</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-fuchsia-300"></i>
             </a>
+            <button type="button" data-open-extra="secret" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>Подробнее</span>
+            </button>
           </div>
         </article>
 
         <!-- 8. Песочница элементов -->
-        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div>
-            <div class="flex items-center gap-3 mb-3 min-w-0">
+            <div class="flex items-start gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-amber-500/15 border-amber-400/30 text-amber-300">
                 <i data-lucide="flame" class="w-5 h-5"></i>
               </div>
               <div class="min-w-0">
-                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Песочница элементов</h3>
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">Песочница элементов</h3>
                 <span class="font-mono text-[11px] text-zinc-400 block">Физика и залипание</span>
               </div>
             </div>
@@ -859,11 +887,48 @@
               <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-amber-500/10 border-amber-400/20 text-amber-200">Взрывы</span>
             </div>
           </div>
-          <div class="pt-3 border-t border-white/[0.07]">
-            <a href="./sand.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.07]">
+            <a href="./sand.html" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
               <span>Открыть</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-amber-300"></i>
             </a>
+            <button type="button" data-open-extra="sand" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>Подробнее</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 9. Расклад Таро -->
+        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-start gap-3 mb-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-violet-500/15 border-violet-400/30 text-violet-300">
+                <i data-lucide="moon-star" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">Расклад Таро</h3>
+                <span class="font-mono text-[11px] text-zinc-400 block">78 карт и расклады</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-3.5">
+              Полная колода Райдера — Уэйта (78 карт), 6 раскладов от «Карты дня» до Кельтского креста, интерактивный веер, автосинтез стихий, Квинтэссенция и экспорт PNG.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-violet-500/10 border-violet-400/20 text-violet-200">78 карт</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-violet-500/10 border-violet-400/20 text-violet-200">6 раскладов</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-violet-500/10 border-violet-400/20 text-violet-200">PNG</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.07]">
+            <a href="./tarot.html" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Открыть</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-violet-300"></i>
+            </a>
+            <button type="button" data-open-extra="tarot" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>Подробнее</span>
+            </button>
           </div>
         </article>
       </div>
@@ -1502,6 +1567,162 @@
         }
       ];
 
+      const EXTRAS = [
+        {
+          id: 'party',
+          href: './party.html',
+          title: 'Карманный ведущий',
+          category: 'Для компании',
+          icon: 'users',
+          accent: 'fuchsia',
+          shortDesc: '4 игры на одном смартфоне для компании: полноценная Городская Мафия с пультом ведущего и автобалансом, Шпион, Бункер и Правда или действие.',
+          features: [
+            'Городская Мафия с автобалансом ролей, таймерами ночи/дня и пультом ведущего',
+            'Шпион с десятками локаций и скрытой раздачей карт по кругу на одном экране',
+            'Бункер с генератором катастроф, профессий, фактов и особых условий',
+            'Правда или действие с подборкой из 200+ карточек разного уровня смелости'
+          ],
+          exports: ['4 игры в 1', 'Передача телефона по кругу', 'Офлайн-режим'],
+          tip: 'В Мафии включи автобаланс ролей — ведущему не придётся считать мафию, доктора и комиссара вручную при любом количестве игроков.'
+        },
+        {
+          id: 'bracket',
+          href: './bracket.html',
+          title: 'Турнир «Что выбрать?»',
+          category: 'Решения и споры',
+          icon: 'trophy',
+          accent: 'amber',
+          shortDesc: 'Сетка плей-офф 1 на 1 на выбывание для любых споров — от выбора фильма и еды до игр. Есть монетка, визуальная сетка и экспорт итогов.',
+          features: [
+            'Пошаговые дуэли 1 на 1 до выявления единственного победителя',
+            'Готовые стартовые списки и свободный ввод своих вариантов на любое число участников',
+            'Встроенная монетка для спорных пар и наглядная турнирная сетка плей-офф',
+            'Сохранение финального подиума и сетки в картинку PNG'
+          ],
+          exports: ['PNG-итоги', 'Турнирная сетка', 'Быстрый жребий'],
+          tip: 'Если компания не может решить, что заказать или посмотреть, каждый кидает по 2 варианта — через минуту сетка выдаст честного победителя.'
+        },
+        {
+          id: 'gravity',
+          href: './gravity.html',
+          title: 'Космо-песочница',
+          category: 'Физика и залипание',
+          icon: 'orbit',
+          accent: 'cyan',
+          shortDesc: 'Физическая симуляция гравитации N-body: запускай планеты и звёзды рогаткой с прогнозом орбиты, создавай чёрные дыры и сталкивай галактики.',
+          features: [
+            'Честная N-body гравитация в реальном времени на 60 FPS с хвостами траекторий',
+            'Запуск планет, звёзд и чёрных дыр рогаткой с живым прогнозом будущей орбиты',
+            'Слияние тел при столкновениях, настройка массы и пауза для расстановки систем',
+            'Готовые космические пресеты: солнечные системы, двойные звёзды и галактики'
+          ],
+          exports: ['Интерактивная симуляция 60 FPS', 'Пресеты систем', 'Управление скоростью'],
+          tip: 'Поставь симуляцию на паузу, расставь пару массивных звёзд и запусти вокруг них планеты с включённым прогнозом орбиты — выйдет стабильная система.'
+        },
+        {
+          id: 'cloth',
+          href: './cloth.html',
+          title: 'Физика ткани',
+          category: 'Физика и залипание',
+          icon: 'grid',
+          accent: 'violet',
+          shortDesc: 'Интерактивная неоновая сетка и паутина на движке Верле — растягивай пальцем, включай ветер, убирай гравитацию или режь нити ножницами.',
+          features: [
+            'Мягкая физика ткани и паутины на алгоритме интегрирования Верле',
+            'Перетаскивание полотна пальцем или мышью и режим ножниц для разрезания нитей',
+            'Переключатели ветра, невесомости, жёсткости связей и неоновых расцветок',
+            'Мгновенный сброс сетки в одно нажатие после любых экспериментов'
+          ],
+          exports: ['Движок Verlet 60 FPS', 'Мультитач и мышь', 'Антистресс-режим'],
+          tip: 'Отключи гравитацию, включи мягкий ветер и сделай пару надрезов ножницами — ткань начнёт гипнотически парить в воздухе.'
+        },
+        {
+          id: 'weeks',
+          href: './weeks.html',
+          title: 'Жизнь в неделях',
+          category: 'Утилита и рефлексия',
+          icon: 'calendar-range',
+          accent: 'emerald',
+          shortDesc: 'Минималистичная матрица всех недель жизни и прогресс текущего года в реальном времени с личными вехами и экспортом постера.',
+          features: [
+            'Визуальная матрица всех прожитых и будущих недель жизни по дате рождения',
+            'Живой счётчик прогресса текущего года, месяца и дня с точностью до долей процента',
+            'Цветные личные вехи и короткие заметки прямо на нужных неделях (хранятся локально)',
+            'Экспорт аккуратного минималистичного постера в PNG'
+          ],
+          exports: ['Постер PNG', 'Локальное сохранение вех'],
+          tip: 'Отметь 5–7 главных событий прошлого разными цветами — карта сразу перестаёт казаться просто сеткой и превращается в личную хронику.'
+        },
+        {
+          id: 'focus',
+          href: './focus.html',
+          title: 'RPG-таймер фокуса',
+          category: 'Фокус и продуктивность',
+          icon: 'flame',
+          accent: 'rose',
+          shortDesc: 'Таймер концентрации с растущим неоновым городом или варп-кораблём, уровнями, рангами, магазином тем и жёстким режимом без свёртывания.',
+          features: [
+            'Настраиваемые сессии фокуса с живой сценой растущего неонового города или варп-корабля',
+            'Прокачка XP, уровни, ранги и внутренний магазин визуальных тем за завершённые сессии',
+            'Жёсткий режим: при переключении вкладки или свёртывании прогресс сгорает',
+            'Статистика времени фокуса и сохранение прогресса прямо в браузере'
+          ],
+          exports: ['Локальный профиль RPG', 'Статистика сессий', 'Магазин тем'],
+          tip: 'Включай жёсткий режим на коротких 25-минутных спринтах — страх потерять строящийся город отлично отучает тянуться к другим вкладкам.'
+        },
+        {
+          id: 'secret',
+          href: './secret.html',
+          title: 'Секретная записка',
+          category: 'Шифр и пранк',
+          icon: 'lock-keyhole',
+          accent: 'fuchsia',
+          shortDesc: 'Шифрует послание прямо в ссылку без сервера и ставит замок: убегающая кнопка, кликер или пароль. Кидай другу в ЛС.',
+          features: [
+            'Весь текст шифруется прямо внутри URL-хэша — никаких баз данных и логов на сервере',
+            '3 интерактивных замка на выбор: убегающая кнопка, кликер-испытание или кодовый пароль',
+            'Копирование готовой ссылки в один клик для отправки в Telegram или любой мессенджер',
+            'Мгновенный предпросмотр того, как друг увидит и будет взламывать записку'
+          ],
+          exports: ['Шифрованная ссылка', '3 типа замков', '0 серверов'],
+          tip: 'Для смешного пранка в ЛС поставь «убегающую кнопку» и короткую интригующую подпись — другу придётся реально поохотиться за кнопкой открытия.'
+        },
+        {
+          id: 'sand',
+          href: './sand.html',
+          title: 'Песочница элементов',
+          category: 'Физика и залипание',
+          icon: 'flame',
+          accent: 'amber',
+          shortDesc: 'Классический Falling Sand на 60 FPS: рисуй пальцем песок, воду, огонь, лаву, порох, дерево и кислоту с реальными взрывами и реакциями.',
+          features: [
+            'Клеточный автомат на 60 FPS с плавным рисованием кистью разного радиуса',
+            'Набор активных элементов: песок, вода, огонь, лава, порох, дерево, камень и кислота',
+            'Реальные взаимодействия: поджог дерева, испарение воды лавой, разъедание и цепные взрывы пороха',
+            'Пауза, очистка холста и мгновенное переключение материалов одной рукой'
+          ],
+          exports: ['Симуляция 60 FPS', 'Реакции элементов', 'Кисть и пауза'],
+          tip: 'Поставь паузу, построй деревянный бункер с камерой пороха внутри, залей сверху лавой и сними паузу — цепная реакция выглядит эффектно.'
+        },
+        {
+          id: 'tarot',
+          href: './tarot.html',
+          title: 'Расклад Таро',
+          category: '78 карт и расклады',
+          icon: 'moon-star',
+          accent: 'violet',
+          shortDesc: 'Полная колода Райдера — Уэйта (78 карт), 6 раскладов от «Карты дня» до Кельтского креста, интерактивный веер, автосинтез стихий, Квинтэссенция и экспорт PNG.',
+          features: [
+            'Полная колода из 78 карт Райдера — Уэйта (Старшие и Младшие Арканы, прямые и перевёрнутые значения)',
+            '6 классических раскладов: от «Карты дня» и «Прошлое / Настоящее / Будущее» до Кельтского креста',
+            'Интерактивный веер для ручного выбора карт, автосинтез баланса стихий и расчёт карты Квинтэссенции',
+            'Сохранение готового расклада с подписями в эстетичную карточку PNG'
+          ],
+          exports: ['PNG-карточка расклада', '78 карт', 'Автосинтез и Квинтэссенция'],
+          tip: 'Сформулируй конкретный вопрос перед тем, как тянуть карты из веера, а в конце загляни в блок Квинтэссенции — он собирает главный итог всего расклада.'
+        }
+      ];
+
       const ACCENT_STYLES = {
         violet: {
           iconBg: 'bg-violet-500/15 border-violet-400/30 text-violet-300',
@@ -1541,6 +1762,7 @@
 
       const els = {
         modesGrid: document.getElementById('modesGrid'),
+        extrasGrid: document.getElementById('extrasGrid'),
         modesCountLabel: document.getElementById('modesCountLabel'),
         modesEmptyState: document.getElementById('modesEmptyState'),
         modeSearchInput: document.getElementById('modeSearchInput'),
@@ -1642,35 +1864,38 @@
         refreshIcons();
       }
 
-      // Modal logic
-      function openModal(modeId) {
-        const mode = MODES.find((m) => m.id === modeId);
-        if (!mode) return;
-        state.activeModalId = modeId;
+      // Modal logic (works for both 15 studio modes and 9 standalone modules)
+      function openModal(itemId, source = 'mode') {
+        const item = source === 'extra'
+          ? EXTRAS.find((m) => m.id === itemId)
+          : MODES.find((m) => m.id === itemId);
+        if (!item) return;
+        state.activeModalId = `${source}:${itemId}`;
 
-        const style = ACCENT_STYLES[mode.accent] || ACCENT_STYLES.violet;
+        const style = ACCENT_STYLES[item.accent] || ACCENT_STYLES.violet;
         els.modalIconWrap.className = `w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${style.iconBg}`;
-        els.modalIconWrap.innerHTML = `<i data-lucide="${mode.icon}" class="w-5 h-5"></i>`;
+        els.modalIconWrap.innerHTML = `<i data-lucide="${item.icon}" class="w-5 h-5"></i>`;
 
-        els.modalCategory.textContent = mode.category;
-        els.modalTitle.textContent = mode.title;
-        els.modalDesc.textContent = mode.shortDesc;
+        els.modalCategory.textContent = item.category;
+        els.modalTitle.textContent = item.title;
+        els.modalDesc.textContent = item.shortDesc;
 
-        els.modalFeatures.innerHTML = mode.features
-          .map((item) => `
+        els.modalFeatures.innerHTML = item.features
+          .map((feat) => `
             <li class="flex items-start gap-2.5">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
-              <span>${item}</span>
+              <span>${feat}</span>
             </li>
           `)
           .join('');
 
-        els.modalFormats.innerHTML = mode.exports
+        els.modalFormats.innerHTML = item.exports
           .map((fmt) => `<span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-white/[0.07] border border-white/12 text-zinc-100">${fmt}</span>`)
           .join('');
 
-        els.modalTip.textContent = mode.tip;
-        els.modalLaunchBtn.setAttribute('href', `./studio.html#${mode.id}`);
+        els.modalTip.textContent = item.tip;
+        const targetHref = source === 'extra' ? item.href : `./studio.html#${item.id}`;
+        els.modalLaunchBtn.setAttribute('href', targetHref);
 
         els.modal.classList.add('is-open');
         els.modal.setAttribute('aria-hidden', 'false');
@@ -1718,12 +1943,20 @@
         renderModes();
       });
 
-      // Event delegation for "Подробнее" buttons
+      // Event delegation for "Подробнее" buttons (studio modes + standalone extras)
       els.modesGrid.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-open-modal]');
         if (!btn) return;
-        openModal(btn.getAttribute('data-open-modal'));
+        openModal(btn.getAttribute('data-open-modal'), 'mode');
       });
+
+      if (els.extrasGrid) {
+        els.extrasGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-open-extra]');
+          if (!btn) return;
+          openModal(btn.getAttribute('data-open-extra'), 'extra');
+        });
+      }
 
       // Modal close triggers: X button, backdrop click, Escape key
       els.modalCloseBtn.addEventListener('click', closeModal);
@@ -1736,7 +1969,7 @@
         }
       });
 
-      // Random tool launcher (all 23 tools: 15 studio modes + 8 standalone modules)
+      // Random tool launcher (all 24 tools: 15 studio modes + 9 standalone modules)
       const EXTRA_URLS = [
         './party.html',
         './bracket.html',
@@ -1745,7 +1978,8 @@
         './weeks.html',
         './focus.html',
         './secret.html',
-        './sand.html'
+        './sand.html',
+        './tarot.html'
       ];
 
       els.randomModeBtn.addEventListener('click', () => {

@@ -283,6 +283,95 @@
     section[id] {
       scroll-margin-top: 84px;
     }
+
+    /* Secondary games CTA glow */
+    .btn-extras {
+      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease;
+      box-shadow: 0 10px 28px -8px rgba(14, 165, 233, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+    .btn-extras:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 34px -8px rgba(6, 182, 212, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+    .btn-extras:active {
+      transform: translateY(0);
+    }
+
+    /* Secret Overdrive skin + 0.4s glitch */
+    @keyframes overdrive-glitch {
+      0% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg) contrast(1); }
+      18% { transform: translate(-4px, 1px) skewX(-2deg); filter: hue-rotate(48deg) contrast(1.25) saturate(1.6); }
+      38% { transform: translate(4px, -2px) skewX(2.5deg); filter: hue-rotate(-36deg) contrast(1.35) saturate(1.8); }
+      62% { transform: translate(-3px, 2px) skewX(-1.5deg); filter: hue-rotate(70deg) contrast(1.2); }
+      82% { transform: translate(2px, -1px) skewX(1deg); filter: hue-rotate(-18deg) contrast(1.1); }
+      100% { transform: translate(0, 0) skewX(0deg); filter: none; }
+    }
+
+    body.overdrive-glitching {
+      animation: overdrive-glitch 0.4s steps(2, end) both;
+    }
+
+    body.overdrive .bg-orb-violet {
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.95), transparent 68%);
+      opacity: 0.46;
+    }
+
+    body.overdrive .bg-orb-cyan {
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.95), transparent 68%);
+      opacity: 0.48;
+    }
+
+    body.overdrive .bg-orb-magenta {
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.9), transparent 68%);
+      opacity: 0.42;
+    }
+
+    body.overdrive::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(34, 211, 238, 0.045) 0px,
+        rgba(34, 211, 238, 0.045) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      box-shadow: inset 0 0 90px rgba(236, 72, 153, 0.14);
+    }
+
+    body.overdrive .glass-card {
+      border-color: rgba(34, 211, 238, 0.2);
+      box-shadow: 0 0 24px -14px rgba(236, 72, 153, 0.35);
+    }
+
+    body.overdrive .btn-primary {
+      background: linear-gradient(135deg, #06b6d4 0%, #ec4899 52%, #a855f7 100%);
+      box-shadow: 0 10px 30px -6px rgba(34, 211, 238, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    body.overdrive #secretBadgeBtn {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(236, 72, 153, 0.22);
+      color: #67e8f9;
+      box-shadow: 0 0 16px -4px rgba(34, 211, 238, 0.65);
+    }
+
+    /* Secret toast */
+    .overdrive-toast {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .overdrive-toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
   </style>
 </head>
 <body class="min-h-screen selection:bg-fuchsia-500/30 selection:text-white">
@@ -298,15 +387,15 @@
   <header class="sticky top-0 z-40 sticky-header">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <!-- Brand -->
-      <a href="#top" class="flex items-center gap-2.5 min-w-0 group focus:outline-none">
-        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-violet-500/25 shrink-0 group-hover:scale-105 transition-transform">
-          <i data-lucide="sparkles" class="w-4.5 h-4.5 text-white"></i>
-        </span>
-        <div class="flex items-center gap-2 min-w-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="#top" class="flex items-center gap-2.5 min-w-0 group focus:outline-none">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-violet-500/25 shrink-0 group-hover:scale-105 transition-transform">
+            <i data-lucide="sparkles" class="w-4.5 h-4.5 text-white"></i>
+          </span>
           <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white truncate">VIBE LAB</span>
-          <span class="font-mono text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.12] text-cyan-200 shrink-0">408/∞?</span>
-        </div>
-      </a>
+        </a>
+        <button id="secretBadgeBtn" type="button" aria-label="408/∞?" class="font-mono text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.12] text-cyan-200 shrink-0 select-none cursor-pointer transition-colors focus:outline-none">408/∞?</button>
+      </div>
 
       <!-- Center Nav (md+) -->
       <nav aria-label="Навигация по разделам" class="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/[0.03] border border-white/[0.07]">
@@ -331,9 +420,9 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <!-- Left column -->
         <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-400/25 text-violet-200 font-mono text-[11px] sm:text-xs tracking-wide">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-400/25 text-violet-200 font-mono text-[10px] sm:text-xs tracking-wide">
             <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
-            <span>15 РЕЖИМОВ • 100% ЛОКАЛЬНО В БРАУЗЕРЕ</span>
+            <span>23 ИНСТРУМЕНТА • СТУДИЯ, ИГРЫ И ФИЗИКА • 100% ЛОКАЛЬНО</span>
           </div>
 
           <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[54px] leading-[1.06] tracking-tight text-white">
@@ -346,34 +435,39 @@
           </p>
 
           <!-- Action Buttons -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-            <a href="./studio.html" class="btn-primary inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold text-white">
-              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+          <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
+            <a href="./studio.html" class="btn-primary inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold text-white">
+              <i data-lucide="play" class="w-4 h-4 fill-current shrink-0"></i>
               <span>Запустить студию</span>
             </a>
-            <button id="randomModeBtn" type="button" class="glass-card glass-card-hover inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold text-zinc-100 cursor-pointer">
-              <i data-lucide="shuffle" class="w-4 h-4 text-cyan-300"></i>
-              <span>Случайный режим</span>
+            <a href="#extras" class="btn-extras inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 via-sky-500 to-indigo-500 text-sm sm:text-base font-semibold text-white">
+              <i data-lucide="gamepad-2" class="w-4 h-4 shrink-0"></i>
+              <span>Игры и залипалки</span>
+              <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-black/25 border border-white/25 leading-none">8</span>
+            </a>
+            <button id="randomModeBtn" type="button" class="glass-card glass-card-hover inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-2xl text-sm font-semibold text-zinc-100 cursor-pointer shrink-0">
+              <i data-lucide="shuffle" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+              <span>Случайное</span>
             </button>
           </div>
 
           <!-- 4 Compact Fact Badges -->
-          <div class="flex flex-wrap gap-2.5 pt-2">
-            <div class="glass-card rounded-xl px-3 py-2 flex items-center gap-2">
-              <i data-lucide="layers" class="w-4 h-4 text-violet-400 shrink-0"></i>
-              <span class="text-xs sm:text-[13px] font-medium text-zinc-200 whitespace-nowrap">21 инструмент</span>
+          <div class="flex flex-wrap xl:flex-nowrap gap-2 pt-2">
+            <div class="glass-card rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i>
+              <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">23 инструмента</span>
             </div>
-            <div class="glass-card rounded-xl px-3 py-2 flex items-center gap-2">
-              <i data-lucide="shield-check" class="w-4 h-4 text-cyan-400 shrink-0"></i>
-              <span class="text-xs sm:text-[13px] font-medium text-zinc-200 whitespace-nowrap">0 серверов</span>
+            <div class="glass-card rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+              <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">0 серверов</span>
             </div>
-            <div class="glass-card rounded-xl px-3 py-2 flex items-center gap-2">
-              <i data-lucide="file-output" class="w-4 h-4 text-fuchsia-400 shrink-0"></i>
-              <span class="text-xs sm:text-[13px] font-medium text-zinc-200 whitespace-nowrap">PNG / WebM / .html</span>
+            <div class="glass-card rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+              <i data-lucide="file-output" class="w-3.5 h-3.5 text-fuchsia-400 shrink-0"></i>
+              <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">PNG / WebM / .html</span>
             </div>
-            <div class="glass-card rounded-xl px-3 py-2 flex items-center gap-2">
-              <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-              <span class="text-xs sm:text-[13px] font-medium text-zinc-200 whitespace-nowrap">Работает как PWA</span>
+            <div class="glass-card rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+              <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">Работает как PWA</span>
             </div>
           </div>
         </div>
@@ -381,7 +475,7 @@
         <!-- Right column: Live Interactive 3D Holo Preview Card -->
         <div class="lg:col-span-5 flex justify-center lg:justify-end">
           <div class="holo-stage w-full max-w-[360px] sm:max-w-[390px]">
-            <div id="heroHoloCard" class="holo-card is-resting relative rounded-[28px] p-5 sm:p-6 border border-white/15 bg-gradient-to-br from-[#16192a]/95 via-[#10121e]/95 to-[#090b12]/95 shadow-2xl shadow-violet-950/60 select-none touch-none overflow-hidden">
+            <div id="heroHoloCard" class="holo-card is-resting relative rounded-[28px] p-5 sm:p-6 border border-white/15 bg-gradient-to-br from-[#16192a]/95 via-[#10121e]/95 to-[#090b12]/95 shadow-2xl shadow-violet-950/60 select-none touch-pan-y overflow-hidden">
               <div class="holo-foil"></div>
               <div class="holo-glare"></div>
               <div class="holo-scanlines"></div>
@@ -536,12 +630,12 @@
           <span class="font-mono text-xs uppercase tracking-widest text-fuchsia-300">За пределами фото и звука</span>
           <h2 class="font-display font-bold text-2xl sm:text-4xl text-white mt-1">Игры, физика и утилиты</h2>
         </div>
-        <p class="font-mono text-xs sm:text-sm text-zinc-400">6 отдельных модулей • для компании, залипания и фокуса</p>
+        <p class="font-mono text-xs sm:text-sm text-zinc-400">8 отдельных модулей • для компании, залипания и фокуса</p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- 1. Карманный ведущий -->
-        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div>
             <div class="flex items-center gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-fuchsia-500/15 border-fuchsia-400/30 text-fuchsia-300">
@@ -571,7 +665,7 @@
         </article>
 
         <!-- 2. Турнир «Что выбрать?» -->
-        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div>
             <div class="flex items-center gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-amber-500/15 border-amber-400/30 text-amber-300">
@@ -600,7 +694,7 @@
         </article>
 
         <!-- 3. Космо-песочница -->
-        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div>
             <div class="flex items-center gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-cyan-500/15 border-cyan-400/30 text-cyan-300">
@@ -629,7 +723,7 @@
         </article>
 
         <!-- 4. Физика ткани -->
-        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div>
             <div class="flex items-center gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-violet-500/15 border-violet-400/30 text-violet-300">
@@ -658,7 +752,7 @@
         </article>
 
         <!-- 5. Жизнь в неделях -->
-        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div>
             <div class="flex items-center gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-emerald-500/15 border-emerald-400/30 text-emerald-300">
@@ -687,7 +781,7 @@
         </article>
 
         <!-- 6. RPG-таймер фокуса -->
-        <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div>
             <div class="flex items-center gap-3 mb-3 min-w-0">
               <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-rose-500/15 border-rose-400/30 text-rose-300">
@@ -711,6 +805,64 @@
             <a href="./focus.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
               <span>Открыть</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-rose-300"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 7. Секретная записка -->
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3 mb-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-fuchsia-500/15 border-fuchsia-400/30 text-fuchsia-300">
+                <i data-lucide="lock-keyhole" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Секретная записка</h3>
+                <span class="font-mono text-[11px] text-zinc-400 block">Шифр и пранк</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-3.5">
+              Шифрует послание прямо в ссылку без сервера и ставит замок: убегающая кнопка, кликер или пароль. Кидай другу в ЛС.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-fuchsia-500/10 border-fuchsia-400/20 text-fuchsia-200">Шифр в ссылке</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-fuchsia-500/10 border-fuchsia-400/20 text-fuchsia-200">3 замка</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-fuchsia-500/10 border-fuchsia-400/20 text-fuchsia-200">Без сервера</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-white/[0.07]">
+            <a href="./secret.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Открыть</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-fuchsia-300"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 8. Песочница элементов -->
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3 mb-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 bg-amber-500/15 border-amber-400/30 text-amber-300">
+                <i data-lucide="flame" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug truncate">Песочница элементов</h3>
+                <span class="font-mono text-[11px] text-zinc-400 block">Физика и залипание</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-3.5">
+              Классический Falling Sand на 60 FPS: рисуй пальцем песок, воду, огонь, лаву, порох, дерево и кислоту с реальными взрывами и реакциями.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-amber-500/10 border-amber-400/20 text-amber-200">60 FPS</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-amber-500/10 border-amber-400/20 text-amber-200">Физика</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md border bg-amber-500/10 border-amber-400/20 text-amber-200">Взрывы</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-white/[0.07]">
+            <a href="./sand.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Открыть</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-amber-300"></i>
             </a>
           </div>
         </article>
@@ -1069,6 +1221,12 @@
         <span>Запустить режим</span>
       </a>
     </div>
+  </div>
+
+  <!-- Secret Overdrive Toast -->
+  <div id="overdriveToast" role="status" aria-live="polite" class="overdrive-toast fixed left-1/2 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-50 glass-card rounded-2xl px-4 py-2.5 border border-cyan-400/40 shadow-2xl shadow-cyan-500/20 flex items-center gap-2.5 max-w-[calc(100vw-2rem)]">
+    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+    <span id="overdriveToastText" class="font-mono text-xs sm:text-sm font-semibold text-cyan-100 whitespace-nowrap">408/∞? // OVERDRIVE АКТИВИРОВАН</span>
   </div>
 
   <script>
@@ -1578,11 +1736,75 @@
         }
       });
 
-      // Random mode launcher
+      // Random tool launcher (all 23 tools: 15 studio modes + 8 standalone modules)
+      const EXTRA_URLS = [
+        './party.html',
+        './bracket.html',
+        './gravity.html',
+        './cloth.html',
+        './weeks.html',
+        './focus.html',
+        './secret.html',
+        './sand.html'
+      ];
+
       els.randomModeBtn.addEventListener('click', () => {
-        const randomMode = MODES[Math.floor(Math.random() * MODES.length)];
-        window.location.href = `./studio.html#${randomMode.id}`;
+        const allUrls = [
+          ...MODES.map((m) => `./studio.html#${m.id}`),
+          ...EXTRA_URLS
+        ];
+        const randomUrl = allUrls[Math.floor(Math.random() * allUrls.length)];
+        window.location.href = randomUrl;
       });
+
+      // Secret 7-click Easter Egg on 408/∞? badge
+      const secretBadgeBtn = document.getElementById('secretBadgeBtn');
+      const overdriveToast = document.getElementById('overdriveToast');
+      const overdriveToastText = document.getElementById('overdriveToastText');
+      let secretClickCount = 0;
+      let secretResetTimer = null;
+      let toastHideTimer = null;
+      let glitchTimer = null;
+
+      function showOverdriveToast(message) {
+        if (!overdriveToast || !overdriveToastText) return;
+        overdriveToastText.textContent = message;
+        overdriveToast.classList.add('is-visible');
+        if (toastHideTimer) clearTimeout(toastHideTimer);
+        toastHideTimer = setTimeout(() => {
+          overdriveToast.classList.remove('is-visible');
+        }, 3000);
+      }
+
+      if (secretBadgeBtn) {
+        secretBadgeBtn.addEventListener('click', () => {
+          secretClickCount += 1;
+          if (secretResetTimer) clearTimeout(secretResetTimer);
+          secretResetTimer = setTimeout(() => {
+            secretClickCount = 0;
+          }, 2800);
+
+          if (secretClickCount >= 7) {
+            secretClickCount = 0;
+            clearTimeout(secretResetTimer);
+
+            document.body.classList.remove('overdrive-glitching');
+            void document.body.offsetWidth;
+            document.body.classList.add('overdrive-glitching');
+            if (glitchTimer) clearTimeout(glitchTimer);
+            glitchTimer = setTimeout(() => {
+              document.body.classList.remove('overdrive-glitching');
+            }, 400);
+
+            const isEnabled = document.body.classList.toggle('overdrive');
+            showOverdriveToast(
+              isEnabled
+                ? '408/∞? // OVERDRIVE АКТИВИРОВАН'
+                : '408/∞? // OVERDRIVE ОТКЛЮЧЁН'
+            );
+          }
+        });
+      }
 
       // FAQ Accordion
       els.faqItems.forEach((item) => {

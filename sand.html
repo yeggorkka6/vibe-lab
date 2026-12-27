@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SAND LAB — Falling Sand | VIBE LAB × 408/∞?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #05060a;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #sandCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+      cursor: crosshair;
+      background: #05060a;
+    }
+    .glass {
+      background: rgba(12, 14, 22, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .badge-408 {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.24), rgba(6, 182, 212, 0.2));
+      border: 1px solid rgba(139, 92, 246, 0.42);
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.18);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.14);
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #38bdf8;
+      border: 2px solid #05060a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #38bdf8;
+      border: 2px solid #05060a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+      cursor: pointer;
+    }
+    .el-pill {
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .el-pill:active {
+      transform: scale(0.95);
+    }
+    .el-pill[data-active="true"] {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: var(--pill-color, #38bdf8);
+      box-shadow: 0 0 14px color-mix(in srgb, var(--pill-color, #38bdf8) 40%, transparent);
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen Pixelated Cellular Automaton Canvas -->
+  <canvas id="sandCanvas"></canvas>
+
+  <!-- Top Collapsible Glass HUD -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col items-center px-2.5 pt-2.5 sm:px-4 sm:pt-3" style="padding-top: max(0.6rem, env(safe-area-inset-top));">
+    <div class="pointer-events-auto glass w-full max-w-4xl rounded-2xl px-2.5 py-2 sm:px-3.5 shadow-2xl shadow-black/50">
+      <!-- Row 1: Brand, Stats, Collapse Toggle -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <a href="./index.html" class="inline-flex min-h-[34px] items-center rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-violet-400/50 hover:bg-white/10 shrink-0">
+            ← Главная
+          </a>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="font-display text-sm font-bold tracking-wide text-white truncate">SAND LAB</span>
+            <span class="badge-408 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold text-violet-200 shrink-0">408/∞?</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Telemetry: Particles & FPS -->
+          <div class="flex items-center gap-2 rounded-xl border border-white/10 bg-black/35 px-2.5 py-1 font-mono text-[11px] text-slate-300">
+            <span class="flex items-center gap-1" title="Активные частицы">
+              <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+              <span id="particleCount">0</span>
+            </span>
+            <span class="text-slate-600">|</span>
+            <span id="fpsCounter" class="text-emerald-300">60 FPS</span>
+          </div>
+
+          <button id="toggleHudBtn" type="button" class="inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition hover:border-cyan-400/40 hover:text-white" title="Свернуть / развернуть панель" aria-label="Свернуть панель">
+            <i id="toggleHudIcon" data-lucide="chevron-up" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Collapsible Controls & Presets -->
+      <div id="hudControls" class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-2">
+        <!-- Brush Size & Playback -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5">
+            <span class="font-mono text-[10px] uppercase text-slate-400">Кисть</span>
+            <input id="brushSlider" type="range" min="1" max="12" value="4" class="w-20 sm:w-24" aria-label="Размер кисти" />
+            <span id="brushValue" class="w-4 text-right font-mono text-xs font-bold text-cyan-300">4</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="pauseBtn" type="button" class="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:bg-white/10">
+              <i data-lucide="pause" class="h-3.5 w-3.5 text-cyan-300"></i>
+              <span class="hidden xs:inline sm:inline">Пауза</span>
+            </button>
+            <button id="clearBtn" type="button" class="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-rose-200" title="Очистить холст">
+              <i data-lucide="trash-2" class="h-3.5 w-3.5 text-rose-400"></i>
+              <span class="hidden sm:inline">Очистить</span>
+            </button>
+            <button id="pngBtn" type="button" class="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-violet-400/50 hover:bg-violet-500/15" title="Сохранить PNG">
+              <i data-lucide="camera" class="h-3.5 w-3.5 text-violet-300"></i>
+              <span class="hidden sm:inline">PNG</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Ready Presets -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" data-preset="volcano" class="preset-btn inline-flex min-h-[32px] items-center gap-1 rounded-xl border border-orange-500/30 bg-orange-500/10 px-2.5 py-1 text-xs font-medium text-orange-200 transition hover:border-orange-400/60 hover:bg-orange-500/20 shrink-0">
+            <i data-lucide="flame" class="h-3.5 w-3.5 text-orange-400"></i>
+            <span>Вулкан</span>
+          </button>
+          <button type="button" data-preset="fuse" class="preset-btn inline-flex min-h-[32px] items-center gap-1 rounded-xl border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-xs font-medium text-amber-200 transition hover:border-amber-400/60 hover:bg-amber-400/20 shrink-0">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5 text-amber-300"></i>
+            <span>Пороховая цепь</span>
+          </button>
+          <button type="button" data-preset="acid" class="preset-btn inline-flex min-h-[32px] items-center gap-1 rounded-xl border border-lime-400/30 bg-lime-400/10 px-2.5 py-1 text-xs font-medium text-lime-200 transition hover:border-lime-400/60 hover:bg-lime-400/20 shrink-0">
+            <i data-lucide="flask-conical" class="h-3.5 w-3.5 text-lime-400"></i>
+            <span>Кислотный тест</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Element Palette Dock -->
+  <div class="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-2.5 pb-2.5 sm:px-4 sm:pb-3.5" style="padding-bottom: max(0.65rem, env(safe-area-inset-bottom));">
+    <div class="pointer-events-auto glass w-full max-w-4xl rounded-2xl p-2 shadow-2xl shadow-black/60">
+      <div id="paletteDock" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap sm:justify-center">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed left-1/2 top-20 z-40 -translate-x-1/2 -translate-y-3 opacity-0 transition-all duration-200">
+    <div class="glass rounded-xl px-3.5 py-1.5 font-mono text-xs text-cyan-200 shadow-lg">
+      <span id="toastText">Сцена загружена</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Element Constants ----------
+      const EMPTY = 0;
+      const SAND = 1;
+      const WATER = 2;
+      const FIRE = 3;
+      const LAVA = 4;
+      const GUNPOWDER = 5;
+      const WOOD = 6;
+      const ACID = 7;
+      const STONE = 8;
+      // Auto-generated elements (no brush buttons)
+      const STEAM = 10;
+      const SMOKE = 11;
+      const FIZZ = 12;
+
+      const PALETTE_ITEMS = [
+        { id: SAND, name: 'Песок', color: '#eab308', dot: '#facc15' },
+        { id: WATER, name: 'Вода', color: '#38bdf8', dot: '#38bdf8' },
+        { id: FIRE, name: 'Огонь', color: '#f97316', dot: '#fb923c' },
+        { id: LAVA, name: 'Лава', color: '#ef4444', dot: '#f43f5e' },
+        { id: GUNPOWDER, name: 'Порох', color: '#94a3b8', dot: '#64748b' },
+        { id: WOOD, name: 'Дерево', color: '#b45309', dot: '#a16207' },
+        { id: ACID, name: 'Кислота', color: '#84cc16', dot: '#a3e635' },
+        { id: STONE, name: 'Камень', color: '#cbd5e1', dot: '#64748b' },
+        { id: EMPTY, name: 'Ластик', color: '#f472b6', dot: '#1e293b', isEraser: true },
+      ];
+
+      // Little-endian ABGR pack for Uint32Array ImageData
+      function packRGBA(r, g, b, a = 255) {
+        return ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
+      }
+
+      const BG_COLOR = packRGBA(5, 6, 10, 255);
+
+      function makeElementColor(el, x = 0, y = 0) {
+        const j = (Math.random() - 0.5);
+        switch (el) {
+          case SAND: {
+            const v = Math.floor(j * 30);
+            return packRGBA(232 + v, 186 + v, 76 + Math.floor(v * 0.6));
+          }
+          case WATER: {
+            const v = Math.floor(j * 18);
+            return packRGBA(36 + v, 152 + v, 238 + Math.floor(j * 12));
+          }
+          case FIRE: {
+            const pick = Math.random();
+            if (pick > 0.6) return packRGBA(255, 230, 95);
+            if (pick > 0.25) return packRGBA(255, 140, 32);
+            return packRGBA(235, 58, 28);
+          }
+          case LAVA: {
+            const pick = Math.random();
+            if (pick > 0.72) return packRGBA(255, 172, 42);
+            if (pick > 0.3) return packRGBA(242, 74, 24);
+            return packRGBA(198, 34, 22);
+          }
+          case GUNPOWDER: {
+            const v = Math.floor(j * 26);
+            return packRGBA(72 + v, 76 + v, 88 + v);
+          }
+          case WOOD: {
+            // Subtle horizontal grain bands
+            const grain = Math.sin(y * 0.65 + Math.sin(x * 0.14) * 1.4) * 14 + j * 12;
+            const r = Math.max(60, Math.min(165, Math.floor(118 + grain)));
+            const g = Math.max(38, Math.min(115, Math.floor(74 + grain * 0.65)));
+            const b = Math.max(18, Math.min(70, Math.floor(40 + grain * 0.4)));
+            return packRGBA(r, g, b);
+          }
+          case ACID: {
+            const v = Math.floor(j * 28);
+            return packRGBA(120 + v, 242 + Math.floor(j * 14), 38 + Math.floor(j * 18));
+          }
+          case STONE: {
+            const v = Math.floor(j * 32) + (((x ^ y) & 3) === 0 ? 10 : 0);
+            return packRGBA(104 + v, 112 + v, 128 + v);
+          }
+          case STEAM: {
+            const v = Math.floor(j * 20);
+            return packRGBA(196 + v, 214 + v, 232 + v);
+          }
+          case SMOKE: {
+            const v = Math.floor(j * 18);
+            return packRGBA(72 + v, 76 + v, 86 + v);
+          }
+          case FIZZ: {
+            return packRGBA(186, 255, 102);
+          }
+          default:
+            return BG_COLOR;
+        }
+      }
+
+      // ---------- Grid & Canvas State ----------
+      const canvas = document.getElementById('sandCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      let W = 200;
+      let H = 140;
+      let SIZE = W * H;
+
+      let grid = new Uint8Array(SIZE);
+      let colorArr = new Uint32Array(SIZE);
+      let life = new Uint8Array(SIZE);
+      let stepFlag = new Uint8Array(SIZE);
+
+      let imgData = null;
+      let buf32 = null;
+
+      let tick = 0;
+      let stepToken = 1;
+      let paused = false;
+      let selectedElement = SAND;
+      let brushSize = 4;
+      let activeParticles = 0;
+
+      // ---------- DOM Elements ----------
+      const els = {
+        particleCount: document.getElementById('particleCount'),
+        fpsCounter: document.getElementById('fpsCounter'),
+        toggleHudBtn: document.getElementById('toggleHudBtn'),
+        toggleHudIcon: document.getElementById('toggleHudIcon'),
+        hudControls: document.getElementById('hudControls'),
+        brushSlider: document.getElementById('brushSlider'),
+        brushValue: document.getElementById('brushValue'),
+        pauseBtn: document.getElementById('pauseBtn'),
+        clearBtn: document.getElementById('clearBtn'),
+        pngBtn: document.getElementById('pngBtn'),
+        paletteDock: document.getElementById('paletteDock'),
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText'),
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toastText.textContent = msg;
+        els.toast.classList.remove('opacity-0', '-translate-y-3');
+        els.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('opacity-0', '-translate-y-3');
+          els.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 1800);
+      }
+
+      // ---------- Grid Allocation & Resize ----------
+      function initGrid(preserve = false) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const targetW = vw < 520 ? 180 : vw < 900 ? 200 : 220;
+        const targetH = Math.max(100, Math.round(targetW * (vh / Math.max(1, vw))));
+
+        const oldW = W;
+        const oldH = H;
+        const oldGrid = grid;
+        const oldColor = colorArr;
+        const oldLife = life;
+
+        W = targetW;
+        H = targetH;
+        SIZE = W * H;
+
+        canvas.width = W;
+        canvas.height = H;
+        imgData = ctx.createImageData(W, H);
+        buf32 = new Uint32Array(imgData.data.buffer);
+
+        grid = new Uint8Array(SIZE);
+        colorArr = new Uint32Array(SIZE);
+        life = new Uint8Array(SIZE);
+        stepFlag = new Uint8Array(SIZE);
+
+        colorArr.fill(BG_COLOR);
+
+        if (preserve && oldGrid && oldW && oldH) {
+          const copyW = Math.min(oldW, W);
+          const copyH = Math.min(oldH, H);
+          const offX = Math.floor((W - copyW) / 2);
+          const offY = H - copyH;
+          const srcY0 = oldH - copyH;
+          for (let y = 0; y < copyH; y++) {
+            for (let x = 0; x < copyW; x++) {
+              const sIdx = (srcY0 + y) * oldW + x;
+              const dIdx = (offY + y) * W + (offX + x);
+              grid[dIdx] = oldGrid[sIdx];
+              colorArr[dIdx] = oldColor[sIdx];
+              life[dIdx] = oldLife[sIdx];
+            }
+          }
+        }
+      }
+
+      function clearGrid() {
+        grid.fill(EMPTY);
+        colorArr.fill(BG_COLOR);
+        life.fill(0);
+        stepFlag.fill(0);
+      }
+
+      // ---------- Cell Helpers ----------
+      function setCell(x, y, el, customLife = 0) {
+        if (x < 0 || x >= W || y < 0 || y >= H) return;
+        const idx = y * W + x;
+        grid[idx] = el;
+        if (el === EMPTY) {
+          colorArr[idx] = BG_COLOR;
+          life[idx] = 0;
+        } else {
+          colorArr[idx] = makeElementColor(el, x, y);
+          if (customLife > 0) {
+            life[idx] = customLife;
+          } else if (el === FIRE) {
+            life[idx] = 20 + Math.floor(Math.random() * 26);
+          } else if (el === STEAM) {
+            life[idx] = 45 + Math.floor(Math.random() * 55);
+          } else if (el === SMOKE) {
+            life[idx] = 35 + Math.floor(Math.random() * 45);
+          } else if (el === FIZZ) {
+            life[idx] = 10 + Math.floor(Math.random() * 14);
+          } else {
+            life[idx] = 0;
+          }
+        }
+        stepFlag[idx] = stepToken;
+      }
+
+      function moveCell(fromIdx, toIdx) {
+        grid[toIdx] = grid[fromIdx];
+        colorArr[toIdx] = colorArr[fromIdx];
+        life[toIdx] = life[fromIdx];
+        stepFlag[toIdx] = stepToken;
+
+        grid[fromIdx] = EMPTY;
+        colorArr[fromIdx] = BG_COLOR;
+        life[fromIdx] = 0;
+        stepFlag[fromIdx] = stepToken;
+      }
+
+      function swapCells(idxA, idxB) {
+        const tg = grid[idxA];
+        const tc = colorArr[idxA];
+        const tl = life[idxA];
+
+        grid[idxA] = grid[idxB];
+        colorArr[idxA] = colorArr[idxB];
+        life[idxA] = life[idxB];
+        stepFlag[idxA] = stepToken;
+
+        grid[idxB] = tg;
+        colorArr[idxB] = tc;
+        life[idxB] = tl;
+        stepFlag[idxB] = stepToken;
+      }
+
+      // ---------- Explosion (Chain Reaction for Gunpowder) ----------
+      function explode(cx, cy, radius = 8) {
+        const r2 = radius * radius;
+        for (let dy = -radius; dy <= radius; dy++) {
+          const ny = cy + dy;
+          if (ny < 0 || ny >= H) continue;
+          for (let dx = -radius; dx <= radius; dx++) {
+            const nx = cx + dx;
+            if (nx < 0 || nx >= W) continue;
+            const d2 = dx * dx + dy * dy;
+            if (d2 > r2) continue;
+
+            const idx = ny * W + nx;
+            const target = grid[idx];
+
+            // Stone survives outer blast, cracks only in inner core
+            if (target === STONE && d2 > r2 * 0.28) continue;
+
+            // Chain-detonate nearby gunpowder slightly delayed via fire
+            if (target === GUNPOWDER && d2 > 4 && Math.random() < 0.45) {
+              setCell(nx, ny, FIRE, 28 + Math.floor(Math.random() * 16));
+              continue;
+            }
+
+            const roll = Math.random();
+            if (d2 < r2 * 0.42) {
+              setCell(nx, ny, roll < 0.72 ? FIRE : SMOKE, 22 + Math.floor(Math.random() * 24));
+            } else if (roll < 0.45) {
+              setCell(nx, ny, FIRE, 14 + Math.floor(Math.random() * 16));
+            } else if (roll < 0.72) {
+              setCell(nx, ny, SMOKE, 30 + Math.floor(Math.random() * 35));
+            } else {
+              setCell(nx, ny, EMPTY);
+            }
+          }
+        }
+      }
+
+      // ---------- Cellular Automaton Step ----------
+      const DIRS4 = [
+        [0, -1],
+        [0, 1],
+        [-1, 0],
+        [1, 0],
+      ];
+
+      function stepPhysics() {
+        tick++;
+        stepToken = (stepToken + 1) & 255;
+        if (stepToken === 0) {
+          stepFlag.fill(0);
+          stepToken = 1;
+        }
+
+        const leftToRight = (tick & 1) === 0;
+        let count = 0;
+
+        // Bottom-to-top scan for falling materials
+        for (let y = H - 1; y >= 0; y--) {
+          const rowOff = y * W;
+          for (let xi = 0; xi < W; xi++) {
+            const x = leftToRight ? xi : W - 1 - xi;
+            const idx = rowOff + x;
+            const el = grid[idx];
+            if (el === EMPTY) continue;
+            count++;
+            if (stepFlag[idx] === stepToken) continue;
+
+            // ---- SAND & GUNPOWDER ----
+            if (el === SAND || el === GUNPOWDER) {
+              if (y + 1 < H) {
+                const below = idx + W;
+                const bEl = grid[below];
+                if (bEl === EMPTY || bEl === STEAM || bEl === SMOKE || bEl === FIZZ) {
+                  moveCell(idx, below);
+                  continue;
+                }
+                if (bEl === WATER || bEl === ACID) {
+                  if (Math.random() < 0.65) {
+                    swapCells(idx, below);
+                    continue;
+                  }
+                }
+                const dir = Math.random() < 0.5 ? -1 : 1;
+                const d1x = x + dir;
+                const d2x = x - dir;
+                let moved = false;
+                if (d1x >= 0 && d1x < W) {
+                  const d1 = below + dir;
+                  const t1 = grid[d1];
+                  if (t1 === EMPTY || t1 === STEAM || t1 === SMOKE || t1 === FIZZ) {
+                    moveCell(idx, d1);
+                    moved = true;
+                  } else if ((t1 === WATER || t1 === ACID) && Math.random() < 0.45) {
+                    swapCells(idx, d1);
+                    moved = true;
+                  }
+                }
+                if (!moved && d2x >= 0 && d2x < W) {
+                  const d2 = below - dir;
+                  const t2 = grid[d2];
+                  if (t2 === EMPTY || t2 === STEAM || t2 === SMOKE || t2 === FIZZ) {
+                    moveCell(idx, d2);
+                  } else if ((t2 === WATER || t2 === ACID) && Math.random() < 0.45) {
+                    swapCells(idx, d2);
+                  }
+                }
+              }
+              continue;
+            }
+
+            // ---- WATER ----
+            if (el === WATER) {
+              // Check reactions with Fire & Lava
+              let reacted = false;
+              for (let d = 0; d < 4; d++) {
+                const nx = x + DIRS4[d][0];
+                const ny = y + DIRS4[d][1];
+                if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+                const nIdx = ny * W + nx;
+                const nEl = grid[nIdx];
+                if (nEl === FIRE) {
+                  setCell(nx, ny, STEAM);
+                  setCell(x, y, STEAM);
+                  reacted = true;
+                  break;
+                } else if (nEl === LAVA) {
+                  setCell(nx, ny, STONE);
+                  setCell(x, y, STEAM);
+                  if (y > 0 && grid[idx - W] === EMPTY) setCell(x, y - 1, STEAM);
+                  reacted = true;
+                  break;
+                }
+              }
+              if (reacted) continue;
+
+              // Subtle shimmer
+              if (Math.random() < 0.03) {
+                colorArr[idx] = makeElementColor(WATER, x, y);
+              }
+
+              // Down
+              if (y + 1 < H) {
+                const below = idx + W;
+                const bEl = grid[below];
+                if (bEl === EMPTY || bEl === STEAM || bEl === SMOKE || bEl === FIZZ) {
+                  moveCell(idx, below);
+                  continue;
+                }
+                const dir = Math.random() < 0.5 ? -1 : 1;
+                if (x + dir >= 0 && x + dir < W && grid[below + dir] === EMPTY) {
+                  moveCell(idx, below + dir);
+                  continue;
+                }
+                if (x - dir >= 0 && x - dir < W && grid[below - dir] === EMPTY) {
+                  moveCell(idx, below - dir);
+                  continue;
+                }
+              }
+              // Sideways dispersion
+              const dir = Math.random() < 0.5 ? -1 : 1;
+              let targetX = x;
+              for (let s = 1; s <= 4; s++) {
+                const nx = x + dir * s;
+                if (nx < 0 || nx >= W) break;
+                const tEl = grid[rowOff + nx];
+                if (tEl === EMPTY) {
+                  targetX = nx;
+                } else {
+                  break;
+                }
+              }
+              if (targetX !== x) {
+                moveCell(idx, rowOff + targetX);
+              } else {
+                const nx = x - dir;
+                if (nx >= 0 && nx < W && grid[rowOff + nx] === EMPTY) {
+                  moveCell(idx, rowOff + nx);
+                }
+              }
+              continue;
+            }
+
+            // ---- ACID ----
+            if (el === ACID) {
+              // Dissolve Wood, Sand, Stone, Gunpowder
+              let dissolved = false;
+              for (let d = 0; d < 4; d++) {
+                const nx = x + DIRS4[d][0];
+                const ny = y + DIRS4[d][1];
+                if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+                const nIdx = ny * W + nx;
+                const nEl = grid[nIdx];
+                let chance = 0;
+                if (nEl === WOOD || nEl === GUNPOWDER) chance = 0.22;
+                else if (nEl === SAND) chance = 0.16;
+                else if (nEl === STONE) chance = 0.055;
+                if (chance > 0 && Math.random() < chance) {
+                  setCell(nx, ny, Math.random() < 0.45 ? FIZZ : EMPTY);
+                  // Consume acid with green fizz
+                  setCell(x, y, Math.random() < 0.5 ? FIZZ : EMPTY);
+                  dissolved = true;
+                  break;
+                }
+              }
+              if (dissolved) continue;
+
+              if (Math.random() < 0.08) {
+                colorArr[idx] = makeElementColor(ACID, x, y);
+              }
+
+              if (y + 1 < H) {
+                const below = idx + W;
+                const bEl = grid[below];
+                if (bEl === EMPTY || bEl === STEAM || bEl === SMOKE || bEl === FIZZ) {
+                  moveCell(idx, below);
+                  continue;
+                }
+                const dir = Math.random() < 0.5 ? -1 : 1;
+                if (x + dir >= 0 && x + dir < W && grid[below + dir] === EMPTY) {
+                  moveCell(idx, below + dir);
+                  continue;
+                }
+                if (x - dir >= 0 && x - dir < W && grid[below - dir] === EMPTY) {
+                  moveCell(idx, below - dir);
+                  continue;
+                }
+              }
+              const dir = Math.random() < 0.5 ? -1 : 1;
+              let targetX = x;
+              for (let s = 1; s <= 3; s++) {
+                const nx = x + dir * s;
+                if (nx < 0 || nx >= W) break;
+                if (grid[rowOff + nx] === EMPTY) targetX = nx;
+                else break;
+              }
+              if (targetX !== x) {
+                moveCell(idx, rowOff + targetX);
+              } else if (x - dir >= 0 && x - dir < W && grid[rowOff + x - dir] === EMPTY) {
+                moveCell(idx, rowOff + x - dir);
+              }
+              continue;
+            }
+
+            // ---- LAVA ----
+            if (el === LAVA) {
+              // Flickering glow
+              if (Math.random() < 0.1) {
+                colorArr[idx] = makeElementColor(LAVA, x, y);
+              }
+
+              let reacted = false;
+              for (let d = 0; d < 4; d++) {
+                const nx = x + DIRS4[d][0];
+                const ny = y + DIRS4[d][1];
+                if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+                const nIdx = ny * W + nx;
+                const nEl = grid[nIdx];
+                if (nEl === WATER) {
+                  setCell(x, y, STONE);
+                  setCell(nx, ny, STEAM);
+                  reacted = true;
+                  break;
+                } else if (nEl === GUNPOWDER) {
+                  explode(nx, ny, 9);
+                  reacted = true;
+                  break;
+                } else if (nEl === WOOD && life[nIdx] === 0 && Math.random() < 0.14) {
+                  life[nIdx] = 35 + Math.floor(Math.random() * 35);
+                }
+              }
+              if (reacted) continue;
+
+              // Occasional rising fire spark on lava surface
+              if (y > 0 && grid[idx - W] === EMPTY && Math.random() < 0.015) {
+                setCell(x, y - 1, FIRE, 14 + Math.floor(Math.random() * 14));
+              }
+
+              // Slow viscous flow
+              if ((tick & 1) === 0) {
+                if (y + 1 < H) {
+                  const below = idx + W;
+                  const bEl = grid[below];
+                  if (bEl === EMPTY || bEl === FIRE || bEl === SMOKE || bEl === STEAM) {
+                    moveCell(idx, below);
+                    continue;
+                  }
+                  const dir = Math.random() < 0.5 ? -1 : 1;
+                  if (x + dir >= 0 && x + dir < W && grid[below + dir] === EMPTY) {
+                    moveCell(idx, below + dir);
+                    continue;
+                  }
+                  if (x - dir >= 0 && x - dir < W && grid[below - dir] === EMPTY) {
+                    moveCell(idx, below - dir);
+                    continue;
+                  }
+                }
+                if (Math.random() < 0.45) {
+                  const dir = Math.random() < 0.5 ? -1 : 1;
+                  const nx = x + dir;
+                  if (nx >= 0 && nx < W && grid[rowOff + nx] === EMPTY) {
+                    moveCell(idx, rowOff + nx);
+                  }
+                }
+              }
+              continue;
+            }
+
+            // ---- WOOD (burning state via life > 0) ----
+            if (el === WOOD) {
+              if (life[idx] > 0) {
+                life[idx]--;
+                // Glowing ember tint
+                colorArr[idx] =
+                  Math.random() < 0.55
+                    ? packRGBA(235, 92 + Math.floor(Math.random() * 60), 22)
+                    : packRGBA(120, 44, 18);
+
+                // Spawn flame above
+                if (y > 0 && grid[idx - W] === EMPTY && Math.random() < 0.25) {
+                  setCell(x, y - 1, FIRE, 16 + Math.floor(Math.random() * 18));
+                }
+
+                // Spread burn to adjacent wood or detonate gunpowder
+                for (let d = 0; d < 4; d++) {
+                  const nx = x + DIRS4[d][0];
+                  const ny = y + DIRS4[d][1];
+                  if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+                  const nIdx = ny * W + nx;
+                  const nEl = grid[nIdx];
+                  if (nEl === WATER) {
+                    life[idx] = 0;
+                    colorArr[idx] = makeElementColor(WOOD, x, y);
+                    setCell(nx, ny, STEAM);
+                    break;
+                  } else if (nEl === WOOD && life[nIdx] === 0 && Math.random() < 0.045) {
+                    life[nIdx] = 45 + Math.floor(Math.random() * 45);
+                  } else if (nEl === GUNPOWDER) {
+                    explode(nx, ny, 9);
+                    break;
+                  }
+                }
+
+                if (life[idx] === 0 && grid[idx] === WOOD) {
+                  setCell(x, y, Math.random() < 0.5 ? FIRE : SMOKE, 18);
+                }
+              }
+              continue;
+            }
+
+            // ---- FIRE ----
+            if (el === FIRE) {
+              if (life[idx] <= 1) {
+                setCell(x, y, Math.random() < 0.35 ? SMOKE : EMPTY);
+                continue;
+              }
+              life[idx]--;
+              // Color shifts from yellow -> orange -> red as life decays
+              const lv = life[idx];
+              if (lv > 24) colorArr[idx] = packRGBA(255, 232, 92);
+              else if (lv > 12) colorArr[idx] = packRGBA(255, 134, 30);
+              else colorArr[idx] = packRGBA(215, 48, 22);
+
+              // Ignite wood / detonate gunpowder / extinguish by water
+              let detonated = false;
+              for (let d = 0; d < 4; d++) {
+                const nx = x + DIRS4[d][0];
+                const ny = y + DIRS4[d][1];
+                if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+                const nIdx = ny * W + nx;
+                const nEl = grid[nIdx];
+                if (nEl === GUNPOWDER) {
+                  explode(nx, ny, 9);
+                  detonated = true;
+                  break;
+                } else if (nEl === WOOD && life[nIdx] === 0 && Math.random() < 0.1) {
+                  life[nIdx] = 45 + Math.floor(Math.random() * 45);
+                } else if (nEl === WATER) {
+                  setCell(x, y, STEAM);
+                  setCell(nx, ny, STEAM);
+                  detonated = true;
+                  break;
+                }
+              }
+              if (detonated) continue;
+
+              // Rise upward with flutter
+              if (y > 0) {
+                const dx = Math.floor(Math.random() * 3) - 1;
+                const nx = x + dx;
+                const ny = y - 1;
+                if (nx >= 0 && nx < W) {
+                  const tIdx = ny * W + nx;
+                  if (grid[tIdx] === EMPTY || grid[tIdx] === SMOKE) {
+                    moveCell(idx, tIdx);
+                    continue;
+                  }
+                }
+                if (grid[idx - W] === EMPTY) {
+                  moveCell(idx, idx - W);
+                }
+              }
+              continue;
+            }
+
+            // ---- STEAM / SMOKE / FIZZ (Gases) ----
+            if (el === STEAM || el === SMOKE || el === FIZZ) {
+              if (life[idx] <= 1) {
+                setCell(x, y, EMPTY);
+                continue;
+              }
+              life[idx]--;
+
+              const riseProb = el === FIZZ ? 0.9 : el === STEAM ? 0.72 : 0.55;
+              if (y > 0 && Math.random() < riseProb) {
+                const dx = Math.floor(Math.random() * 3) - 1;
+                const nx = x + dx;
+                const ny = y - 1;
+                if (nx >= 0 && nx < W && grid[ny * W + nx] === EMPTY) {
+                  moveCell(idx, ny * W + nx);
+                  continue;
+                }
+                if (grid[idx - W] === EMPTY) {
+                  moveCell(idx, idx - W);
+                  continue;
+                }
+              }
+              // Gentle drift sideways
+              if (Math.random() < 0.5) {
+                const dir = Math.random() < 0.5 ? -1 : 1;
+                const nx = x + dir;
+                if (nx >= 0 && nx < W && grid[rowOff + nx] === EMPTY) {
+                  moveCell(idx, rowOff + nx);
+                }
+              }
+            }
+          }
+        }
+
+        activeParticles = count;
+      }
+
+      // ---------- Render Direct via Uint32Array ----------
+      function renderFrame() {
+        buf32.set(colorArr);
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      // ---------- Brush Drawing + Bresenham Interpolation ----------
+      let isDrawing = false;
+      let lastGX = -1;
+      let lastGY = -1;
+
+      function clientToGrid(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const gx = Math.floor(((clientX - rect.left) / rect.width) * W);
+        const gy = Math.floor(((clientY - rect.top) / rect.height) * H);
+        return [
+          Math.max(0, Math.min(W - 1, gx)),
+          Math.max(0, Math.min(H - 1, gy)),
+        ];
+      }
+
+      function paintCircle(cx, cy) {
+        const r = brushSize;
+        const r2 = r * r;
+        const isSolid =
+          selectedElement === WOOD ||
+          selectedElement === STONE ||
+          selectedElement === EMPTY;
+        const density = isSolid ? 1 : selectedElement === FIRE ? 0.65 : 0.72;
+
+        if (r <= 1) {
+          if (selectedElement === EMPTY || grid[cy * W + cx] === EMPTY || isSolid) {
+            setCell(cx, cy, selectedElement);
+          }
+          return;
+        }
+
+        for (let dy = -r; dy <= r; dy++) {
+          const ny = cy + dy;
+          if (ny < 0 || ny >= H) continue;
+          for (let dx = -r; dx <= r; dx++) {
+            const nx = cx + dx;
+            if (nx < 0 || nx >= W) continue;
+            if (dx * dx + dy * dy > r2) continue;
+            if (density < 1 && Math.random() > density) continue;
+
+            const idx = ny * W + nx;
+            if (selectedElement === EMPTY) {
+              setCell(nx, ny, EMPTY);
+            } else if (isSolid || grid[idx] === EMPTY || grid[idx] === STEAM || grid[idx] === SMOKE) {
+              setCell(nx, ny, selectedElement);
+            }
+          }
+        }
+      }
+
+      function paintLine(x0, y0, x1, y1) {
+        let dx = Math.abs(x1 - x0);
+        let dy = Math.abs(y1 - y0);
+        let sx = x0 < x1 ? 1 : -1;
+        let sy = y0 < y1 ? 1 : -1;
+        let err = dx - dy;
+
+        while (true) {
+          paintCircle(x0, y0);
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = err * 2;
+          if (e2 > -dy) {
+            err -= dy;
+            x0 += sx;
+          }
+          if (e2 < dx) {
+            err += dx;
+            y0 += sy;
+          }
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        isDrawing = true;
+        const [gx, gy] = clientToGrid(e.clientX, e.clientY);
+        lastGX = gx;
+        lastGY = gy;
+        paintCircle(gx, gy);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const [gx, gy] = clientToGrid(e.clientX, e.clientY);
+        if (lastGX >= 0 && lastGY >= 0) {
+          paintLine(lastGX, lastGY, gx, gy);
+        } else {
+          paintCircle(gx, gy);
+        }
+        lastGX = gx;
+        lastGY = gy;
+      });
+
+      function endPointer() {
+        isDrawing = false;
+        lastGX = -1;
+        lastGY = -1;
+      }
+
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // ---------- 3 Built-in Preset Scenes ----------
+      function fillRectCells(x0, y0, x1, y1, el) {
+        const minX = Math.max(0, Math.floor(Math.min(x0, x1)));
+        const maxX = Math.min(W - 1, Math.floor(Math.max(x0, x1)));
+        const minY = Math.max(0, Math.floor(Math.min(y0, y1)));
+        const maxY = Math.min(H - 1, Math.floor(Math.max(y0, y1)));
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            setCell(x, y, el);
+          }
+        }
+      }
+
+      function loadPreset(name) {
+        clearGrid();
+        const floorY = H - Math.max(14, Math.floor(H * 0.14));
+
+        if (name === 'volcano') {
+          // Stone volcano cone with deep crater
+          const cx = Math.floor(W * 0.5);
+          const baseHalf = Math.floor(W * 0.34);
+          const topHalf = Math.floor(W * 0.1);
+          const topY = Math.floor(H * 0.42);
+          const craterBottom = Math.floor(H * 0.68);
+
+          for (let y = topY; y <= floorY; y++) {
+            const p = (y - topY) / Math.max(1, floorY - topY);
+            const half = Math.floor(topHalf + p * (baseHalf - topHalf));
+            for (let x = cx - half; x <= cx + half; x++) {
+              setCell(x, y, STONE);
+            }
+          }
+          // Carve crater & fill with lava
+          for (let y = topY; y <= craterBottom; y++) {
+            const p = (y - topY) / Math.max(1, craterBottom - topY);
+            const innerHalf = Math.floor(topHalf * 0.72 * (1 - p * 0.45));
+            for (let x = cx - innerHalf; x <= cx + innerHalf; x++) {
+              setCell(x, y, y > topY + 3 ? LAVA : EMPTY);
+            }
+          }
+          // Floor slab
+          fillRectCells(0, floorY, W - 1, floorY + 2, STONE);
+          // Rain cloud of water above the crater
+          for (let y = Math.floor(H * 0.18); y < Math.floor(H * 0.28); y++) {
+            for (let x = cx - Math.floor(W * 0.22); x <= cx + Math.floor(W * 0.22); x++) {
+              if (Math.random() < 0.34) setCell(x, y, WATER);
+            }
+          }
+          // Some sand dunes at base
+          for (let x = Math.floor(W * 0.08); x < cx - baseHalf + 6; x++) {
+            for (let y = floorY - 8; y < floorY; y++) {
+              if (Math.random() < 0.5) setCell(x, y, SAND);
+            }
+          }
+          showToast('Сцена: Вулкан');
+        } else if (name === 'fuse') {
+          // Multi-tier wooden shelves + gunpowder fuse + powder magazine + spark
+          const shelf1Y = Math.floor(H * 0.36);
+          const shelf2Y = Math.floor(H * 0.54);
+          const shelf3Y = Math.floor(H * 0.74);
+
+          // Top shelf (left to right-mid)
+          fillRectCells(W * 0.12, shelf1Y, W * 0.68, shelf1Y + 3, WOOD);
+          // Powder trail on top shelf
+          fillRectCells(W * 0.16, shelf1Y - 3, W * 0.65, shelf1Y - 1, GUNPOWDER);
+
+          // Middle shelf (right-ish to left-mid)
+          fillRectCells(W * 0.3, shelf2Y, W * 0.86, shelf2Y + 3, WOOD);
+          fillRectCells(W * 0.33, shelf2Y - 3, W * 0.78, shelf2Y - 1, GUNPOWDER);
+
+          // Bottom stone-walled bunker with huge gunpowder charge & sand on top
+          fillRectCells(W * 0.14, shelf3Y, W * 0.84, shelf3Y + 3, WOOD);
+          fillRectCells(W * 0.22, shelf3Y - 14, W * 0.44, shelf3Y - 1, GUNPOWDER);
+          fillRectCells(W * 0.52, shelf3Y - 11, W * 0.74, shelf3Y - 1, SAND);
+          fillRectCells(W * 0.46, shelf3Y - 16, W * 0.49, shelf3Y - 1, WOOD);
+
+          // Connecting powder bridges / drips
+          fillRectCells(W * 0.64, shelf1Y + 4, W * 0.67, shelf2Y - 2, GUNPOWDER);
+          fillRectCells(W * 0.33, shelf2Y + 4, W * 0.36, shelf3Y - 14, GUNPOWDER);
+
+          // Ignite the left start of the fuse
+          fillRectCells(W * 0.14, shelf1Y - 5, W * 0.17, shelf1Y - 1, FIRE);
+          showToast('Сцена: Пороховая цепь');
+        } else if (name === 'acid') {
+          const cx = Math.floor(W * 0.5);
+          const span = Math.floor(W * 0.28);
+          const tankTop = Math.floor(H * 0.2);
+          const tankBot = Math.floor(H * 0.36);
+
+          // Acid reservoir walls (stone) with dripping gap
+          fillRectCells(cx - span, tankTop, cx - span + 2, tankBot, STONE);
+          fillRectCells(cx + span - 2, tankTop, cx + span, tankBot, STONE);
+          fillRectCells(cx - span, tankBot, cx - 4, tankBot + 2, STONE);
+          fillRectCells(cx + 4, tankBot, cx + span, tankBot + 2, STONE);
+
+          // Fill tank with acid
+          fillRectCells(cx - span + 3, tankTop + 4, cx + span - 3, tankBot - 1, ACID);
+
+          // Layer 1: Wood plank
+          const l1 = Math.floor(H * 0.48);
+          fillRectCells(cx - span - 6, l1, cx + span + 6, l1 + 4, WOOD);
+
+          // Layer 2: Sand bed on stone tray
+          const l2 = Math.floor(H * 0.63);
+          fillRectCells(cx - span - 4, l2 - 7, cx + span + 4, l2 - 1, SAND);
+          fillRectCells(cx - span - 6, l2, cx + span + 6, l2 + 3, STONE);
+
+          // Layer 3: Lower wooden & gunpowder catch
+          const l3 = Math.floor(H * 0.78);
+          fillRectCells(cx - span - 8, l3, cx + span + 8, l3 + 4, WOOD);
+          fillRectCells(cx - span + 6, l3 - 4, cx + span - 6, l3 - 1, GUNPOWDER);
+
+          showToast('Сцена: Кислотный тест');
+        }
+      }
+
+      // ---------- UI Builders & Listeners ----------
+      function renderPalette() {
+        els.paletteDock.innerHTML = PALETTE_ITEMS.map((item) => {
+          const active = item.id === selectedElement;
+          return `
+            <button
+              type="button"
+              data-el="${item.id}"
+              data-active="${active}"
+              style="--pill-color: ${item.color};"
+              class="el-pill inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/[0.09]"
+            >
+              ${
+                item.isEraser
+                  ? '<i data-lucide="eraser" class="h-3.5 w-3.5 text-pink-300"></i>'
+                  : `<span class="h-2.5 w-2.5 rounded-full shrink-0" style="background:${item.dot}; box-shadow: 0 0 8px ${item.color};"></span>`
+              }
+              <span>${item.name}</span>
+            </button>
+          `;
+        }).join('');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      els.paletteDock.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-el]');
+        if (!btn) return;
+        selectedElement = Number(btn.dataset.el);
+        renderPalette();
+      });
+
+      els.brushSlider.addEventListener('input', () => {
+        brushSize = Number(els.brushSlider.value);
+        els.brushValue.textContent = String(brushSize);
+      });
+
+      els.pauseBtn.addEventListener('click', () => {
+        paused = !paused;
+        els.pauseBtn.innerHTML = paused
+          ? '<i data-lucide="play" class="h-3.5 w-3.5 text-emerald-300"></i><span class="hidden xs:inline sm:inline">Старт</span>'
+          : '<i data-lucide="pause" class="h-3.5 w-3.5 text-cyan-300"></i><span class="hidden xs:inline sm:inline">Пауза</span>';
+        if (window.lucide) window.lucide.createIcons();
+        showToast(paused ? 'Симуляция на паузе' : 'Симуляция запущена');
+      });
+
+      els.clearBtn.addEventListener('click', () => {
+        clearGrid();
+        showToast('Холст очищен');
+      });
+
+      els.pngBtn.addEventListener('click', () => {
+        // Export crisp upscaled PNG with subtle VIBE LAB badge
+        const scale = 4;
+        const out = document.createElement('canvas');
+        out.width = W * scale;
+        out.height = H * scale;
+        const octx = out.getContext('2d');
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(canvas, 0, 0, out.width, out.height);
+
+        octx.font = '600 18px "JetBrains Mono", monospace';
+        octx.fillStyle = 'rgba(255,255,255,0.45)';
+        octx.textAlign = 'right';
+        octx.fillText('SAND LAB // VIBE LAB 408/∞?', out.width - 18, out.height - 16);
+
+        const link = document.createElement('a');
+        link.download = `sand-lab-408-${Date.now()}.png`;
+        link.href = out.toDataURL('image/png');
+        link.click();
+        showToast('Скриншот PNG сохранён');
+      });
+
+      let hudCollapsed = false;
+      els.toggleHudBtn.addEventListener('click', () => {
+        hudCollapsed = !hudCollapsed;
+        els.hudControls.classList.toggle('hidden', hudCollapsed);
+        els.toggleHudBtn.innerHTML = hudCollapsed
+          ? '<i data-lucide="chevron-down" class="h-4 w-4"></i>'
+          : '<i data-lucide="chevron-up" class="h-4 w-4"></i>';
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          loadPreset(btn.dataset.preset);
+        });
+      });
+
+      let resizeTimeout = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+          initGrid(true);
+        }, 120);
+      });
+
+      // ---------- Main 60 FPS Loop + Telemetry ----------
+      let fpsFrames = 0;
+      let fpsLastTime = performance.now();
+      let rafId = null;
+
+      function loop(now) {
+        if (!paused) {
+          stepPhysics();
+        }
+        renderFrame();
+
+        fpsFrames++;
+        if (now - fpsLastTime >= 400) {
+          const fps = Math.round((fpsFrames * 1000) / (now - fpsLastTime));
+          els.fpsCounter.textContent = `${Math.min(60, fps)} FPS`;
+          els.particleCount.textContent = activeParticles.toLocaleString('ru-RU');
+          fpsFrames = 0;
+          fpsLastTime = now;
+        }
+
+        rafId = requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('load', () => {
+        initGrid(false);
+        renderPalette();
+        loadPreset('volcano');
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

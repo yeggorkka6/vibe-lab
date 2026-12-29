@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080d">
+<title>BILL SPLIT — Умный сплиттер счёта</title>
+
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+<style>
+  :root { color-scheme: dark; }
+  * { -webkit-tap-highlight-color: transparent; }
+  html, body { overflow-x: clip; }
+  body {
+    background: #07080d;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100dvh;
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+  .font-mono2   { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  #bgfx {
+    background:
+      radial-gradient(46% 38% at 16% 4%,  rgba(124,92,255,0.22), transparent 70%),
+      radial-gradient(40% 34% at 88% 16%, rgba(56,120,255,0.15), transparent 70%),
+      radial-gradient(60% 44% at 50% 104%, rgba(150,70,230,0.13), transparent 70%);
+  }
+  #bgfx::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1.1px 1.1px at 14% 22%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 66% 10%, rgba(255,255,255,.4), transparent),
+      radial-gradient(1.3px 1.3px at 86% 58%, rgba(255,255,255,.34), transparent),
+      radial-gradient(1px 1px at 30% 76%, rgba(255,255,255,.32), transparent);
+    background-size: 340px 340px, 420px 420px, 500px 500px, 380px 380px;
+    opacity: .45;
+    mask-image: radial-gradient(70% 60% at 50% 34%, #000 25%, transparent 92%);
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 34%, #000 25%, transparent 92%);
+    pointer-events: none;
+  }
+
+  .glass {
+    background: rgba(17,19,28,0.84);
+    border: 1px solid rgba(255,255,255,0.07);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 12px 40px -18px rgba(80,60,220,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.09);
+    background: rgba(0,0,0,0.35);
+    padding: 0.6rem 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    color: #fff;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field:focus {
+    border-color: rgba(124,92,255,0.55);
+    box-shadow: 0 0 0 3px rgba(124,92,255,0.14);
+  }
+  .field::placeholder { color: #4b5563; }
+
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  select.field {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23818cf8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    padding-right: 1.9rem;
+  }
+
+  .chip {
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03);
+    border-radius: 999px;
+    padding: 0.34rem 0.72rem;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    color: #94a3b8;
+    transition: all .15s ease;
+    white-space: nowrap;
+  }
+  .chip:active { transform: scale(.96); }
+  .chip[data-on="true"] {
+    border-color: rgba(124,92,255,0.6);
+    background: rgba(124,92,255,0.2);
+    color: #ddd6fe;
+  }
+
+  .segbtn { transition: all .18s ease; }
+  .segbtn[data-active="true"] {
+    background: linear-gradient(135deg, rgba(124,92,255,.32), rgba(79,125,255,.22));
+    border-color: rgba(140,120,255,.55);
+    color: #e8ecff;
+    box-shadow: 0 0 0 1px rgba(124,92,255,.22), 0 8px 26px -12px rgba(124,92,255,.85);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #6d4dff 0%, #8b5cf6 45%, #4f7dff 100%);
+    box-shadow: 0 10px 30px -10px rgba(124,84,255,0.85), inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+  .btn-primary:active { transform: translateY(1px) scale(.995); }
+
+  .scroll-thin::-webkit-scrollbar { width: 6px; }
+  .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: rgba(124,92,255,.35); border-radius: 99px; }
+
+  .qtybtn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 2rem; width: 2rem; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    color: #c7d2fe; transition: all .12s ease;
+  }
+  .qtybtn:active { transform: scale(.92); background: rgba(124,92,255,0.22); }
+
+  .fade-in { animation: fadeIn .22s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+
+<body class="text-slate-200 antialiased selection:bg-indigo-500/40">
+
+<div id="bgfx" class="fixed inset-0 -z-10 pointer-events-none"></div>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="sticky top-0 z-30 border-b border-white/[0.06] bg-[#07080d]/78 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3"
+       style="padding-top: max(0.75rem, env(safe-area-inset-top))">
+    <a href="./index.html"
+       class="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-slate-300 transition hover:border-indigo-400/40 hover:text-white">
+      <i data-lucide="arrow-left" class="h-4 w-4 transition-transform group-hover:-translate-x-0.5"></i>
+      <span class="hidden sm:inline">Главная</span>
+    </a>
+
+    <h1 class="font-display text-[13px] sm:text-lg font-bold tracking-[0.22em] text-white/90">BILL&nbsp;SPLIT</h1>
+
+    <span class="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2.5 py-1 font-mono2 text-[11px] tracking-wider text-indigo-300">
+      408/∞?
+    </span>
+  </div>
+</header>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="relative z-10 mx-auto max-w-2xl px-4 pb-32 pt-5">
+
+  <!-- mode + currency -->
+  <div class="mb-4 flex items-center gap-2">
+    <div class="glass flex flex-1 gap-1 rounded-2xl p-1">
+      <button data-mode="even" data-active="true"
+              class="segbtn flex-1 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-slate-400">
+        Поровну
+      </button>
+      <button data-mode="items" data-active="false"
+              class="segbtn flex-1 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-slate-400">
+        По позициям
+      </button>
+    </div>
+    <select id="currencySel" class="field w-[74px] shrink-0 text-center font-display font-bold">
+      <option value="₽">₽</option>
+      <option value="$">$</option>
+      <option value="€">€</option>
+      <option value="₸">₸</option>
+    </select>
+  </div>
+
+  <!-- ══════════ PANEL: EVEN ══════════ -->
+  <section id="panelEven" class="space-y-3">
+
+    <!-- total -->
+    <div class="glass rounded-2xl p-4">
+      <div class="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Сумма чека</div>
+      <input id="evenTotal" type="number" inputmode="decimal" placeholder="0"
+             class="field font-display text-3xl font-extrabold tracking-tight">
+    </div>
+
+    <!-- tip -->
+    <div class="glass rounded-2xl p-4">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Чаевые</span>
+        <span id="evenTipHint" class="font-mono2 text-[11px] text-slate-500">0 ₽</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button class="chip" data-tip="0">0%</button>
+        <button class="chip" data-tip="5">5%</button>
+        <button class="chip" data-tip="10">10%</button>
+        <button class="chip" data-tip="15">15%</button>
+        <div class="relative ml-auto">
+          <input id="evenTip" type="number" inputmode="decimal" value="0"
+                 class="field w-[86px] pr-7 text-center font-mono2">
+          <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- discount -->
+    <div class="glass rounded-2xl p-4">
+      <div class="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Скидка / промокод</div>
+      <input id="evenDiscount" type="number" inputmode="decimal" placeholder="0"
+             class="field font-mono2">
+    </div>
+
+    <!-- people -->
+    <div class="glass rounded-2xl p-4">
+      <div class="mb-3 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Сколько человек</div>
+      <div class="flex items-center justify-between gap-3">
+        <button id="evenMinus" class="qtybtn h-11 w-11 rounded-2xl">
+          <i data-lucide="minus" class="h-5 w-5"></i>
+        </button>
+        <div id="evenPeople" class="font-display text-4xl font-extrabold text-white">4</div>
+        <button id="evenPlus" class="qtybtn h-11 w-11 rounded-2xl">
+          <i data-lucide="plus" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="mt-4">
+        <div class="mb-1.5 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Округление</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button class="chip text-center" data-round="0">Выкл</button>
+          <button class="chip text-center" data-round="10">до 10</button>
+          <button class="chip text-center" data-round="50">до 50</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- result -->
+    <div class="glass rounded-2xl p-5">
+      <div class="text-center">
+        <div class="text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">С каждого</div>
+        <div id="evenPer" class="mt-1 font-display text-[42px] font-extrabold leading-none tracking-tight text-white">0 ₽</div>
+        <div id="evenNote" class="mt-2 text-[11px] text-amber-300/80"></div>
+      </div>
+      <div id="evenBreak" class="mt-4 space-y-1.5 border-t border-white/[0.07] pt-3 text-[13px] text-slate-400"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ PANEL: ITEMS ══════════ -->
+  <section id="panelItems" class="hidden space-y-3">
+
+    <!-- participants -->
+    <div class="glass rounded-2xl p-4">
+      <div class="mb-3 flex items-center justify-between">
+        <span class="text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Участники</span>
+        <button id="addPerson"
+                class="inline-flex items-center gap-1 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300 transition hover:bg-indigo-500/20">
+          <i data-lucide="plus" class="h-3 w-3"></i> Добавить
+        </button>
+      </div>
+      <div id="peopleList" class="space-y-2"></div>
+    </div>
+
+    <!-- positions -->
+    <div class="glass rounded-2xl p-4">
+      <div class="mb-3 flex items-center justify-between">
+        <span class="text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Позиции чека</span>
+        <button id="addPos"
+                class="inline-flex items-center gap-1 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300 transition hover:bg-indigo-500/20">
+          <i data-lucide="plus" class="h-3 w-3"></i> Позиция
+        </button>
+      </div>
+      <div id="posList" class="space-y-3"></div>
+      <div id="posEmpty" class="hidden py-6 text-center text-[13px] text-slate-600">
+        Пока пусто — добавь первую позицию
+      </div>
+    </div>
+
+    <!-- extras -->
+    <div class="glass rounded-2xl p-4">
+      <div class="mb-3 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Общие надбавки</div>
+
+      <div class="mb-3">
+        <div class="mb-1.5 flex items-center justify-between">
+          <span class="text-[12px] text-slate-400">Чаевые</span>
+          <span id="itemsTipHint" class="font-mono2 text-[11px] text-slate-500">0 ₽</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button class="chip" data-itip="0">0%</button>
+          <button class="chip" data-itip="5">5%</button>
+          <button class="chip" data-itip="10">10%</button>
+          <button class="chip" data-itip="15">15%</button>
+          <div class="relative ml-auto">
+            <input id="itemsTip" type="number" inputmode="decimal" value="0"
+                   class="field w-[86px] pr-7 text-center font-mono2">
+            <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <div class="mb-1.5 text-[12px] text-slate-400">Доставка</div>
+          <input id="itemsDelivery" type="number" inputmode="decimal" placeholder="0" class="field font-mono2">
+        </div>
+        <div>
+          <div class="mb-1.5 text-[12px] text-slate-400">Скидка</div>
+          <input id="itemsDiscount" type="number" inputmode="decimal" placeholder="0" class="field font-mono2">
+        </div>
+      </div>
+    </div>
+
+    <!-- payer -->
+    <div class="glass rounded-2xl p-4">
+      <div class="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Кто оплатил чек</div>
+      <select id="payerSel" class="field"></select>
+
+      <label class="mt-3 flex cursor-pointer items-center gap-2 text-[13px] text-slate-400">
+        <input id="multiPayer" type="checkbox"
+               class="h-4 w-4 rounded border-white/20 bg-black/40 accent-indigo-500">
+        Скидывались несколько
+      </label>
+
+      <div id="multiPayerBox" class="mt-3 hidden space-y-2"></div>
+      <div id="payerNote" class="mt-2 text-[11px] text-amber-300/80"></div>
+    </div>
+
+    <!-- per person result -->
+    <div class="glass rounded-2xl p-4">
+      <div class="mb-3 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Итого с человека</div>
+      <div id="itemsPerList" class="space-y-2"></div>
+    </div>
+
+    <!-- transfers -->
+    <div class="glass rounded-2xl p-4">
+      <div class="mb-1 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Переводы</div>
+      <div class="mb-3 text-[11px] text-slate-600">Нажми на строку, чтобы отметить «Оплачено»</div>
+      <div id="transfersList" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ SHARED: transfer info ══════════ -->
+  <div class="glass mt-3 rounded-2xl p-4">
+    <div class="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Куда переводить</div>
+    <input id="transferInfo" class="field" placeholder="Телефон / карта / @ник" maxlength="90">
+  </div>
+
+</main>
+
+<!-- ═══════════ BOTTOM ACTION BAR ═══════════ -->
+<div class="fixed bottom-0 left-0 right-0 z-30 border-t border-white/[0.06] bg-[#07080d]/88 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-2xl gap-2 px-4 pt-3"
+       style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
+    <button id="copyBtn"
+            class="btn-primary flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-3 text-[13px] font-semibold text-white">
+      <i data-lucide="send" class="h-4 w-4"></i>
+      <span class="hidden sm:inline">Скопировать в чат</span>
+      <span class="sm:hidden">В чат</span>
+    </button>
+    <button id="pngBtn"
+            class="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[13px] font-medium text-slate-200 transition hover:border-indigo-400/40">
+      <i data-lucide="download" class="h-4 w-4"></i>
+      <span class="hidden sm:inline">Чек PNG</span>
+    </button>
+    <button id="newBtn"
+            class="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[13px] font-medium text-slate-400 transition hover:border-rose-400/40 hover:text-rose-300">
+      <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL ═══════════ -->
+<div id="modal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/72 backdrop-blur-sm" data-close></div>
+  <div class="fade-in glass relative mx-auto mt-[32vh] w-[min(92vw,380px)] rounded-2xl p-5">
+    <div class="mb-1 font-display text-lg font-bold text-white">Начать новый чек?</div>
+    <p class="text-[13px] leading-relaxed text-slate-400">
+      Текущие позиции, участников и расчёты очистим. Это действие нельзя отменить.
+    </p>
+    <div class="mt-5 flex gap-2">
+      <button data-close
+              class="flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[13px] font-medium text-slate-300 transition hover:bg-white/[0.08]">
+        Отмена
+      </button>
+      <button id="confirmNew"
+              class="flex-1 rounded-xl bg-rose-500/90 px-4 py-3 text-[13px] font-semibold text-white transition hover:bg-rose-500">
+        Да, новый
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOAST ═══════════ -->
+<div id="toast"
+     class="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full border border-white/10 bg-[#11131c]/95 px-4 py-2 text-[13px] text-slate-200 opacity-0 shadow-2xl backdrop-blur transition-all duration-300">
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ═══════════════════════════════════════════════════════════════
+  //  CONSTANTS
+  // ═══════════════════════════════════════════════════════════════
+  const STORE_KEY = 'bill_split_state_v1';
+  const PALETTE = [
+    '#7c5cff', '#22d3ee', '#f472b6', '#facc15',
+    '#34d399', '#fb923c', '#a78bfa', '#38bdf8',
+    '#f87171', '#4ade80', '#e879f9', '#fbbf24'
+  ];
+
+  // ═══════════════════════════════════════════════════════════════
+  //  HELPERS
+  // ═══════════════════════════════════════════════════════════════
+  const $ = id => document.getElementById(id);
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+  }
+
+  function num(v) {
+    const n = parseFloat(String(v == null ? '' : v).replace(',', '.'));
+    return isFinite(n) ? n : 0;
+  }
+
+  function uid(prefix) {
+    return prefix + Math.random().toString(36).slice(2, 9);
+  }
+
+  function initials(name) {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function fmt(n) {
+    const v = Math.round((n || 0) * 100) / 100;
+    const hasFrac = Math.abs(v % 1) > 0.004;
+    const s = new Intl.NumberFormat('ru-RU', {
+      minimumFractionDigits: hasFrac ? 2 : 0,
+      maximumFractionDigits: 2
+    }).format(v);
+    const sym = state.currency;
+    return (sym === '$' || sym === '€') ? sym + s : s + ' ' + sym;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  STATE
+  // ═══════════════════════════════════════════════════════════════
+  function makePerson(name, i) {
+    return {
+      id: uid('p'),
+      name: name,
+      color: PALETTE[i % PALETTE.length]
+    };
+  }
+
+  function defaultState() {
+    return {
+      mode: 'even',
+      currency: '₽',
+      transferInfo: '',
+      even: {
+        total: '',
+        tipPct: 0,
+        discount: '',
+        people: 4,
+        round: 0
+      },
+      items: {
+        people: [
+          makePerson('Гость 1', 0),
+          makePerson('Гость 2', 1),
+          makePerson('Гость 3', 2)
+        ],
+        positions: [],
+        tipPct: 0,
+        delivery: '',
+        discount: '',
+        payer: null,
+        multiPayer: false,
+        paid: {},
+        settled: {}
+      }
+    };
+  }
+
+  let state = defaultState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (!s || typeof s !== 'object') return;
+
+      const base = defaultState();
+      state = Object.assign(base, s);
+      state.even = Object.assign(base.even, s.even || {});
+      state.items = Object.assign(base.items, s.items || {});
+
+      if (!Array.isArray(state.items.people) || !state.items.people.length) {
+        state.items.people = base.items.people;
+      }
+      if (!Array.isArray(state.items.positions)) state.items.positions = [];
+      if (!state.items.paid || typeof state.items.paid !== 'object') state.items.paid = {};
+      if (!state.items.settled || typeof state.items.settled !== 'object') state.items.settled = {};
+
+      // ensure every person has a unique id + color
+      state.items.people.forEach((p, i) => {
+        if (!p.id) p.id = uid('p');
+        if (!p.color) p.color = PALETTE[i % PALETTE.length];
+      });
+
+      // positions sanity
+      state.items.positions.forEach(pos => {
+        if (!pos.id) pos.id = uid('i');
+        if (!Array.isArray(pos.shared)) pos.shared = [];
+        if (pos.qty == null) pos.qty = 1;
+      });
+
+      // payer fallback
+      const ids = state.items.people.map(p => p.id);
+      if (!state.items.payer || !ids.includes(state.items.payer)) {
+        state.items.payer = ids[0] || null;
+      }
+    } catch (e) {
+      state = defaultState();
+    }
+  }
+
+  let saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      } catch (e) { /* quota / private mode */ }
+    }, 220);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  CALC: EVEN
+  // ═══════════════════════════════════════════════════════════════
+  function calcEven() {
+    const total = Math.max(0, num(state.even.total));
+    const tipPct = Math.max(0, Math.min(100, num(state.even.tipPct)));
+    const discount = Math.max(0, num(state.even.discount));
+    const tip = total * tipPct / 100;
+    let grand = total + tip - discount;
+    if (grand < 0) grand = 0;
+
+    const people = Math.max(2, Math.min(20, Math.round(num(state.even.people)) || 4));
+    let per = grand / people;
+
+    const roundTo = num(state.even.round);
+    if (roundTo > 0) per = Math.ceil(per / roundTo) * roundTo;
+
+    return {
+      total, tipPct, tip, discount, grand, people, per,
+      collected: per * people
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  CALC: ITEMS
+  // ═══════════════════════════════════════════════════════════════
+  function calcItems() {
+    const people = state.items.people;
+    const ids = people.map(p => p.id);
+
+    const subtotal = {};
+    ids.forEach(id => subtotal[id] = 0);
+
+    let positionsSum = 0;
+
+    for (const pos of state.items.positions) {
+      const qty = Math.max(1, Math.round(num(pos.qty)) || 1);
+      const amount = Math.max(0, num(pos.price)) * qty;
+      if (amount <= 0) continue;
+      positionsSum += amount;
+
+      let targets = Array.isArray(pos.shared) ? pos.shared.filter(x => ids.includes(x)) : [];
+      if (!targets.length) targets = ids.slice();
+      if (!targets.length) continue;
+
+      const share = amount / targets.length;
+      targets.forEach(id => { subtotal[id] += share; });
+    }
+
+    const subtotalAll = ids.reduce((s, id) => s + subtotal[id], 0);
+
+    const tipPct = Math.max(0, Math.min(100, num(state.items.tipPct)));
+    const tip = subtotalAll * tipPct / 100;
+    const delivery = Math.max(0, num(state.items.delivery));
+    const discount = Math.max(0, num(state.items.discount));
+
+    const extras = tip + delivery - discount;
+    const grand = Math.max(0, subtotalAll + extras);
+
+    // distribute extras proportionally to each person's share of the subtotal
+    const owes = {};
+    ids.forEach(id => {
+      const ratio = subtotalAll > 0 ? subtotal[id] / subtotalAll : (ids.length ? 1 / ids.length : 0);
+      owes[id] = Math.max(0, subtotal[id] + extras * ratio);
+    });
+
+    // ── who paid
+    const paid = {};
+    ids.forEach(id => paid[id] = 0);
+
+    if (state.items.multiPayer) {
+      ids.forEach(id => { paid[id] = Math.max(0, num(state.items.paid[id])); });
+    } else if (state.items.payer && ids.includes(state.items.payer)) {
+      paid[state.items.payer] = grand;
+    }
+
+    const paidSum = ids.reduce((s, id) => s + paid[id], 0);
+    const mismatch = Math.abs(paidSum - grand) > 0.5 && paidSum > 0;
+
+    // ── balances
+    const bal = {};
+    ids.forEach(id => bal[id] = paid[id] - owes[id]);
+
+    const transfers = settle(bal, people);
+
+    return {
+      subtotal, subtotalAll, tipPct, tip, delivery, discount,
+      extras, grand, owes, paid, paidSum, mismatch, transfers
+    };
+  }
+
+  // ── минимальные переводы (greedy)
+  function settle(bal, people) {
+    const debtors = [];
+    const creditors = [];
+
+    for (const id in bal) {
+      const b = Math.round(bal[id] * 100) / 100;
+      if (b < -0.005) debtors.push({ id, amt: -b });
+      else if (b > 0.005) creditors.push({ id, amt: b });
+    }
+
+    debtors.sort((a, b) => b.amt - a.amt);
+    creditors.sort((a, b) => b.amt - a.amt);
+
+    const transfers = [];
+    let i = 0, j = 0;
+
+    while (i < debtors.length && j < creditors.length) {
+      const d = debtors[i];
+      const c = creditors[j];
+      const amt = Math.min(d.amt, c.amt);
+
+      if (amt > 0.005) transfers.push({ from: d.id, to: c.id, amt });
+
+      d.amt -= amt;
+      c.amt -= amt;
+
+      if (d.amt < 0.005) i++;
+      if (c.amt < 0.005) j++;
+    }
+
+    return transfers;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  RENDER: EVEN
+  // ═══════════════════════════════════════════════════════════════
+  function updateEven() {
+    const r = calcEven();
+
+    $('evenPer').textContent = fmt(r.per);
+    $('evenPeople').textContent = r.people;
+    $('evenTipHint').textContent = fmt(r.tip);
+
+    // chips state
+    document.querySelectorAll('[data-tip]').forEach(b => {
+      b.dataset.on = String(num(b.dataset.tip) === r.tipPct);
+    });
+    document.querySelectorAll('[data-round]').forEach(b => {
+      b.dataset.on = String(num(b.dataset.round) === num(state.even.round));
+    });
+
+    if (document.activeElement !== $('evenTip')) $('evenTip').value = r.tipPct;
+
+    const over = r.collected - r.grand;
+    $('evenNote').textContent = over > 0.5
+      ? `Округление: соберётся ${fmt(r.collected)} → сдача ${fmt(over)}`
+      : '';
+
+    $('evenBreak').innerHTML = `
+      <div class="flex justify-between"><span>Чек</span><span class="font-mono2 text-slate-300">${fmt(r.total)}</span></div>
+      <div class="flex justify-between"><span>Чаевые ${r.tipPct}%</span><span class="font-mono2 text-slate-300">${fmt(r.tip)}</span></div>
+      ${r.discount > 0 ? `<div class="flex justify-between"><span>Скидка</span><span class="font-mono2 text-emerald-300">−${fmt(r.discount)}</span></div>` : ''}
+      <div class="mt-1 flex justify-between border-t border-white/10 pt-1.5">
+        <span class="text-slate-300">Итого</span>
+        <span class="font-mono2 font-semibold text-white">${fmt(r.grand)}</span>
+      </div>
+    `;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  RENDER: ITEMS
+  // ═══════════════════════════════════════════════════════════════
+  function renderPeople() {
+    const list = $('peopleList');
+    const people = state.items.people;
+
+    list.innerHTML = people.map((p, idx) => `
+      <div class="flex items-center gap-2.5" data-person="${p.id}">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
+              style="background:${p.color}22;color:${p.color};border:1px solid ${p.color}55">
+          ${esc(initials(p.name))}
+        </span>
+        <input class="field flex-1" data-pname="${p.id}" value="${esc(p.name)}"
+               placeholder="Имя" maxlength="24" autocomplete="off">
+        <button class="qtybtn shrink-0 text-rose-300/70 hover:text-rose-300" data-pdel="${p.id}" aria-label="Удалить">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+    `).join('');
+
+    // keep positions' shared arrays consistent
+    const ids = people.map(p => p.id);
+    state.items.positions.forEach(pos => {
+      pos.shared = (pos.shared || []).filter(id => ids.includes(id));
+    });
+
+    renderPayer();
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function chipHTML(pos) {
+    const people = state.items.people;
+    const isAll = !pos.shared || pos.shared.length === 0;
+
+    let html = `<button class="chip" data-chip="all" data-on="${isAll}">На всех</button>`;
+
+    for (const p of people) {
+      const on = isAll || pos.shared.includes(p.id);
+      const style = on
+        ? `border-color:${p.color}88;background:${p.color}22;color:${p.color}`
+        : '';
+      html += `<button class="chip" data-chip="${p.id}" data-on="${on}" style="${style}">${esc(p.name || '—')}</button>`;
+    }
+    return html;
+  }
+
+  function renderPositions() {
+    const list = $('posList');
+    const positions = state.items.positions;
+
+    $('posEmpty').classList.toggle('hidden', positions.length > 0);
+
+    list.innerHTML = positions.map(pos => `
+      <div class="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3" data-pos="${pos.id}">
+
+        <div class="flex items-start gap-2">
+          <input class="field flex-1" data-f="name" value="${esc(pos.name || '')}"
+                 placeholder="Название" maxlength="40" autocomplete="off">
+          <button class="qtybtn shrink-0 text-rose-300/70 hover:text-rose-300" data-pdel="${pos.id}" aria-label="Удалить">
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <div class="mt-2 flex items-center gap-2">
+          <input class="field flex-1 font-mono2" data-f="price" type="number" inputmode="decimal"
+                 value="${esc(pos.price || '')}" placeholder="Цена">
+          <div class="flex shrink-0 items-center gap-1">
+            <button class="qtybtn" data-qty="-1" aria-label="Меньше">
+              <i data-lucide="minus" class="h-3.5 w-3.5"></i>
+            </button>
+            <span class="w-6 text-center font-mono2 text-[13px] font-semibold text-white" data-qtyval>${Math.max(1, Math.round(num(pos.qty)) || 1)}</span>
+            <button class="qtybtn" data-qty="1" aria-label="Больше">
+              <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-2.5 flex flex-wrap gap-1.5" data-chips="${pos.id}">
+          ${chipHTML(pos)}
+        </div>
+      </div>
+    `).join('');
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function refreshChips(posId) {
+    const pos = state.items.positions.find(p => p.id === posId);
+    const el = document.querySelector(`[data-chips="${posId}"]`);
+    if (pos && el) el.innerHTML = chipHTML(pos);
+  }
+
+  function renderPayer() {
+    const sel = $('payerSel');
+    const people = state.items.people;
+    const ids = people.map(p => p.id);
+
+    if (!state.items.payer || !ids.includes(state.items.payer)) {
+      state.items.payer = ids[0] || null;
+    }
+
+    sel.innerHTML = people.length
+      ? people.map(p => `<option value="${p.id}" ${p.id === state.items.payer ? 'selected' : ''}>${esc(p.name || '—')}</option>`).join('')
+      : '<option value="">— нет участников —</option>';
+
+    $('multiPayer').checked = !!state.items.multiPayer;
+    const box = $('multiPayerBox');
+    box.classList.toggle('hidden', !state.items.multiPayer);
+
+    if (state.items.multiPayer) {
+      box.innerHTML = people.map(p => `
+        <div class="flex items-center gap-2">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                style="background:${p.color}22;color:${p.color};border:1px solid ${p.color}55">
+            ${esc(initials(p.name))}
+          </span>
+          <span class="flex-1 truncate text-[13px] text-slate-400">${esc(p.name || '—')}</span>
+          <input class="field w-28 text-right font-mono2" type="number" inputmode="decimal"
+                 data-paid="${p.id}" value="${esc(state.items.paid[p.id] || '')}" placeholder="0">
+        </div>
+      `).join('');
+    }
+
+    // warnings
+    const note = $('payerNote');
+    if (!state.items.multiPayer) {
+      note.textContent = '';
+    }
+  }
+
+  function updateItems() {
+    const r = calcItems();
+    const people = state.items.people;
+
+    $('itemsTipHint').textContent = fmt(r.tip);
+
+    document.querySelectorAll('[data-itip]').forEach(b => {
+      b.dataset.on = String(num(b.dataset.itip) === r.tipPct);
+    });
+    if (document.activeElement !== $('itemsTip')) $('itemsTip').value = r.tipPct;
+
+    // per person
+    const perEl = $('itemsPerList');
+    if (!people.length) {
+      perEl.innerHTML = '<div class="py-3 text-center text-[12px] text-slate-600">Добавь участников</div>';
+    } else if (r.grand <= 0) {
+      perEl.innerHTML = '<div class="py-3 text-center text-[12px] text-slate-600">Добавь позиции</div>';
+    } else {
+      perEl.innerHTML = people.map(p => {
+        const amt = r.owes[p.id] || 0;
+        const share = r.subtotal[p.id] || 0;
+        return `
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                  style="background:${p.color}22;color:${p.color};border:1px solid ${p.color}55">
+              ${esc(initials(p.name))}
+            </span>
+            <span class="flex-1 truncate text-[13px] text-slate-300">${esc(p.name || '—')}</span>
+            <span class="font-mono2 text-[11px] text-slate-600">${fmt(share)}</span>
+            <span class="w-24 text-right font-mono2 text-[13px] font-semibold text-white">${fmt(amt)}</span>
+          </div>
+        `;
+      }).join('') + `
+        <div class="mt-2 flex items-center justify-between border-t border-white/[0.08] pt-2.5">
+          <span class="text-[12px] text-slate-400">Итого по чеку</span>
+          <span class="font-mono2 text-[15px] font-bold text-white">${fmt(r.grand)}</span>
+        </div>
+      `;
+    }
+
+    // transfers
+    const tl = $('transfersList');
+    if (!r.transfers.length) {
+      tl.innerHTML = '<div class="py-3 text-center text-[12px] text-slate-600">Всё ровно ✨</div>';
+    } else {
+      const byId = {};
+      people.forEach(p => byId[p.id] = p);
+
+      tl.innerHTML = r.transfers.map(t => {
+        const key = t.from + '>' + t.to;
+        const done = !!state.items.settled[key];
+        const from = byId[t.from];
+        const to = byId[t.to];
+
+        return `
+          <button data-tr="${key}"
+                  class="flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition ${
+                    done
+                      ? 'border-emerald-400/40 bg-emerald-500/10'
+                      : 'border-white/10 bg-white/[0.03] hover:border-indigo-400/40'
+                  }">
+            <span class="flex items-center gap-2 text-[13px] ${done ? 'text-emerald-300 line-through' : 'text-slate-300'}">
+              <span class="h-2 w-2 rounded-full" style="background:${from ? from.color : '#666'}"></span>
+              ${esc(from ? from.name : '—')}
+              <span class="text-slate-600">→</span>
+              <span class="h-2 w-2 rounded-full" style="background:${to ? to.color : '#666'}"></span>
+              ${esc(to ? to.name : '—')}
+            </span>
+            <span class="font-mono2 text-[13px] font-semibold ${done ? 'text-emerald-300 line-through' : 'text-white'}">${fmt(t.amt)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // payer mismatch note
+    const note = $('payerNote');
+    if (state.items.multiPayer && r.mismatch) {
+      note.textContent = `Сумма оплаченного (${fmt(r.paidSum)}) не совпадает с чеком (${fmt(r.grand)})`;
+    } else {
+      note.textContent = '';
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  MASTER UPDATE
+  // ═══════════════════════════════════════════════════════════════
+  function updateAll() {
+    updateEven();
+    updateItems();
+    save();
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  COPY TO CHAT
+  // ═══════════════════════════════════════════════════════════════
+  function buildChatText() {
+    const lines = [];
+    const info = state.transferInfo.trim();
+
+    if (state.mode === 'even') {
+      const r = calcEven();
+      lines.push(`🧾 Чек — ${fmt(r.grand)}`);
+      lines.push(`Поровну на ${r.people} чел.`);
+      lines.push('');
+      lines.push(`С каждого: ${fmt(r.per)}`);
+      if (r.tip > 0) lines.push(`Чаевые ${r.tipPct}%: ${fmt(r.tip)}`);
+      if (r.discount > 0) lines.push(`Скидка: −${fmt(r.discount)}`);
+      if (r.collected - r.grand > 0.5) {
+        lines.push(`Округление: соберётся ${fmt(r.collected)} (сдача ${fmt(r.collected - r.grand)})`);
+      }
+    } else {
+      const r = calcItems();
+      const byId = {};
+      state.items.people.forEach(p => byId[p.id] = p);
+
+      lines.push(`🧾 Чек — ${fmt(r.grand)}`);
+      lines.push('');
+
+      if (state.items.people.length) {
+        state.items.people.forEach(p => {
+          lines.push(`• ${p.name || '—'} — ${fmt(r.owes[p.id] || 0)}`);
+        });
+      }
+
+      if (r.tip > 0) lines.push(`\nЧаевые ${r.tipPct}%: ${fmt(r.tip)}`);
+      if (r.delivery > 0) lines.push(`Доставка: ${fmt(r.delivery)}`);
+      if (r.discount > 0) lines.push(`Скидка: −${fmt(r.discount)}`);
+
+      if (r.transfers.length) {
+        lines.push('');
+        lines.push('Переводы:');
+        r.transfers.forEach(t => {
+          const from = byId[t.from];
+          const to = byId[t.to];
+          lines.push(`${from ? from.name : '—'} → ${to ? to.name : '—'}: ${fmt(t.amt)}`);
+        });
+      }
+    }
+
+    if (info) {
+      lines.push('');
+      lines.push(`💳 Куда переводить: ${info}`);
+    }
+
+    return lines.join('\n');
+  }
+
+  async function copyToChat() {
+    const text = buildChatText();
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Скопировано в буфер');
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      toast('Скопировано');
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  PNG RECEIPT
+  // ═══════════════════════════════════════════════════════════════
+  function buildReceiptRows() {
+    const rows = [];
+
+    if (state.mode === 'even') {
+      const r = calcEven();
+
+      rows.push({ head: 'Счёт' });
+      rows.push({ label: 'Чек', value: fmt(r.total) });
+      rows.push({ label: `Чаевые ${r.tipPct}%`, value: fmt(r.tip) });
+      if (r.discount > 0) rows.push({ label: 'Скидка', value: '−' + fmt(r.discount) });
+      rows.push({ sep: true });
+      rows.push({ label: 'Итого', value: fmt(r.grand), strong: true });
+      rows.push({ sep: true });
+      rows.push({ head: 'На человека' });
+      rows.push({ label: `${r.people} чел. ×`, value: fmt(r.per) });
+      rows.push({ label: 'С каждого', value: fmt(r.per), strong: true });
+
+      if (r.collected - r.grand > 0.5) {
+        rows.push({ label: 'Сдача', value: fmt(r.collected - r.grand), dim: true });
+      }
+    } else {
+      const r = calcItems();
+      const byId = {};
+      state.items.people.forEach(p => byId[p.id] = p);
+
+      if (state.items.positions.length) {
+        rows.push({ head: 'Позиции' });
+        const shown = state.items.positions.slice(0, 12);
+        shown.forEach(pos => {
+          const qty = Math.max(1, Math.round(num(pos.qty)) || 1);
+          const amount = Math.max(0, num(pos.price)) * qty;
+          if (amount <= 0) return;
+          rows.push({
+            label: `${pos.name || '—'}${qty > 1 ? ' ×' + qty : ''}`,
+            value: fmt(amount)
+          });
+        });
+        if (state.items.positions.length > 12) {
+          rows.push({ label: `…и ещё ${state.items.positions.length - 12}`, value: '', dim: true });
+        }
+        rows.push({ sep: true });
+      }
+
+      if (r.tip > 0) rows.push({ label: `Чаевые ${r.tipPct}%`, value: fmt(r.tip) });
+      if (r.delivery > 0) rows.push({ label: 'Доставка', value: fmt(r.delivery) });
+      if (r.discount > 0) rows.push({ label: 'Скидка', value: '−' + fmt(r.discount) });
+      if (r.tip > 0 || r.delivery > 0 || r.discount > 0) rows.push({ sep: true });
+
+      rows.push({ label: 'Итого', value: fmt(r.grand), strong: true });
+      rows.push({ sep: true });
+
+      if (state.items.people.length) {
+        rows.push({ head: 'Кто сколько' });
+        state.items.people.forEach(p => {
+          rows.push({ label: p.name || '—', value: fmt(r.owes[p.id] || 0) });
+        });
+        rows.push({ sep: true });
+      }
+
+      if (r.transfers.length) {
+        rows.push({ head: 'Переводы' });
+        r.transfers.forEach(t => {
+          const from = byId[t.from];
+          const to = byId[t.to];
+          rows.push({
+            label: `${from ? from.name : '—'} → ${to ? to.name : '—'}`,
+            value: fmt(t.amt)
+          });
+        });
+      }
+    }
+
+    return rows;
+  }
+
+  function drawReceipt() {
+    const rows = buildReceiptRows();
+    const W = 1080;
+    const PAD = 88;
+
+    const heights = rows.map(r => r.head ? 58 : r.sep ? 46 : 70);
+    const bodyH = heights.reduce((s, h) => s + h, 0);
+    const H = Math.max(1180, 430 + bodyH + 250);
+
+    const cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const c = cv.getContext('2d');
+
+    // ── background
+    c.fillStyle = '#0a0b12';
+    c.fillRect(0, 0, W, H);
+
+    let g = c.createRadialGradient(W / 2, 0, 0, W / 2, 0, W * 0.95);
+    g.addColorStop(0, 'rgba(124,92,255,0.24)');
+    g.addColorStop(0.5, 'rgba(60,90,220,0.08)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    g = c.createRadialGradient(W * 0.92, H * 0.96, 0, W * 0.92, H * 0.96, W * 0.55);
+    g.addColorStop(0, 'rgba(60,120,255,0.14)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    // ── perforation (zigzag top & bottom)
+    c.fillStyle = '#0a0b12';
+    const teeth = 24;
+    const tw = W / teeth;
+    c.beginPath();
+    c.moveTo(0, 0);
+    for (let i = 0; i < teeth; i++) {
+      c.lineTo(i * tw + tw / 2, 22);
+      c.lineTo((i + 1) * tw, 0);
+    }
+    c.closePath();
+    c.fill();
+
+    // ── header
+    let y = 148;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+
+    c.font = '700 52px "Space Grotesk", Inter, sans-serif';
+    c.fillStyle = '#ffffff';
+    c.fillText('BILL SPLIT', W / 2, y);
+    y += 56;
+
+    c.font = '500 23px "JetBrains Mono", monospace';
+    c.fillStyle = 'rgba(140,160,255,0.72)';
+    c.fillText('408/∞?  ·  ' + new Date().toLocaleDateString('ru-RU'), W / 2, y);
+    y += 66;
+
+    // ── rows
+    c.textBaseline = 'middle';
+
+    rows.forEach((row, idx) => {
+      const h = heights[idx];
+
+      if (row.head) {
+        c.textAlign = 'left';
+        c.font = '700 24px "JetBrains Mono", monospace';
+        c.fillStyle = 'rgba(140,160,255,0.68)';
+        c.fillText(row.head.toUpperCase(), PAD, y + h / 2 - 6);
+        y += h;
+        return;
+      }
+
+      if (row.sep) {
+        c.strokeStyle = 'rgba(255,255,255,0.13)';
+        c.lineWidth = 2;
+        c.setLineDash([12, 10]);
+        c.beginPath();
+        c.moveTo(PAD, y + h / 2);
+        c.lineTo(W - PAD, y + h / 2);
+        c.stroke();
+        c.setLineDash([]);
+        y += h;
+        return;
+      }
+
+      const strong = !!row.strong;
+      const dim = !!row.dim;
+
+      c.textAlign = 'left';
+      c.font = `${strong ? 700 : 500} ${strong ? 36 : 29}px Inter, sans-serif`;
+      c.fillStyle = strong ? '#ffffff' : dim ? 'rgba(120,135,175,0.7)' : '#cbd5e1';
+      c.fillText(row.label, PAD, y + h / 2);
+
+      c.textAlign = 'right';
+      c.font = `${strong ? 700 : 500} ${strong ? 36 : 29}px "JetBrains Mono", monospace`;
+      c.fillStyle = strong ? '#ffffff' : dim ? 'rgba(120,135,175,0.7)' : '#cbd5e1';
+      c.fillText(row.value, W - PAD, y + h / 2);
+
+      y += h;
+    });
+
+    // ── footer
+    y += 16;
+    c.strokeStyle = 'rgba(255,255,255,0.13)';
+    c.lineWidth = 2;
+    c.setLineDash([12, 10]);
+    c.beginPath();
+    c.moveTo(PAD, y);
+    c.lineTo(W - PAD, y);
+    c.stroke();
+    c.setLineDash([]);
+    y += 58;
+
+    const info = state.transferInfo.trim();
+    if (info) {
+      c.textAlign = 'center';
+      c.font = '600 27px Inter, sans-serif';
+      c.fillStyle = '#a5b4fc';
+      c.fillText('Куда переводить', W / 2, y);
+      y += 42;
+      c.font = '700 31px "JetBrains Mono", monospace';
+      c.fillStyle = '#ffffff';
+      c.fillText(info, W / 2, y);
+      y += 56;
+    }
+
+    c.textAlign = 'center';
+    c.font = '500 21px "JetBrains Mono", monospace';
+    c.fillStyle = 'rgba(110,125,165,0.6)';
+    c.fillText('Спасибо, что делите честно', W / 2, H - 96);
+
+    // ── zigzag bottom
+    c.fillStyle = '#0a0b12';
+    c.beginPath();
+    c.moveTo(0, H);
+    for (let i = 0; i < teeth; i++) {
+      c.lineTo(i * tw + tw / 2, H - 22);
+      c.lineTo((i + 1) * tw, H);
+    }
+    c.closePath();
+    c.fill();
+
+    return cv;
+  }
+
+  function downloadPNG() {
+    const cv = drawReceipt();
+    cv.toBlob(blob => {
+      if (!blob) { toast('Не удалось создать PNG'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bill-split-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      toast('Чек сохранён');
+    }, 'image/png');
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  TOAST
+  // ═══════════════════════════════════════════════════════════════
+  let toastTimer = null;
+  function toast(text) {
+    const el = $('toast');
+    el.textContent = text;
+    el.style.opacity = '1';
+    el.style.transform = 'translate(-50%, 0)';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translate(-50%, 8px)';
+    }, 1900);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  MODAL
+  // ═══════════════════════════════════════════════════════════════
+  function openModal() {
+    $('modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    $('modal').classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  BINDINGS
+  // ═══════════════════════════════════════════════════════════════
+  function bindEven() {
+    $('evenTotal').addEventListener('input', e => {
+      state.even.total = e.target.value;
+      updateAll();
+    });
+
+    $('evenTip').addEventListener('input', e => {
+      state.even.tipPct = Math.max(0, Math.min(100, num(e.target.value)));
+      updateAll();
+    });
+
+    $('evenDiscount').addEventListener('input', e => {
+      state.even.discount = e.target.value;
+      updateAll();
+    });
+
+    document.querySelectorAll('[data-tip]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.even.tipPct = num(b.dataset.tip);
+        $('evenTip').value = state.even.tipPct;
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll('[data-round]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.even.round = num(b.dataset.round);
+        updateAll();
+      });
+    });
+
+    $('evenMinus').addEventListener('click', () => {
+      state.even.people = Math.max(2, (Math.round(num(state.even.people)) || 4) - 1);
+      updateAll();
+    });
+
+    $('evenPlus').addEventListener('click', () => {
+      state.even.people = Math.min(20, (Math.round(num(state.even.people)) || 4) + 1);
+      updateAll();
+    });
+  }
+
+  function bindItems() {
+    // ── participants
+    $('addPerson').addEventListener('click', () => {
+      const n = state.items.people.length;
+      const p = makePerson('Гость ' + (n + 1), n);
+      state.items.people.push(p);
+      renderPeople();
+      renderPositions();
+      updateAll();
+    });
+
+    $('peopleList').addEventListener('input', e => {
+      const t = e.target;
+      if (!t.dataset.pname) return;
+      const p = state.items.people.find(x => x.id === t.dataset.pname);
+      if (!p) return;
+      p.name = t.value;
+
+      // live-update payer select option label
+      const opt = document.querySelector(`#payerSel option[value="${p.id}"]`);
+      if (opt) opt.textContent = p.name || '—';
+
+      // live-update chips labels for every position
+      state.items.positions.forEach(pos => refreshChips(pos.id));
+
+      save();
+      updateItems();
+    });
+
+    $('peopleList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-pdel]');
+      if (!btn) return;
+      const id = btn.dataset.pdel;
+      if (state.items.people.length <= 1) {
+        toast('Нужен хотя бы один участник');
+        return;
+      }
+      state.items.people = state.items.people.filter(p => p.id !== id);
+      delete state.items.paid[id];
+      state.items.positions.forEach(pos => {
+        pos.shared = (pos.shared || []).filter(x => x !== id);
+      });
+      renderPeople();
+      renderPositions();
+      updateAll();
+    });
+
+    // ── positions
+    $('addPos').addEventListener('click', () => {
+      state.items.positions.push({
+        id: uid('i'),
+        name: '',
+        price: '',
+        qty: 1,
+        shared: []
+      });
+      renderPositions();
+      updateAll();
+      // focus the new name field
+      const cards = $('posList').querySelectorAll('[data-pos]');
+      const last = cards[cards.length - 1];
+      if (last) {
+        const inp = last.querySelector('[data-f="name"]');
+        if (inp) inp.focus();
+      }
+    });
+
+    const posList = $('posList');
+
+    posList.addEventListener('input', e => {
+      const t = e.target;
+      if (!t.dataset.f) return;
+      const card = t.closest('[data-pos]');
+      if (!card) return;
+      const pos = state.items.positions.find(p => p.id === card.dataset.pos);
+      if (!pos) return;
+
+      if (t.dataset.f === 'name') pos.name = t.value;
+      if (t.dataset.f === 'price') pos.price = t.value;
+
+      save();
+      updateItems();
+    });
+
+    posList.addEventListener('click', e => {
+      const card = e.target.closest('[data-pos]');
+      if (!card) return;
+      const posId = card.dataset.pos;
+      const pos = state.items.positions.find(p => p.id === posId);
+      if (!pos) return;
+
+      // delete
+      const del = e.target.closest('[data-pdel]');
+      if (del) {
+        state.items.positions = state.items.positions.filter(p => p.id !== posId);
+        renderPositions();
+        updateAll();
+        return;
+      }
+
+      // qty
+      const qtyBtn = e.target.closest('[data-qty]');
+      if (qtyBtn) {
+        const delta = parseInt(qtyBtn.dataset.qty, 10);
+        const cur = Math.max(1, Math.round(num(pos.qty)) || 1);
+        pos.qty = Math.max(1, cur + delta);
+        const valEl = card.querySelector('[data-qtyval]');
+        if (valEl) valEl.textContent = pos.qty;
+        updateAll();
+        return;
+      }
+
+      // chips
+      const chip = e.target.closest('[data-chip]');
+      if (chip) {
+        const id = chip.dataset.chip;
+        const ids = state.items.people.map(p => p.id);
+        const isAll = !pos.shared || pos.shared.length === 0;
+
+        if (id === 'all') {
+          pos.shared = [];
+        } else if (isAll) {
+          pos.shared = [id];
+        } else {
+          const i = pos.shared.indexOf(id);
+          if (i >= 0) {
+            if (pos.shared.length === 1) return; // keep at least one
+            pos.shared.splice(i, 1);
+          } else {
+            pos.shared.push(id);
+          }
+        }
+
+        refreshChips(posId);
+        updateAll();
+      }
+    });
+
+    // ── extras
+    $('itemsTip').addEventListener('input', e => {
+      state.items.tipPct = Math.max(0, Math.min(100, num(e.target.value)));
+      updateAll();
+    });
+
+    document.querySelectorAll('[data-itip]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.items.tipPct = num(b.dataset.itip);
+        $('itemsTip').value = state.items.tipPct;
+        updateAll();
+      });
+    });
+
+    $('itemsDelivery').addEventListener('input', e => {
+      state.items.delivery = e.target.value;
+      updateAll();
+    });
+
+    $('itemsDiscount').addEventListener('input', e => {
+      state.items.discount = e.target.value;
+      updateAll();
+    });
+
+    // ── payer
+    $('payerSel').addEventListener('change', e => {
+      state.items.payer = e.target.value || null;
+      updateAll();
+    });
+
+    $('multiPayer').addEventListener('change', e => {
+      state.items.multiPayer = e.target.checked;
+      renderPayer();
+      if (window.lucide) lucide.createIcons();
+      updateAll();
+    });
+
+    $('multiPayerBox').addEventListener('input', e => {
+      const t = e.target;
+      if (!t.dataset.paid) return;
+      state.items.paid[t.dataset.paid] = t.value;
+      updateAll();
+    });
+
+    // ── transfers (tap → paid)
+    $('transfersList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-tr]');
+      if (!btn) return;
+      const key = btn.dataset.tr;
+      state.items.settled[key] = !state.items.settled[key];
+      updateAll();
+    });
+  }
+
+  function bindGlobal() {
+    // mode switch
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach(b => {
+          b.dataset.active = String(b.dataset.mode === state.mode);
+        });
+        $('panelEven').classList.toggle('hidden', state.mode !== 'even');
+        $('panelItems').classList.toggle('hidden', state.mode !== 'items');
+        updateAll();
+      });
+    });
+
+    // currency
+    $('currencySel').addEventListener('change', e => {
+      state.currency = e.target.value;
+      updateAll();
+    });
+
+    // transfer info
+    $('transferInfo').addEventListener('input', e => {
+      state.transferInfo = e.target.value;
+      save();
+    });
+
+    // actions
+    $('copyBtn').addEventListener('click', copyToChat);
+    $('pngBtn').addEventListener('click', downloadPNG);
+
+    $('newBtn').addEventListener('click', openModal);
+    $('confirmNew').addEventListener('click', () => {
+      const keepInfo = state.transferInfo;
+      const keepCurrency = state.currency;
+      const keepMode = state.mode;
+
+      state = defaultState();
+      state.transferInfo = keepInfo;
+      state.currency = keepCurrency;
+      state.mode = keepMode;
+
+      closeModal();
+      hydrateUI();
+      updateAll();
+      toast('Новый чек готов');
+    });
+
+    document.querySelectorAll('[data-close]').forEach(el => {
+      el.addEventListener('click', closeModal);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  HYDRATE UI FROM STATE
+  // ═══════════════════════════════════════════════════════════════
+  function hydrateUI() {
+    // mode
+    document.querySelectorAll('[data-mode]').forEach(b => {
+      b.dataset.active = String(b.dataset.mode === state.mode);
+    });
+    $('panelEven').classList.toggle('hidden', state.mode !== 'even');
+    $('panelItems').classList.toggle('hidden', state.mode !== 'items');
+
+    // currency
+    $('currencySel').value = state.currency;
+
+    // even
+    $('evenTotal').value = state.even.total || '';
+    $('evenTip').value = state.even.tipPct || 0;
+    $('evenDiscount').value = state.even.discount || '';
+    $('evenPeople').textContent = Math.max(2, Math.min(20, Math.round(num(state.even.people)) || 4));
+
+    // items
+    $('itemsTip').value = state.items.tipPct || 0;
+    $('itemsDelivery').value = state.items.delivery || '';
+    $('itemsDiscount').value = state.items.discount || '';
+
+    // transfer info
+    $('transferInfo').value = state.transferInfo || '';
+
+    renderPeople();
+    renderPositions();
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  INIT
+  // ═══════════════════════════════════════════════════════════════
+  function init() {
+    loadState();
+    hydrateUI();
+    bindEven();
+    bindItems();
+    bindGlobal();
+    updateAll();
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080d" />
+  <meta name="description" content="WORTH IT? — калькулятор реальной цены покупки в часах жизни." />
+  <title>WORTH IT? — 408/∞?</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07080d;
+      --panel: rgba(17,19,28,.84);
+      --panel-2: rgba(22,25,37,.78);
+      --line: rgba(255,255,255,.085);
+      --muted: #9298aa;
+      --text: #edf0f7;
+      --emerald: #55e0a1;
+      --cyan: #66d9ee;
+      --amber: #ffbf69;
+      --orange: #ff925e;
+      --ruby: #ff637b;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); scroll-behavior: smooth; }
+    body {
+      min-height: 100vh; margin: 0; color: var(--text); background:
+        radial-gradient(ellipse at 12% 0%, rgba(52,104,111,.16), transparent 34rem),
+        radial-gradient(ellipse at 94% 18%, rgba(103,71,128,.14), transparent 31rem),
+        radial-gradient(ellipse at 55% 100%, rgba(25,92,72,.10), transparent 34rem), var(--bg);
+      font-family: Inter, sans-serif; overflow-x: clip;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .20;
+      background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 46px 46px; mask-image: linear-gradient(to bottom, black, transparent 80%);
+    }
+    ::selection { background: rgba(85,224,161,.28); color: white; }
+    .glass { background: var(--panel); border: 1px solid var(--line); box-shadow: 0 18px 60px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.035); backdrop-filter: blur(18px); }
+    .glass-soft { background: var(--panel-2); border: 1px solid var(--line); }
+    .eyebrow { color: #858da2; font: 600 10px/1.2 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; }
+    .field { width: 100%; color: var(--text); background: rgba(5,7,13,.72); border: 1px solid rgba(255,255,255,.105); border-radius: 13px; outline: none; transition: border-color .2s, box-shadow .2s; }
+    .field:focus { border-color: rgba(102,217,238,.65); box-shadow: 0 0 0 3px rgba(102,217,238,.10); }
+    .field::placeholder { color: #626a7e; }
+    .field-label { display: block; color: #c1c6d3; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+    .choice { cursor: pointer; border: 1px solid rgba(255,255,255,.095); background: rgba(255,255,255,.025); color: #b7bdcb; transition: .18s ease; }
+    .choice:hover { border-color: rgba(255,255,255,.22); color: white; transform: translateY(-1px); }
+    .choice.active { color: white; border-color: rgba(102,217,238,.48); background: rgba(102,217,238,.105); box-shadow: inset 0 0 0 1px rgba(102,217,238,.08); }
+    .choice.active.emerald { border-color: rgba(85,224,161,.5); background: rgba(85,224,161,.10); }
+    .choice.active.amber { border-color: rgba(255,191,105,.5); background: rgba(255,191,105,.10); }
+    .choice.active.ruby { border-color: rgba(255,99,123,.5); background: rgba(255,99,123,.10); }
+    .primary-btn { border: 1px solid rgba(85,224,161,.35); background: linear-gradient(135deg, rgba(85,224,161,.20), rgba(102,217,238,.13)); color: #eafff5; box-shadow: 0 8px 26px rgba(48,180,128,.10), inset 0 1px 0 rgba(255,255,255,.08); transition: .2s ease; }
+    .primary-btn:hover { transform: translateY(-1px); border-color: rgba(85,224,161,.65); box-shadow: 0 12px 30px rgba(48,180,128,.16); }
+    .secondary-btn { border: 1px solid var(--line); background: rgba(255,255,255,.045); color: #d3d8e4; transition: .2s; }
+    .secondary-btn:hover { background: rgba(255,255,255,.085); border-color: rgba(255,255,255,.18); }
+    .danger-btn { border: 1px solid rgba(255,99,123,.24); background: rgba(255,99,123,.07); color: #ff9aa9; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .hero-number { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.065em; line-height: .96; }
+    .glow-dot { width: 8px; height: 8px; display: inline-block; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald), 0 0 19px rgba(85,224,161,.65); }
+    .stamp { border: 1px solid currentColor; border-radius: 9px; padding: 9px 12px; display: inline-flex; gap: 8px; align-items: center; font: 800 10px/1.25 'JetBrains Mono', monospace; letter-spacing: .08em; transform: rotate(-1deg); }
+    .day-cell { height: 27px; border-radius: 7px; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.045); overflow: hidden; position: relative; }
+    .day-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, rgba(85,224,161,.78), rgba(102,217,238,.88)); box-shadow: 0 0 14px rgba(85,224,161,.16); }
+    .metric-card { background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); border: 1px solid rgba(255,255,255,.07); border-radius: 16px; }
+    .score-track { background: rgba(255,255,255,.075); height: 7px; border-radius: 99px; overflow: hidden; }
+    .score-fill { height: 100%; border-radius: inherit; transition: width .3s ease; }
+    .cool-item { border: 1px solid rgba(255,255,255,.085); background: rgba(255,255,255,.025); }
+    .chip { border: 1px solid rgba(255,255,255,.085); background: rgba(255,255,255,.035); color: #aeb5c5; transition: .18s; }
+    .chip:hover { color: white; border-color: rgba(102,217,238,.4); background: rgba(102,217,238,.07); }
+    .soft-divider { border-color: rgba(255,255,255,.075); }
+    .hide-scroll::-webkit-scrollbar { display:none; }
+    @media (max-width: 640px) {
+      .mobile-edge { border-radius: 20px; }
+      .hero-number { letter-spacing: -.055em; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body class="pb-12">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" style="padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: env(safe-area-inset-bottom)">
+    <header class="flex items-center justify-between gap-4 py-4 sm:py-6">
+      <a href="./index.html" class="inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"><i data-lucide="arrow-left" class="h-4 w-4"></i><span>Главная</span></a>
+      <div class="flex items-center gap-3">
+        <div class="hidden text-right sm:block"><div class="eyebrow">VIBE LAB / DECISION ENGINE</div><div class="mt-1 text-[10px] text-slate-500 mono">PERSONAL COST ANALYSIS</div></div>
+        <span class="rounded-lg border border-cyan-300/20 bg-cyan-300/[.06] px-3 py-2 font-mono text-[11px] font-bold tracking-widest text-cyan-200">408/∞?</span>
+      </div>
+    </header>
+
+    <section class="mb-8 sm:mb-10">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[.05] px-3 py-1.5 text-[10px] font-semibold tracking-[.17em] text-emerald-200 mono"><span class="glow-dot"></span> PURCHASE REALITY CHECK</div>
+          <h1 class="font-display text-4xl font-bold tracking-[-.065em] text-white sm:text-6xl">WORTH <span class="text-transparent" style="background:linear-gradient(100deg,#66d9ee,#55e0a1 70%,#ffbf69);background-clip:text;-webkit-background-clip:text">IT?</span></h1>
+          <p class="mt-3 max-w-xl text-sm leading-6 text-slate-400">Не «дорого или дёшево», а сколько времени жизни стоит эта покупка. Без морализаторства и магии калькулятора.</p>
+        </div>
+        <div class="hidden rounded-2xl border border-white/[.07] bg-white/[.025] px-4 py-3 md:block"><div class="eyebrow">THE REAL PRICE</div><div class="mt-2 flex items-center gap-2 font-mono text-xs text-slate-400"><i data-lucide="clock-3" class="h-4 w-4 text-cyan-300"></i> MONEY → LIFE HOURS</div></div>
+      </div>
+    </section>
+
+    <main class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.02fr)_minmax(420px,.98fr)]">
+      <!-- INPUT PANEL -->
+      <section class="glass mobile-edge rounded-[26px] p-5 sm:p-7">
+        <div class="mb-6 flex items-center justify-between gap-3">
+          <div><div class="eyebrow">01 / INPUT DATA</div><h2 class="mt-2 font-display text-xl font-semibold text-white">Что покупаем?</h2></div>
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-300/15 bg-cyan-300/[.06] text-cyan-200"><i data-lucide="shopping-bag" class="h-5 w-5"></i></div>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <label for="itemName" class="field-label">Название покупки</label>
+            <input id="itemName" class="field px-4 py-3.5 text-sm" maxlength="72" placeholder="Например, новые наушники" value="Новая покупка" />
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              <button type="button" class="chip rounded-full px-3 py-1.5 text-[11px]" data-example="Новый смартфон">Новый смартфон</button>
+              <button type="button" class="chip rounded-full px-3 py-1.5 text-[11px]" data-example="Кроссовки">Кроссовки</button>
+              <button type="button" class="chip rounded-full px-3 py-1.5 text-[11px]" data-example="Подписка">Подписка</button>
+              <button type="button" class="chip rounded-full px-3 py-1.5 text-[11px]" data-example="Скин в игре">Скин в игре</button>
+              <button type="button" class="chip rounded-full px-3 py-1.5 text-[11px]" data-example="Кофе с доставкой">Кофе с доставкой</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="price" class="field-label">Цена покупки</label>
+            <div class="flex gap-2">
+              <input id="price" type="number" min="0" step="0.01" inputmode="decimal" class="field min-w-0 flex-1 px-4 py-3.5 text-lg font-semibold mono" placeholder="15 000" />
+              <select id="currency" class="field w-[92px] px-3 py-3.5 text-sm font-semibold" aria-label="Валюта">
+                <option value="RUB">₽ RUB</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="h-px bg-white/[.07]"></div>
+
+          <div>
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <div><div class="eyebrow">02 / YOUR INCOME</div><h3 class="mt-1 text-sm font-semibold text-white">Сколько стоит час твоей работы?</h3></div>
+              <div class="inline-flex rounded-xl border border-white/[.08] bg-black/20 p-1">
+                <button id="modeMonthly" type="button" class="rounded-lg px-3 py-2 text-[11px] font-semibold transition">В месяц</button>
+                <button id="modeHourly" type="button" class="rounded-lg px-3 py-2 text-[11px] font-semibold transition">Почасовая ставка</button>
+              </div>
+            </div>
+            <div id="monthlyFields" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div><label for="monthlyIncome" class="field-label">Доход в месяц (на руки)</label><input id="monthlyIncome" type="number" min="0" step="0.01" inputmode="decimal" class="field px-4 py-3 text-sm mono" placeholder="Например, 85 000" /></div>
+              <div><label for="hoursWeek" class="field-label">Часов работы в неделю</label><input id="hoursWeek" type="number" min="1" max="100" step="1" inputmode="numeric" class="field px-4 py-3 text-sm mono" value="40" /></div>
+            </div>
+            <div id="hourlyFields" class="hidden">
+              <label for="hourlyRate" class="field-label">Твоя ставка за час</label><input id="hourlyRate" type="number" min="0" step="0.01" inputmode="decimal" class="field px-4 py-3 text-sm mono" placeholder="Например, 650" />
+            </div>
+            <p class="mt-2 text-[10px] leading-5 text-slate-500">Доход и режим расчёта сохраняются только в этом браузере. Время в месяце считается как 52 недели ÷ 12.</p>
+          </div>
+
+          <div class="h-px bg-white/[.07]"></div>
+
+          <div>
+            <div class="eyebrow">03 / REALITY FILTER</div><h3 class="mt-1 text-sm font-semibold text-white">Насколько покупка оправдана?</h3>
+            <div class="mt-4 space-y-4">
+              <div>
+                <div class="mb-2 flex items-center justify-between"><span class="text-xs font-medium text-slate-300">Как часто будешь пользоваться?</span><i data-lucide="repeat" class="h-4 w-4 text-slate-500"></i></div>
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" data-choice-group="usage">
+                  <button type="button" class="choice rounded-xl px-2 py-3 text-[11px]" data-value="daily">Каждый день</button>
+                  <button type="button" class="choice rounded-xl px-2 py-3 text-[11px]" data-value="weekly">Пару раз<br>в неделю</button>
+                  <button type="button" class="choice rounded-xl px-2 py-3 text-[11px]" data-value="monthly">Раз в месяц</button>
+                  <button type="button" class="choice rounded-xl px-2 py-3 text-[11px]" data-value="once">Разовый кайф</button>
+                </div>
+              </div>
+              <div>
+                <div class="mb-2 flex items-center justify-between"><span class="text-xs font-medium text-slate-300">Что это для тебя?</span><i data-lucide="target" class="h-4 w-4 text-slate-500"></i></div>
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-3" data-choice-group="purpose">
+                  <button type="button" class="choice rounded-xl px-3 py-3 text-left text-[11px] leading-4" data-value="need">Закрывает боль<br><span class="text-slate-500">/ для дела</span></button>
+                  <button type="button" class="choice rounded-xl px-3 py-3 text-left text-[11px] leading-4" data-value="upgrade">Апгрейд старого<br><span class="text-slate-500">/ улучшение</span></button>
+                  <button type="button" class="choice rounded-xl px-3 py-3 text-left text-[11px] leading-4" data-value="impulse">Чистая хотелка<br><span class="text-slate-500">/ импульс</span></button>
+                </div>
+              </div>
+              <div>
+                <div class="mb-2 flex items-center justify-between"><span class="text-xs font-medium text-slate-300">Как оплачиваешь?</span><i data-lucide="wallet" class="h-4 w-4 text-slate-500"></i></div>
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-3" data-choice-group="funding">
+                  <button type="button" class="choice rounded-xl px-3 py-3 text-[11px]" data-value="free">Свои свободные</button>
+                  <button type="button" class="choice rounded-xl px-3 py-3 text-[11px]" data-value="tight">Впритык</button>
+                  <button type="button" class="choice rounded-xl px-3 py-3 text-[11px]" data-value="credit">Рассрочка / кредит</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section class="space-y-5">
+        <div class="glass mobile-edge relative overflow-hidden rounded-[26px] p-5 sm:p-7">
+          <div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-300/[.07] blur-3xl"></div>
+          <div class="relative">
+            <div class="flex items-center justify-between gap-3"><div class="eyebrow">04 / PRICE IN YOUR LIFE</div><span class="inline-flex items-center gap-2 rounded-full border border-white/[.08] px-2.5 py-1 text-[9px] font-semibold tracking-wider text-slate-400 mono"><span class="glow-dot"></span> LIVE CALC</span></div>
+            <h2 class="mt-4 text-sm font-semibold text-slate-200">Цена в твоей жизни</h2>
+            <div id="lifeCost" class="mt-3 font-display text-4xl font-bold text-white sm:text-[52px] hero-number">— <span class="text-lg font-medium tracking-normal text-slate-500">часов работы</span></div>
+            <div id="lifeSub" class="mt-3 text-xs leading-5 text-slate-500">Введи цену и доход, чтобы увидеть реальную стоимость.</div>
+            <div class="mt-6 grid grid-cols-2 gap-3">
+              <div class="metric-card p-3.5"><div class="eyebrow">РАБОЧИХ ДНЕЙ</div><div id="workDays" class="mt-2 font-display text-2xl font-semibold text-white">—</div><div class="mt-1 text-[10px] text-slate-500">по среднему графику</div></div>
+              <div class="metric-card p-3.5"><div class="eyebrow">МЕСЯЧНОГО ДОХОДА</div><div id="incomePct" class="mt-2 font-display text-2xl font-semibold text-white">—</div><div class="mt-1 text-[10px] text-slate-500">доля одного месяца</div></div>
+            </div>
+            <div class="mt-6">
+              <div class="mb-3 flex items-center justify-between"><div><div class="text-xs font-semibold text-slate-200">Твой рабочий месяц</div><div class="mt-1 text-[10px] text-slate-500">22 условных рабочих дня · доля последнего дня отображается точно</div></div><div id="daysFraction" class="font-mono text-[11px] text-emerald-200">0 / 22</div></div>
+              <div id="workGrid" class="grid grid-cols-11 gap-1.5" aria-label="Шкала рабочего месяца"></div>
+              <div class="mt-2 flex items-center justify-between text-[9px] text-slate-600 mono"><span>DAY 01</span><span>DAY 22</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div class="glass rounded-[22px] p-5">
+            <div class="flex items-center justify-between"><div class="eyebrow">05 / COST PER USE</div><i data-lucide="repeat-2" class="h-4 w-4 text-cyan-200"></i></div>
+            <div id="cpuValue" class="mt-4 font-display text-3xl font-semibold text-white">—</div>
+            <div class="mt-1 text-xs text-slate-400">за одно использование</div>
+            <div id="cpuNote" class="mt-4 rounded-xl bg-white/[.035] p-3 text-[10px] leading-5 text-slate-500">Расчёт зависит от выбранной частоты использования.</div>
+          </div>
+          <div class="glass rounded-[22px] p-5">
+            <div class="flex items-center justify-between"><div class="eyebrow">06 / EQUIVALENTS</div><i data-lucide="scale" class="h-4 w-4 text-amber-200"></i></div>
+            <div class="mt-4 space-y-3" id="equivalents">
+              <div class="flex justify-between text-xs text-slate-500"><span>Шаурма</span><span>—</span></div>
+              <div class="flex justify-between text-xs text-slate-500"><span>Кофе</span><span>—</span></div>
+              <div class="flex justify-between text-xs text-slate-500"><span>Доставка</span><span>—</span></div>
+              <div class="flex justify-between text-xs text-slate-500"><span>Интернет</span><span>—</span></div>
+            </div>
+            <div class="mt-3 text-[9px] leading-4 text-slate-600">Шаурма, кофе, доставка и интернет рассчитаны по примерным внутренним ориентирам для выбранной валюты.</div>
+            <div class="mt-4 border-t soft-divider pt-3"><div class="eyebrow">ЕСЛИ ВЛОЖИТЬ ПОД 15% НА 3 ГОДА</div><div id="investValue" class="mt-1 text-sm font-semibold text-amber-200">—</div><div class="mt-1 text-[9px] leading-4 text-slate-600">Иллюстрация сложного процента, не обещание доходности и не инвестиционная рекомендация.</div></div>
+          </div>
+        </div>
+
+        <div class="glass rounded-[22px] p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3"><div><div class="eyebrow">07 / VERDICT 408/∞?</div><h2 class="mt-1 font-display text-lg font-semibold text-white">Вердикт системы</h2></div><div id="verdictStamp" class="stamp text-slate-500"><i data-lucide="scan-eye" class="h-4 w-4"></i> ЖДЁМ ДАННЫЕ</div></div>
+          <div class="mt-5">
+            <div class="mb-2 flex items-center justify-between"><span class="text-[10px] text-slate-500 mono">PURCHASE SCORE</span><span id="scoreText" class="text-xs font-bold text-slate-400 mono">— / 100</span></div>
+            <div class="score-track"><div id="scoreBar" class="score-fill" style="width:0%;background:#687083"></div></div>
+          </div>
+          <p id="verdictComment" class="mt-4 text-sm leading-6 text-slate-400">Заполни цену, доход и три фильтра. Здесь появится разбор без фразы «ты этого достоин».</p>
+          <div id="verdictReasons" class="mt-4 flex flex-wrap gap-2"></div>
+          <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button id="cooldownBtn" type="button" class="primary-btn inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40" disabled><i data-lucide="hourglass" class="h-4 w-4"></i> Отложить на 72 часа</button>
+            <button id="copyBtn" type="button" class="secondary-btn inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold"><i data-lucide="copy" class="h-4 w-4"></i> Скопировать сводку</button>
+            <button id="pngBtn" type="button" class="secondary-btn inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold sm:col-span-2"><i data-lucide="image-down" class="h-4 w-4"></i> Экспорт PNG · 1080×1350</button>
+          </div>
+          <p id="actionNote" class="mt-3 min-h-[15px] text-center text-[10px] text-slate-500" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- COOLING LIST -->
+    <section class="glass mt-5 rounded-[24px] p-5 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><div class="eyebrow">08 / COOLING OFF PERIOD</div><h2 class="mt-1 font-display text-xl font-semibold text-white">Список охлаждения <span class="text-cyan-200">72 часа</span></h2><p class="mt-1 text-xs text-slate-500">Хотелки переживают три дня. Ты тоже, скорее всего.</p></div>
+        <div class="rounded-xl border border-cyan-300/15 bg-cyan-300/[.05] px-3 py-2 text-[10px] text-cyan-100 mono"><i data-lucide="timer" class="mr-1 inline h-3.5 w-3.5"></i><span id="coolCount">0 В ОЖИДАНИИ</span></div>
+      </div>
+      <div id="coolList" class="mt-5 space-y-2"><div class="rounded-xl border border-dashed border-white/[.10] px-4 py-6 text-center text-xs text-slate-600">Пока пусто. Ни одна хотелка ещё не отправлена на карантин.</div></div>
+    </section>
+
+    <footer class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/[.06] pt-5 text-center sm:flex-row sm:text-left">
+      <div class="font-display text-sm font-bold tracking-[.16em] text-slate-500">WORTH IT? <span class="text-cyan-300/70">×</span> 408/∞?</div>
+      <p class="max-w-2xl text-[10px] leading-5 text-slate-600">Модель помогает сравнить цену с доходом и привычками, но не знает твоих обязательных расходов, накоплений и личных приоритетов. Решение остаётся за тобой.</p>
+    </footer>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const STORAGE = { prefs: 'worth408_income_v1', cool: 'worth408_cooldown_v1' };
+    const defaults = { mode: 'monthly', monthlyIncome: '', hoursWeek: '40', hourlyRate: '', currency: 'RUB' };
+    const state = {
+      mode: 'monthly', usage: 'daily', purpose: 'need', funding: 'free',
+      currency: 'RUB', last: null, cooldown: [], tickHandle: null
+    };
+    const currencyMeta = {
+      RUB: { symbol: '₽', label: 'руб.', anchors: { shawarma: 350, coffee: 180, delivery: 650, internet: 700 } },
+      USD: { symbol: '$', label: '$', anchors: { shawarma: 8, coffee: 4, delivery: 20, internet: 45 } },
+      EUR: { symbol: '€', label: '€', anchors: { shawarma: 7, coffee: 3.5, delivery: 18, internet: 30 } }
+    };
+    const usageMeta = {
+      daily: { label: 'каждый день', count: 365, score: 100 },
+      weekly: { label: 'пару раз в неделю', count: 104, score: 75 },
+      monthly: { label: 'раз в месяц', count: 12, score: 40 },
+      once: { label: 'один раз', count: 1, score: 10 }
+    };
+    const purposeMeta = {
+      need: { label: 'закрывает потребность', score: 100 },
+      upgrade: { label: 'апгрейд старого', score: 70 },
+      impulse: { label: 'чистая хотелка', score: 25 }
+    };
+    const fundingMeta = {
+      free: { label: 'свободные деньги', score: 100 },
+      tight: { label: 'бюджет впритык', score: 45 },
+      credit: { label: 'кредит / рассрочка', score: 0 }
+    };
+
+    function fmt(value, max = 0) {
+      if (!Number.isFinite(value)) return '—';
+      return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: max, minimumFractionDigits: 0 }).format(value);
+    }
+    function money(value, currency = state.currency, max = 0) {
+      const meta = currencyMeta[currency] || currencyMeta.RUB;
+      const n = fmt(value, max);
+      return currency === 'USD' || currency === 'EUR' ? `${meta.symbol}${n}` : `${n} ${meta.symbol}`;
+    }
+    function safeNum(id) {
+      const value = Number($(id).value);
+      return Number.isFinite(value) && value > 0 ? value : 0;
+    }
+    function escapeHTML(input) {
+      return String(input).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+    }
+    function loadPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE.prefs) || 'null');
+        if (saved && typeof saved === 'object') {
+          $('monthlyIncome').value = saved.monthlyIncome ?? '';
+          $('hoursWeek').value = saved.hoursWeek ?? '40';
+          $('hourlyRate').value = saved.hourlyRate ?? '';
+          state.mode = saved.mode === 'hourly' ? 'hourly' : 'monthly';
+          $('currency').value = ['RUB','USD','EUR'].includes(saved.currency) ? saved.currency : 'RUB';
+        }
+      } catch (_) { /* повреждённое хранилище просто игнорируем */ }
+      state.currency = $('currency').value;
+      applyMode();
+    }
+    function savePrefs() {
+      const data = {
+        mode: state.mode,
+        monthlyIncome: $('monthlyIncome').value,
+        hoursWeek: $('hoursWeek').value || '40',
+        hourlyRate: $('hourlyRate').value,
+        currency: state.currency
+      };
+      try { localStorage.setItem(STORAGE.prefs, JSON.stringify(data)); } catch (_) {}
+    }
+    function applyMode() {
+      $('monthlyFields').classList.toggle('hidden', state.mode !== 'monthly');
+      $('hourlyFields').classList.toggle('hidden', state.mode !== 'hourly');
+      $('modeMonthly').className = `rounded-lg px-3 py-2 text-[11px] font-semibold transition ${state.mode === 'monthly' ? 'bg-white/10 text-white' : 'text-slate-500 hover:text-slate-200'}`;
+      $('modeHourly').className = `rounded-lg px-3 py-2 text-[11px] font-semibold transition ${state.mode === 'hourly' ? 'bg-white/10 text-white' : 'text-slate-500 hover:text-slate-200'}`;
+    }
+    function setChoice(group, value) {
+      state[group] = value;
+      document.querySelectorAll(`[data-choice-group="${group}"] .choice`).forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.value === value);
+        if (group === 'funding' && btn.dataset.value === value) {
+          btn.classList.toggle('emerald', value === 'free');
+          btn.classList.toggle('amber', value === 'tight');
+          btn.classList.toggle('ruby', value === 'credit');
+        } else if (group === 'funding') {
+          btn.classList.remove('emerald','amber','ruby');
+        }
+      });
+    }
+    function readIncome() {
+      const hoursWeek = Math.min(100, Math.max(1, safeNum('hoursWeek') || 40));
+      const hoursMonth = hoursWeek * 52 / 12;
+      if (state.mode === 'hourly') {
+        const hourly = safeNum('hourlyRate');
+        return { hourly, monthly: hourly * hoursMonth, hoursMonth, hoursWeek };
+      }
+      const monthly = safeNum('monthlyIncome');
+      return { hourly: monthly / hoursMonth, monthly, hoursMonth, hoursWeek };
+    }
+    function scoreAffordability(percent) {
+      if (percent <= 2) return 100;
+      if (percent <= 5) return 85;
+      if (percent <= 10) return 65;
+      if (percent <= 20) return 35;
+      return 10;
+    }
+    function getVerdict(score) {
+      if (score >= 78) return { key: 'buy', title: 'БЕРИ БЕЗ ВОПРОСОВ', short: 'БЕРИ БЕЗ ВОПРОСОВ', color: '#55e0a1', bg: 'rgba(85,224,161,.09)', icon: 'check-circle-2' };
+      if (score >= 58) return { key: 'wait', title: 'НОРМ, НО ПОДОЖДИ 48 ЧАСОВ', short: 'ПОДОЖДИ 48 ЧАСОВ', color: '#66d9ee', bg: 'rgba(102,217,238,.09)', icon: 'clock-3' };
+      if (score >= 38) return { key: 'expensive', title: 'ДОРОГОВАТО ДЛЯ ИМПУЛЬСА', short: 'ДОРОГОВАТО', color: '#ff925e', bg: 'rgba(255,146,94,.09)', icon: 'alert-triangle' };
+      return { key: 'trap', title: 'ЭТО ЛОВУШКА — НЕ ТРОГАЙ КАРТУ', short: 'НЕ ТРОГАЙ КАРТУ', color: '#ff637b', bg: 'rgba(255,99,123,.09)', icon: 'shield-alert' };
+    }
+    function buildComment(data, verdict) {
+      const bits = [];
+      const dayText = data.workDays < .1 ? 'меньше пары часов' : `${fmt(data.workDays,1)} рабочих дня`;
+      if (data.percent > 20) bits.push(`Покупка съедает ${fmt(data.percent,1)}% месячного дохода. Это уже заметная статья бюджета, а не мелочь между делом.`);
+      else if (data.percent > 10) bits.push(`${fmt(data.percent,1)}% месячного дохода — сумма, которую стоит заметить до оплаты.`);
+      else bits.push(`По отношению к месячному доходу это ${fmt(data.percent,1)}%. Финансовый масштаб выглядит ${data.percent <= 5 ? 'умеренным' : 'ощутимым, но не запредельным'}.`);
+      if (data.funding === 'credit') bits.push('Кредит или рассрочка добавляют обязательство к будущему доходу. Нулевая переплата не делает вещь бесплатной.');
+      else if (data.funding === 'tight') bits.push('Оплата впритык оставляет мало пространства для внезапных расходов. Подушка важнее красивой коробки.');
+      else bits.push('Оплата свободными деньгами снижает риск для бюджета, но не отменяет цену времени.');
+      if (data.usage === 'once') bits.push(`При разовом использовании получается ${money(data.cpu)} за один эпизод. Это должно быть осознанное удовольствие, а не легенда о будущей новой жизни.`);
+      else bits.push(`При режиме «${usageMeta[data.usage].label}» одно использование обходится примерно в ${money(data.cpu)} за первый год.`);
+      if (data.purpose === 'need') bits.push('Покупка решает конкретную задачу. Это сильный аргумент, если более дешёвая альтернатива не справляется.');
+      if (data.purpose === 'upgrade') bits.push('Апгрейд имеет смысл, если старое устройство действительно ограничивает тебя, а не просто проигрывает рекламе.');
+      if (data.purpose === 'impulse') bits.push('Это желание, а не необходимость. Дай ему 72 часа: настоящая хотелка обычно выдерживает проверку временем.');
+      const lead = verdict.key === 'buy' ? 'Расчёт выглядит здоровым.' : verdict.key === 'wait' ? 'Катастрофы нет, но спешка здесь ничего не улучшит.' : verdict.key === 'expensive' ? 'Цена высоковата относительно пользы и бюджета.' : 'Сочетание цены, пользы и способа оплаты выглядит рискованно.';
+      return `${lead} ${dayText} твоей работы уходят на эту вещь. ${bits.join(' ')}`;
+    }
+    function updateGrid(workDays) {
+      const grid = $('workGrid');
+      grid.innerHTML = '';
+      const safeDays = Math.max(0, workDays || 0);
+      for (let i=0; i<22; i++) {
+        const fill = Math.max(0, Math.min(1, safeDays - i));
+        const cell = document.createElement('div');
+        cell.className = 'day-cell';
+        cell.title = `День ${i+1}: ${Math.round(fill*100)}%`;
+        const inner = document.createElement('div');
+        inner.className = 'day-fill';
+        inner.style.width = `${fill*100}%`;
+        cell.appendChild(inner); grid.appendChild(cell);
+      }
+      $('daysFraction').textContent = `${fmt(Math.min(safeDays,22),2)} / 22${safeDays > 22 ? `  +${fmt(safeDays-22,1)}` : ''}`;
+    }
+    function renderEmpty() {
+      $('lifeCost').innerHTML = `— <span class="text-lg font-medium tracking-normal text-slate-500">часов работы</span>`;
+      $('lifeSub').textContent = 'Введи цену и доход, чтобы увидеть реальную стоимость.';
+      $('workDays').textContent = '—'; $('incomePct').textContent = '—'; $('cpuValue').textContent = '—';
+      $('cpuNote').textContent = 'Расчёт зависит от выбранной частоты использования.';
+      $('equivalents').innerHTML = ['Шаурма','Кофе','Доставка','Интернет'].map(label => `<div class="flex justify-between text-xs text-slate-500"><span>${label}</span><span>—</span></div>`).join('');
+      $('investValue').textContent = '—'; $('verdictStamp').style.color = '#8a91a2'; $('verdictStamp').style.background = 'transparent';
+      $('verdictStamp').innerHTML = '<i data-lucide="scan-eye" class="h-4 w-4"></i> ЖДЁМ ДАННЫЕ';
+      $('verdictComment').textContent = 'Заполни цену, доход и три фильтра. Здесь появится разбор без фразы «ты этого достоин».';
+      $('scoreText').textContent = '— / 100'; $('scoreBar').style.width = '0%'; $('scoreBar').style.background = '#687083';
+      $('verdictReasons').innerHTML = ''; $('cooldownBtn').disabled = true;
+      updateGrid(0); state.last = null; refreshIcons();
+    }
+    function refreshIcons() { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); }
+    function calculate() {
+      const price = safeNum('price');
+      const income = readIncome();
+      state.currency = $('currency').value;
+      savePrefs();
+      if (!price || !income.hourly || !income.monthly || !Number.isFinite(income.hourly)) { renderEmpty(); return; }
+      const workHours = price / income.hourly;
+      const hoursPerDay = income.hoursMonth / 22;
+      const workDays = workHours / hoursPerDay;
+      const percent = price / income.monthly * 100;
+      const annualUses = usageMeta[state.usage].count;
+      const cpu = price / annualUses;
+      const affordScore = scoreAffordability(percent);
+      const score = Math.round(affordScore * .35 + usageMeta[state.usage].score * .25 + purposeMeta[state.purpose].score * .25 + fundingMeta[state.funding].score * .15);
+      const verdict = getVerdict(score);
+      const data = {
+        name: $('itemName').value.trim() || 'Покупка', price, currency: state.currency,
+        workHours, workDays, percent, cpu, annualUses, income, score, verdict,
+        usage: state.usage, purpose: state.purpose, funding: state.funding,
+        monthlyIncome: income.monthly, hourlyRate: income.hourly
+      };
+      state.last = data;
+      const wholeHours = Math.floor(workHours);
+      const minutes = Math.round((workHours - wholeHours) * 60);
+      const displayHours = minutes === 60 ? wholeHours + 1 : wholeHours;
+      const displayMinutes = minutes === 60 ? 0 : minutes;
+      $('lifeCost').innerHTML = `${fmt(displayHours)}<span class="text-2xl text-cyan-200">ч</span> <span class="text-3xl">${fmt(displayMinutes)}</span><span class="text-lg font-medium tracking-normal text-slate-500">м</span>`;
+      $('lifeSub').textContent = `Чтобы оплатить «${data.name}», нужно отработать ${fmt(workHours,2)} часа. Это ${fmt(workDays,2)} дня по твоему среднему рабочему графику.`;
+      $('workDays').textContent = fmt(workDays,2);
+      $('incomePct').textContent = `${fmt(percent,1)}%`;
+      updateGrid(workDays);
+      $('cpuValue').textContent = money(cpu, state.currency, 2);
+      $('cpuNote').textContent = `${fmt(annualUses)} использований за первый год при сценарии «${usageMeta[state.usage].label}». Это модель, а не прогноз фактического поведения.`;
+      const a = currencyMeta[state.currency].anchors;
+      const equivalentRows = [
+        ['Шаурма', price/a.shawarma, 'шт.'], ['Чашки кофе', price/a.coffee, 'шт.'],
+        ['Заказы доставки', price/a.delivery, 'шт.'], ['Месяцы интернета', price/a.internet, 'мес.']
+      ];
+      $('equivalents').innerHTML = equivalentRows.map(([label, count, unit]) => `<div class="flex items-center justify-between gap-3 text-xs"><span class="text-slate-400">${label}</span><span class="font-mono font-semibold text-slate-200">${fmt(count,1)} <span class="text-[10px] font-normal text-slate-500">${unit}</span></span></div>`).join('');
+      $('investValue').textContent = money(price * Math.pow(1.15,3), state.currency, 2);
+      $('verdictStamp').style.color = verdict.color;
+      $('verdictStamp').style.background = verdict.bg;
+      $('verdictStamp').innerHTML = `<i data-lucide="${verdict.icon}" class="h-4 w-4"></i>${verdict.title}`;
+      $('scoreText').textContent = `${score} / 100`;
+      $('scoreBar').style.width = `${score}%`; $('scoreBar').style.background = verdict.color;
+      $('verdictComment').textContent = buildComment(data, verdict);
+      const reasons = [
+        `${fmt(percent,1)}% дохода`, usageMeta[state.usage].label,
+        purposeMeta[state.purpose].label, fundingMeta[state.funding].label
+      ];
+      $('verdictReasons').innerHTML = reasons.map((reason,i) => `<span class="rounded-full border border-white/[.08] bg-white/[.03] px-2.5 py-1.5 text-[9px] text-slate-400">${escapeHTML(reason)}</span>`).join('');
+      $('cooldownBtn').disabled = false;
+      refreshIcons();
+    }
+    function formatDuration(ms) {
+      const total = Math.max(0, Math.ceil(ms/1000));
+      const days = Math.floor(total/86400), hours = Math.floor((total%86400)/3600), mins = Math.floor((total%3600)/60), secs = total%60;
+      return days > 0 ? `${days}д ${String(hours).padStart(2,'0')}ч ${String(mins).padStart(2,'0')}м` : `${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    }
+    function loadCooldown() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE.cool) || '[]');
+        state.cooldown = Array.isArray(saved) ? saved.filter(item => item && Number.isFinite(item.expiresAt) && typeof item.name === 'string') : [];
+      } catch (_) { state.cooldown = []; }
+      renderCooldown();
+    }
+    function persistCooldown() {
+      try { localStorage.setItem(STORAGE.cool, JSON.stringify(state.cooldown)); } catch (_) { $('actionNote').textContent = 'Хранилище браузера недоступно: список не сохранён.'; }
+    }
+    function addCooldown() {
+      const d = state.last;
+      if (!d) return;
+      const now = Date.now();
+      const duplicate = state.cooldown.find(item => item.name === d.name && item.price === d.price && item.currency === d.currency && item.expiresAt > now);
+      if (duplicate) { $('actionNote').textContent = 'Такая покупка уже стоит на паузе.'; return; }
+      state.cooldown.unshift({ id: `${now}-${Math.random().toString(36).slice(2,7)}`, name: d.name, price: d.price, currency: d.currency, createdAt: now, expiresAt: now + 72*60*60*1000 });
+      persistCooldown(); renderCooldown(); $('actionNote').textContent = 'Добавлено. Вернись к этой покупке через 72 часа.';
+    }
+    function removeCooldown(id) {
+      state.cooldown = state.cooldown.filter(item => item.id !== id);
+      persistCooldown(); renderCooldown();
+    }
+    function renderCooldown() {
+      const now = Date.now();
+      const list = $('coolList');
+      $('coolCount').textContent = `${state.cooldown.filter(i => i.expiresAt > now).length} В ОЖИДАНИИ`;
+      if (!state.cooldown.length) {
+        list.innerHTML = '<div class="rounded-xl border border-dashed border-white/[.10] px-4 py-6 text-center text-xs text-slate-600">Пока пусто. Ни одна хотелка ещё не отправлена на карантин.</div>';
+        return;
+      }
+      list.innerHTML = state.cooldown.map(item => {
+        const left = item.expiresAt - now;
+        const expired = left <= 0;
+        return `<div class="cool-item flex flex-col gap-3 rounded-xl p-3.5 sm:flex-row sm:items-center sm:justify-between" data-cool-id="${escapeHTML(item.id)}">
+          <div class="min-w-0"><div class="truncate text-sm font-semibold text-slate-200">${escapeHTML(item.name)}</div><div class="mt-1 text-[10px] text-slate-500 mono">${money(Number(item.price)||0,item.currency)} · добавлено ${new Date(item.createdAt).toLocaleDateString('ru-RU')}</div></div>
+          <div class="flex items-center justify-between gap-3 sm:justify-end"><span class="text-[10px] font-semibold mono ${expired ? 'text-emerald-300' : 'text-amber-200'}">${expired ? 'МОЖНО ПЕРЕСМОТРЕТЬ' : formatDuration(left)}</span><button type="button" class="secondary-btn rounded-lg px-3 py-2 text-[10px]" data-remove-cool="${escapeHTML(item.id)}">Убрать</button></div>
+        </div>`;
+      }).join('');
+    }
+    function summaryText() {
+      const d = state.last;
+      if (!d) return 'WORTH IT? × 408/∞?\nЗаполни цену и доход, чтобы получить расчёт.';
+      const hours = Math.floor(d.workHours), mins = Math.round((d.workHours-hours)*60);
+      return [
+        `WORTH IT? × 408/∞?`, `Покупка: ${d.name}`, `Цена: ${money(d.price,d.currency,2)}`,
+        `Цена в жизни: ${hours} ч ${mins} мин (${fmt(d.workDays,2)} рабочих дня)`,
+        `Доля месячного дохода: ${fmt(d.percent,1)}%`,
+        `Цена использования за первый год: ${money(d.cpu,d.currency,2)}`,
+        `Использование: ${usageMeta[d.usage].label}; назначение: ${purposeMeta[d.purpose].label}; оплата: ${fundingMeta[d.funding].label}`,
+        `Вердикт: ${d.verdict.title} (${d.score}/100)`,
+        buildComment(d,d.verdict),
+        `Эквивалент вложения под 15% годовых на 3 года: ${money(d.price*Math.pow(1.15,3),d.currency,2)} (условный расчёт, не прогноз).`
+      ].join('\n');
+    }
+    async function copySummary() {
+      const text = summaryText();
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+        else {
+          const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand('copy'); ta.remove(); if (!ok) throw new Error('copy failed');
+        }
+        $('actionNote').textContent = 'Сводка скопирована в буфер обмена.';
+      } catch (_) { $('actionNote').textContent = 'Не удалось скопировать автоматически. Браузер мог запретить доступ к буферу.'; }
+    }
+    function roundedRect(ctx,x,y,w,h,r) {
+      const radius = Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+radius,y); ctx.arcTo(x+w,y,x+w,y+h,radius); ctx.arcTo(x+w,y+h,x,y+h,radius); ctx.arcTo(x,y+h,x,y,radius); ctx.arcTo(x,y,x+w,y,radius); ctx.closePath();
+    }
+    function drawPng() {
+      const d = state.last;
+      if (!d) { $('actionNote').textContent = 'Сначала введи цену и доход.'; return; }
+      const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+      const bg = ctx.createLinearGradient(0,0,1080,1350); bg.addColorStop(0,'#0b1118'); bg.addColorStop(.52,'#090b12'); bg.addColorStop(1,'#11101a');
+      ctx.fillStyle = bg; ctx.fillRect(0,0,1080,1350);
+      const glow1 = ctx.createRadialGradient(900,120,10,900,120,520); glow1.addColorStop(0,'rgba(85,224,161,.18)'); glow1.addColorStop(1,'rgba(85,224,161,0)'); ctx.fillStyle=glow1; ctx.fillRect(0,0,1080,900);
+      const glow2 = ctx.createRadialGradient(120,1150,5,120,1150,440); glow2.addColorStop(0,'rgba(102,217,238,.13)'); glow2.addColorStop(1,'rgba(102,217,238,0)'); ctx.fillStyle=glow2; ctx.fillRect(0,700,600,650);
+      ctx.strokeStyle='rgba(255,255,255,.045)'; ctx.lineWidth=1;
+      for(let x=0;x<1080;x+=54){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1350);ctx.stroke();}
+      for(let y=0;y<1350;y+=54){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1080,y);ctx.stroke();}
+      roundedRect(ctx,58,56,964,1238,34); ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=2;ctx.stroke();
+      const verdict = d.verdict;
+      ctx.fillStyle='#8490a2';ctx.font='600 22px "JetBrains Mono", monospace';ctx.fillText('VIBE LAB / PERSONAL COST ANALYSIS',96,126);
+      ctx.textAlign='right';ctx.fillStyle='#82dce5';ctx.fillText('408/∞?',982,126);ctx.textAlign='left';
+      ctx.fillStyle='#f0f3f8';ctx.font='700 68px "Space Grotesk", sans-serif';ctx.fillText('WORTH IT?',96,225);
+      ctx.fillStyle='#8c95a6';ctx.font='500 24px Inter, sans-serif';ctx.fillText('ПОКУПКА / ДОСЬЕ РЕАЛЬНОЙ СТОИМОСТИ',98,274);
+      ctx.fillStyle='#dfe6f0';ctx.font='700 34px Inter, sans-serif';
+      let item = d.name; while(ctx.measureText(item).width>850 && item.length>3)item=item.slice(0,-2)+'…'; ctx.fillText(item,98,365);
+      ctx.fillStyle='#7d8799';ctx.font='500 20px "JetBrains Mono", monospace';ctx.fillText('ЦЕНА ПОКУПКИ',98,420);
+      ctx.fillStyle='#fff';ctx.font='700 54px "Space Grotesk", sans-serif';ctx.fillText(money(d.price,d.currency,2),98,487);
+      ctx.fillStyle=verdict.color;roundedRect(ctx,98,532,884,75,14);ctx.fill();
+      ctx.fillStyle='#07100f';ctx.font='800 24px "JetBrains Mono", monospace';ctx.fillText(verdict.title,124,578);
+      ctx.fillStyle='#7d8799';ctx.font='600 20px "JetBrains Mono", monospace';ctx.fillText('ЦЕНА В ТВОЕЙ ЖИЗНИ',98,688);
+      const h=Math.floor(d.workHours),m=Math.round((d.workHours-h)*60);
+      ctx.fillStyle='#fff';ctx.font='700 100px "Space Grotesk", sans-serif';ctx.fillText(`${h}ч ${m}м`,94,805);
+      ctx.fillStyle='#a5afbf';ctx.font='500 25px Inter, sans-serif';ctx.fillText(`${fmt(d.workDays,2)} рабочих дня  ·  ${fmt(d.percent,1)}% месячного дохода`,100,856);
+      ctx.fillStyle='#7d8799';ctx.font='600 19px "JetBrains Mono", monospace';ctx.fillText('ИСПОЛЬЗОВАНИЕ / COST-PER-USE',98,952);
+      ctx.fillStyle='#eef2f8';ctx.font='600 33px "Space Grotesk", sans-serif';ctx.fillText(`${money(d.cpu,d.currency,2)} за использование`,98,1006);
+      ctx.fillStyle='#a5afbf';ctx.font='500 20px Inter, sans-serif';
+      const comment = buildComment(d,verdict); const words=comment.split(' '); let line='',yy=1085;
+      for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>865){ctx.fillText(line,98,yy);yy+=31;line=word;}else line=test;if(yy>1190)break;} if(line && yy<=1210)ctx.fillText(line,98,yy);
+      ctx.strokeStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.moveTo(98,1234);ctx.lineTo(982,1234);ctx.stroke();
+      ctx.fillStyle='#758194';ctx.font='500 17px "JetBrains Mono", monospace';ctx.fillText('A PURCHASE IS A PIECE OF YOUR TIME.',98,1272);
+      ctx.textAlign='right';ctx.fillStyle='#5e697c';ctx.fillText('WORTH IT? × 408/∞?',982,1272);ctx.textAlign='left';
+      canvas.toBlob(blob => {
+        if(!blob){$('actionNote').textContent='Браузер не смог сформировать PNG.';return;}
+        const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='worth-it-408-verdict.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+        $('actionNote').textContent='PNG-карточка 1080×1350 сформирована.';
+      },'image/png');
+    }
+
+    // Event wiring
+    document.querySelectorAll('[data-example]').forEach(btn => btn.addEventListener('click',()=>{$('itemName').value=btn.dataset.example;calculate();}));
+    document.querySelectorAll('[data-choice-group]').forEach(group => group.addEventListener('click',e=>{
+      const btn=e.target.closest('button[data-value]'); if(!btn)return; setChoice(group.dataset.choiceGroup,btn.dataset.value); calculate();
+    }));
+    ['itemName','price','monthlyIncome','hoursWeek','hourlyRate','currency'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='currency')state.currency=$('currency').value;calculate();}));
+    $('currency').addEventListener('change',()=>{state.currency=$('currency').value;calculate();});
+    $('modeMonthly').addEventListener('click',()=>{state.mode='monthly';applyMode();calculate();});
+    $('modeHourly').addEventListener('click',()=>{state.mode='hourly';applyMode();calculate();});
+    $('cooldownBtn').addEventListener('click',addCooldown);
+    $('copyBtn').addEventListener('click',copySummary);
+    $('pngBtn').addEventListener('click',drawPng);
+    $('coolList').addEventListener('click',e=>{const btn=e.target.closest('[data-remove-cool]');if(btn)removeCooldown(btn.dataset.removeCool);});
+
+    loadPrefs();
+    setChoice('usage','daily'); setChoice('purpose','need'); setChoice('funding','free');
+    loadCooldown(); calculate();
+    state.tickHandle=setInterval(()=>{
+      const now=Date.now();
+      if(state.cooldown.some(item=>item.expiresAt<=now && !item.notified)) {
+        state.cooldown=state.cooldown.map(item=>item.expiresAt<=now?{...item,notified:true}:item);persistCooldown();
+      }
+      renderCooldown();
+    },1000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderCooldown();});
+    window.addEventListener('beforeunload',()=>{if(state.tickHandle)clearInterval(state.tickHandle);});
+  })();
+  </script>
+</body>
+</html>

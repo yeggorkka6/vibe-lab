@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#06080d" />
+  <meta name="description" content="Телеграф и азбука Морзе: кодировщик, CW-передатчик, WAV-экспорт и тренажёр радиста." />
+  <title>MORSE TELEGRAPH · VIBE LAB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { display: ['Space Grotesk','sans-serif'], sans: ['Inter','sans-serif'], mono: ['JetBrains Mono','monospace'] } } } };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#06080d;--panel:rgba(17,19,28,.84);--line:rgba(150,170,195,.13);--muted:#7c8798;--text:#e5edf5;--cyan:#68e5ee;--amber:#f6bd63;--green:#9beaaf;--red:#ff6d74;--mono:'JetBrains Mono',monospace}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;overflow-x:clip;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;padding-bottom:calc(26px + env(safe-area-inset-bottom));}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at 12% 0%,rgba(24,93,115,.17),transparent 38%),radial-gradient(ellipse at 92% 18%,rgba(161,104,43,.12),transparent 34%),radial-gradient(ellipse at 52% 100%,rgba(42,72,110,.12),transparent 42%),#06080d}
+    body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.2;background-image:radial-gradient(1px 1px at 8% 17%,#a7dce1 45%,transparent 55%),radial-gradient(1px 1px at 31% 8%,#eac58b 45%,transparent 55%),radial-gradient(1px 1px at 68% 28%,#8bc8ce 45%,transparent 55%),radial-gradient(1px 1px at 88% 62%,#d1a96b 45%,transparent 55%),radial-gradient(1px 1px at 48% 76%,#9fb5c9 45%,transparent 55%);background-size:410px 360px;animation:drift 38s linear infinite}
+    @keyframes drift{to{background-position:410px 360px}}@keyframes pulse{0%,100%{opacity:.7;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}@keyframes blink{50%{opacity:.3}}@keyframes sweep{0%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+    .shell{width:min(1120px,calc(100% - 34px));margin:0 auto}.glass{background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.025);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:20px}
+    .eyebrow{font:600 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#718096}.mono{font-family:var(--mono)}.muted{color:var(--muted)}
+    .brand-title{font:700 clamp(25px,5vw,39px)/1 'Space Grotesk',sans-serif;letter-spacing:-.055em;color:#eaf1f7}.brand-title span{color:var(--amber)}
+    .badge{border:1px solid rgba(246,189,99,.3);color:var(--amber);background:rgba(246,189,99,.07);font:600 10px var(--mono);letter-spacing:.12em;padding:7px 10px;border-radius:999px;white-space:nowrap}
+    .nav-back{display:inline-flex;align-items:center;gap:8px;color:#8e9aab;font-size:12px;text-decoration:none;transition:.2s}.nav-back:hover{color:var(--cyan)}
+    .tabbar{display:flex;gap:5px;padding:5px;background:rgba(8,11,17,.8);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:none}.tabbar::-webkit-scrollbar{display:none}.tab{border:0;background:transparent;color:#8995a5;padding:11px 15px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:.2s}.tab.active{background:linear-gradient(135deg,rgba(104,229,238,.15),rgba(246,189,99,.08));color:#eaf8f8;box-shadow:inset 0 0 0 1px rgba(104,229,238,.16)}
+    .panel{display:none}.panel.active{display:block;animation:fade .24s ease}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    .field{width:100%;background:rgba(5,9,15,.74);border:1px solid rgba(144,164,188,.18);border-radius:12px;color:#e5edf5;padding:13px 14px;outline:none;transition:.2s;font:13px var(--mono);resize:vertical;min-height:122px}.field:focus{border-color:rgba(104,229,238,.48);box-shadow:0 0 0 3px rgba(104,229,238,.07)}.field::placeholder{color:#5d6877}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(139,160,184,.2);background:rgba(255,255,255,.045);color:#d8e2eb;border-radius:11px;padding:10px 13px;font-size:12px;font-weight:600;cursor:pointer;transition:.18s;user-select:none}.btn:hover{border-color:rgba(104,229,238,.4);background:rgba(104,229,238,.08);color:#f0ffff}.btn:active{transform:translateY(1px)}.btn.primary{border-color:rgba(104,229,238,.36);background:linear-gradient(135deg,rgba(49,147,160,.28),rgba(42,93,117,.2));color:#c9fbff}.btn.amber{border-color:rgba(246,189,99,.34);background:rgba(246,189,99,.09);color:#ffdaa0}.btn.danger{border-color:rgba(255,109,116,.26);color:#ff9da2}.btn:disabled{opacity:.4;cursor:not-allowed}
+    .range{appearance:none;width:100%;height:4px;border-radius:99px;background:linear-gradient(90deg,rgba(104,229,238,.8),rgba(246,189,99,.72));outline:none}.range::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:#e8faff;border:3px solid #347f8a;box-shadow:0 0 14px rgba(104,229,238,.35);cursor:pointer}.range::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#e8faff;border:3px solid #347f8a;box-shadow:0 0 14px rgba(104,229,238,.35);cursor:pointer}
+    .led{width:13px;height:13px;border-radius:50%;background:#29323d;border:1px solid #52606e;box-shadow:inset 0 0 5px rgba(0,0,0,.8);transition:.08s}.led.on{background:#ffcb72;border-color:#ffe0a6;box-shadow:0 0 7px #ffbd52,0 0 20px rgba(255,180,66,.85),0 0 42px rgba(255,180,66,.32);animation:pulse .5s infinite}.led.cyan.on{background:#80f4f6;border-color:#b3ffff;box-shadow:0 0 8px #61e9f1,0 0 22px rgba(77,222,235,.8)}
+    .signal-screen{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(11,22,27,.98),rgba(10,14,20,.96));border:1px solid rgba(104,229,238,.16);border-radius:16px;min-height:76px}.signal-screen:after{content:"";position:absolute;inset:-1px auto -1px 0;width:38%;background:linear-gradient(90deg,transparent,rgba(104,229,238,.045),transparent);animation:sweep 7s linear infinite;pointer-events:none}.signal-preview{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:15px 16px;font:13px var(--mono);color:#7d8c99;line-height:1.9;word-break:break-all}.signal-preview .char{padding:1px 3px;border-radius:4px}.signal-preview .char.current{color:#fff2cf;background:rgba(246,189,99,.2);box-shadow:0 0 14px rgba(246,189,99,.16)}
+    .led-flash{position:fixed;inset:0;z-index:50;pointer-events:none;background:rgba(164,246,255,.22);opacity:0;transition:opacity .035s}.led-flash.active{opacity:1}.screen-flash{animation:screenpop .16s ease}@keyframes screenpop{0%{box-shadow:inset 0 0 0 999px rgba(132,244,255,.2)}100%{box-shadow:inset 0 0 0 999px transparent}}
+    .key-button{width:min(100%,360px);aspect-ratio:1.48;border-radius:28px;border:1px solid rgba(246,189,99,.38);background:radial-gradient(ellipse at 50% 20%,rgba(255,210,137,.16),transparent 44%),linear-gradient(145deg,#29251f,#10141b 70%);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.1),inset 0 -7px 15px rgba(0,0,0,.6);color:#f8d49a;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;cursor:pointer;touch-action:none;user-select:none;transition:transform .08s,border-color .1s,box-shadow .1s}.key-button:active,.key-button.pressed{transform:translateY(5px);border-color:#ffcf80;box-shadow:0 8px 25px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.08),inset 0 -2px 7px rgba(0,0,0,.8),0 0 25px rgba(246,189,99,.12)}
+    .key-cap{width:52%;height:13px;border-radius:99px;background:linear-gradient(180deg,#b78c50,#4a3926);box-shadow:0 3px 4px #050607}.meter{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}.meter>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .25s}
+    .score-number{font:700 29px 'Space Grotesk',sans-serif;letter-spacing:-.04em;color:#f2f7fb}.choice{border:1px solid rgba(139,160,184,.16);background:rgba(255,255,255,.025);color:#9eabba;border-radius:10px;padding:8px 11px;font-size:11px;cursor:pointer}.choice.active{border-color:rgba(246,189,99,.38);background:rgba(246,189,99,.09);color:#ffdda7}
+    .ref-table{width:100%;border-collapse:separate;border-spacing:0 5px;font:12px var(--mono)}.ref-table td,.ref-table th{padding:9px 10px;text-align:left}.ref-table th{color:#718096;font:600 9px var(--mono);text-transform:uppercase;letter-spacing:.14em}.ref-row{background:rgba(255,255,255,.025);cursor:pointer;transition:.15s}.ref-row:hover{background:rgba(104,229,238,.08)}.ref-row td:first-child{border-radius:8px 0 0 8px;color:#e7f2f7;font-weight:700}.ref-row td:last-child{border-radius:0 8px 8px 0;color:var(--amber);letter-spacing:.12em}
+    details summary{list-style:none;cursor:pointer}details summary::-webkit-details-marker{display:none}.toast{position:fixed;z-index:80;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);padding:11px 15px;border:1px solid rgba(104,229,238,.25);border-radius:12px;background:rgba(10,19,25,.95);color:#d9faff;font-size:12px;opacity:0;pointer-events:none;transition:.22s;box-shadow:0 12px 40px rgba(0,0,0,.4);max-width:calc(100% - 28px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .incoming{border:1px solid rgba(246,189,99,.32);background:linear-gradient(135deg,rgba(113,77,32,.16),rgba(20,25,32,.7));border-radius:15px;padding:14px}.incoming.hidden{display:none}
+    input[type=radio],input[type=checkbox]{accent-color:#70dce3}.kbd{font:10px var(--mono);border:1px solid rgba(180,195,210,.25);border-bottom-width:2px;border-radius:5px;padding:3px 6px;color:#afbdc9;background:rgba(255,255,255,.04)}
+    @media(max-width:640px){.shell{width:calc(100% - 22px)}.glass{border-radius:16px}.tab{padding:10px 12px;font-size:11px}.field{min-height:110px}.key-button{width:100%;max-width:320px}.header-top{align-items:flex-start}.ref-table td,.ref-table th{padding:8px 6px;font-size:11px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <div id="screenFlash" class="led-flash"></div>
+  <header class="shell pt-7 sm:pt-9">
+    <div class="flex items-center justify-between gap-4 mb-8 header-top">
+      <div class="flex flex-col gap-3">
+        <a class="nav-back" href="./index.html"><span aria-hidden="true">←</span> Главная</a>
+        <div class="flex items-center gap-3 flex-wrap">
+          <h1 class="brand-title">MORSE <span>TELEGRAPH</span></h1>
+          <span class="badge">408/∞?</span>
+        </div>
+        <p class="eyebrow">VIBE LAB <span style="color:var(--amber)">/</span> CW TRANSMISSION SYSTEM</p>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 glass px-4 py-3">
+        <span id="headerLed" class="led"></span><div><div class="eyebrow">LINK STATUS</div><div id="headerStatus" class="mono text-[10px] text-slate-400 mt-1">STANDBY / 00</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell pb-10">
+    <div id="incomingPanel" class="incoming hidden mb-5">
+      <div class="flex items-center justify-between gap-3 mb-2"><div class="flex items-center gap-2"><span class="led on"></span><span class="eyebrow" style="color:var(--amber)">INCOMING TRANSMISSION</span></div><button id="dismissIncoming" class="btn !py-1.5 !px-2">Скрыть</button></div>
+      <div id="incomingText" class="mono text-sm text-slate-100 break-words mb-3"></div>
+      <div class="flex flex-wrap gap-2"><button id="acceptIncoming" class="btn amber"><i data-lucide="radio-tower" class="w-4 h-4"></i> Принять эфир</button><button id="copyIncoming" class="btn"><i data-lucide="copy" class="w-4 h-4"></i> Копировать текст</button></div>
+    </div>
+
+    <nav class="tabbar mb-5" aria-label="Режимы приложения">
+      <button class="tab active" data-tab="transmitter"><span class="mr-1.5">◉</span> Передатчик</button>
+      <button class="tab" data-tab="key"><span class="mr-1.5">⌁</span> Ключ Морзе</button>
+      <button class="tab" data-tab="trainer"><span class="mr-1.5">⌖</span> Радист 408</button>
+    </nav>
+
+    <!-- TRANSMITTER -->
+    <section id="panel-transmitter" class="panel active space-y-4">
+      <div class="glass p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-3 mb-4"><div><div class="eyebrow">01 / ENCODER & DECODER</div><h2 class="font-display text-lg font-semibold mt-1">Текст ↔ Морзе</h2></div><div class="flex items-center gap-2"><span class="led cyan" id="txLed"></span><span id="txState" class="eyebrow">READY</span></div></div>
+        <div class="grid md:grid-cols-2 gap-3">
+          <label class="block"><span class="flex justify-between items-center mb-2"><span class="eyebrow">Исходное сообщение</span><span class="mono text-[10px] text-slate-600" id="textCount">0 / 3000</span></span><textarea id="plainText" class="field" maxlength="3000" spellcheck="false" placeholder="Введите текст для передачи…">SOS. СВЯЗЬ ЕСТЬ.</textarea></label>
+          <label class="block"><span class="flex justify-between items-center mb-2"><span class="eyebrow">Код Морзе</span><span class="flex items-center gap-2"><span class="text-[9px] text-slate-600">ДЕКОД</span><select id="decodeLang" class="bg-slate-900 border border-slate-700/70 rounded-md px-2 py-1 text-[10px] text-slate-300 outline-none"><option value="ru">RU</option><option value="en">EN</option></select></span></span><textarea id="morseText" class="field" spellcheck="false" placeholder="· · ·   — — —   · · ·"></textarea></label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3"><div class="flex gap-2"><button id="clearText" class="btn !py-2"><i data-lucide="eraser" class="w-3.5 h-3.5"></i> Очистить</button><button id="swapFields" class="btn !py-2"><i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Переключить</button></div><span class="text-[10px] muted">Пробелы между буквами · / между словами</span></div>
+      </div>
+
+      <div class="glass p-4 sm:p-5">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4"><div><div class="eyebrow">02 / CW TRANSMITTER</div><h2 class="font-display text-lg font-semibold mt-1">Передача сигнала</h2></div><div class="flex items-center gap-2"><span id="lamp" class="led"></span><span id="lampLabel" class="eyebrow">LAMP / OFF</span></div></div>
+        <div class="signal-screen mb-4"><div id="signalPreview" class="signal-preview" aria-live="off"></div></div>
+        <div class="grid sm:grid-cols-2 gap-4 mb-4">
+          <div class="rounded-xl bg-black/20 border border-white/5 p-3"><div class="flex justify-between mb-3"><label for="wpm" class="eyebrow">Скорость передачи</label><span class="mono text-xs" style="color:var(--cyan)"><b id="wpmValue">18</b> WPM</span></div><input id="wpm" class="range" type="range" min="10" max="30" value="18"><div class="flex justify-between text-[9px] text-slate-600 mono mt-2"><span>10 медленно</span><span>30 быстро</span></div></div>
+          <div class="rounded-xl bg-black/20 border border-white/5 p-3"><div class="flex justify-between mb-3"><label for="frequency" class="eyebrow">Частота тона</label><span class="mono text-xs" style="color:var(--amber)"><b id="freqValue">650</b> Hz</span></div><input id="frequency" class="range" type="range" min="450" max="900" step="10" value="650"><div class="flex justify-between text-[9px] text-slate-600 mono mt-2"><span>450 Hz</span><span>900 Hz</span></div></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3 mb-4">
+          <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer"><input id="radioNoise" type="checkbox"> Тихий шум эфира</label>
+          <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer"><input id="screenFlashToggle" type="checkbox"> Вспышка экраном</label>
+          <span class="text-[10px] muted ml-auto">Огибающая без резких щелчков</span>
+        </div>
+        <div class="flex flex-wrap gap-2"><button id="playMorse" class="btn primary flex-1 sm:flex-none"><i data-lucide="play" class="w-4 h-4"></i> Передать</button><button id="stopMorse" class="btn danger" disabled><i data-lucide="square" class="w-4 h-4"></i> Стоп</button><button id="downloadWav" class="btn amber flex-1 sm:flex-none"><i data-lucide="download" class="w-4 h-4"></i> Скачать WAV</button><button id="shareLink" class="btn"><i data-lucide="share-2" class="w-4 h-4"></i> Ссылка</button></div>
+        <div class="flex justify-between items-center gap-3 mt-4"><div class="meter flex-1"><span id="txProgress"></span></div><span id="txTime" class="mono text-[10px] text-slate-500">00:00</span></div>
+      </div>
+    </section>
+
+    <!-- KEY -->
+    <section id="panel-key" class="panel space-y-4">
+      <div class="glass p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-3 mb-5"><div><div class="eyebrow">02 / MANUAL TRANSMISSION</div><h2 class="font-display text-lg font-semibold mt-1">Ключ Морзе</h2></div><div class="flex items-center gap-2"><span class="led" id="keyLed"></span><span class="eyebrow" id="keyState">KEY OPEN</span></div></div>
+        <div class="grid lg:grid-cols-[1fr_1.15fr] gap-5 items-center">
+          <div class="flex flex-col items-center text-center">
+            <button id="telegraphKey" class="key-button" type="button" aria-label="Телеграфный ключ. Удерживайте для передачи."><span class="eyebrow" style="color:#c49c64">MORSE KEY / CW</span><span class="key-cap"></span><span class="font-display text-xl font-semibold">НАЖМИ И ДЕРЖИ</span><span class="text-[10px] text-amber-100/45">мышь · палец · SPACE</span></button>
+            <p class="text-[10px] muted mt-4">Короткое нажатие — точка · Длинное — тире</p>
+          </div>
+          <div class="space-y-3">
+            <div class="rounded-xl bg-black/20 border border-white/5 p-3"><div class="eyebrow mb-2">Текущая последовательность</div><div id="keyCode" class="mono text-2xl tracking-[.22em] min-h-9" style="color:var(--amber)">—</div><div class="text-[10px] muted mt-2">Порог точки / тире: 220 мс</div></div>
+            <div class="rounded-xl bg-black/20 border border-white/5 p-3"><div class="flex items-center justify-between gap-2 mb-2"><span class="eyebrow">Расшифровка в реальном времени</span><select id="keyLang" class="bg-slate-900 border border-slate-700/70 rounded-md px-2 py-1 text-[10px] text-slate-300 outline-none"><option value="ru">RU</option><option value="en">EN</option></select></div><div id="keyDecoded" class="mono text-base min-h-[48px] break-words text-slate-100">Ожидание сигнала…</div><div class="flex gap-2 mt-3"><button id="copyKeyText" class="btn !py-2"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Копировать</button><button id="clearKeyText" class="btn !py-2"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Сброс</button><button id="sendSOS" class="btn amber !py-2 ml-auto"><i data-lucide="radio" class="w-3.5 h-3.5"></i> SOS</button></div></div>
+            <div class="text-[10px] leading-relaxed text-slate-500">Буква фиксируется после паузы примерно в 3 длительности точки, пробел между словами — после 7. Смена языка меняет таблицу расшифровки.</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass p-4 sm:p-5"><div class="flex justify-between items-center mb-3"><div><div class="eyebrow">FIELD CHEAT SHEET</div><h3 class="font-display font-semibold mt-1">Частые сигналы</h3></div><span class="text-[9px] muted mono">TAP TO PLAY</span></div><div id="quickCodes" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div></div>
+    </section>
+
+    <!-- TRAINER -->
+    <section id="panel-trainer" class="panel space-y-4">
+      <div class="glass p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-3 mb-5"><div><div class="eyebrow">03 / EAR TRAINING</div><h2 class="font-display text-lg font-semibold mt-1">Радист 408</h2></div><div class="text-right"><div class="eyebrow">CURRENT RANK</div><div id="rankLabel" class="font-display text-sm font-semibold mt-1" style="color:var(--amber)">НОВИЧОК</div></div></div>
+        <div class="grid grid-cols-3 gap-2 mb-4"><div class="rounded-xl bg-black/20 border border-white/5 p-3"><div class="eyebrow">Стрик</div><div id="streakValue" class="score-number mt-1">0</div></div><div class="rounded-xl bg-black/20 border border-white/5 p-3"><div class="eyebrow">Рекорд</div><div id="bestValue" class="score-number mt-1">0</div></div><div class="rounded-xl bg-black/20 border border-white/5 p-3"><div class="eyebrow">Рейтинг XP</div><div id="xpValue" class="score-number mt-1">0</div></div></div>
+        <div class="flex flex-wrap items-center gap-2 mb-4"><span class="eyebrow mr-1">УРОВЕНЬ</span><button class="choice active" data-level="letters">Буквы</button><button class="choice" data-level="words">Короткие слова</button><button class="choice" data-level="codes">Коды и цифры</button></div>
+        <div class="signal-screen p-4 sm:p-5 mb-4"><div class="flex items-center justify-between gap-3"><div><div class="eyebrow">INCOMING / LISTEN CAREFULLY</div><div class="font-display text-xl font-semibold mt-2">Прими сообщение на слух</div><p class="text-[11px] text-slate-500 mt-1">Ответ не показывается до проверки.</p></div><span class="led cyan" id="trainerLed"></span></div><div class="flex flex-wrap gap-2 mt-4"><button id="playChallenge" class="btn primary"><i data-lucide="volume-2" class="w-4 h-4"></i> Прослушать</button><button id="newChallenge" class="btn"><i data-lucide="skip-forward" class="w-4 h-4"></i> Новый сигнал</button></div></div>
+        <form id="answerForm" class="flex flex-col sm:flex-row gap-2"><input id="answerInput" class="field !min-h-0 flex-1" style="height:48px;resize:none" autocomplete="off" autocapitalize="characters" placeholder="Введи расшифровку…"><button type="submit" class="btn amber"><i data-lucide="send" class="w-4 h-4"></i> Проверить</button></form>
+        <div id="trainerFeedback" class="min-h-8 mt-3 text-xs text-slate-500" aria-live="polite">Подключись к эфиру и введи услышанное.</div>
+        <div class="mt-3 pt-3 border-t border-white/5 flex items-center justify-between text-[10px] text-slate-600"><span>Серия хранится локально на этом устройстве</span><button id="resetStats" class="underline underline-offset-2 hover:text-slate-300">Сбросить рейтинг</button></div>
+      </div>
+    </section>
+
+    <!-- REFERENCE -->
+    <details class="glass mt-5 p-4 sm:p-5" id="referenceDetails">
+      <summary class="flex items-center justify-between gap-3"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(104,229,238,.08);color:var(--cyan)"><i data-lucide="book-open" class="w-4 h-4"></i></div><div><div class="eyebrow">REFERENCE / FIELD MANUAL</div><h2 class="font-display font-semibold mt-0.5">Таблица азбуки Морзе</h2></div></div><span class="text-xs muted" id="refToggleLabel">Открыть ↓</span></summary>
+      <div class="mt-4 pt-4 border-t border-white/5"><p class="text-[11px] text-slate-500 mb-4">Нажми на любую строку, чтобы прослушать её сигнал. Ё передаётся как Е. Кириллическая таблица соответствует распространённой русской радиотелеграфной записи.</p><div class="grid lg:grid-cols-2 gap-5"><div><div class="eyebrow mb-2" style="color:var(--cyan)">РУССКИЙ АЛФАВИТ</div><div id="ruReference"></div></div><div class="space-y-5"><div><div class="eyebrow mb-2" style="color:var(--amber)">LATIN</div><div id="enReference"></div></div><div><div class="eyebrow mb-2">ЦИФРЫ И ЗНАКИ</div><div id="miscReference"></div></div></div></div></div>
+    </details>
+
+    <footer class="flex flex-wrap items-center justify-between gap-3 mt-6 px-1"><div class="eyebrow">VIBE LAB <span style="color:var(--amber)">×</span> 408/∞? <span class="text-slate-700">·</span> CW / MORSE</div><div class="text-[10px] text-slate-600">Web Audio API · Локальная обработка · Без регистрации</div></footer>
+  </main>
+  <div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const RU = {
+    'А':'.-','Б':'-...','В':'.--','Г':'--.','Д':'-..','Е':'.','Ё':'.','Ж':'...-','З':'--..','И':'..','Й':'.---','К':'-.-','Л':'.-..','М':'--','Н':'-.','О':'---','П':'.--.','Р':'.-.','С':'...','Т':'-','У':'..-','Ф':'..-.','Х':'....','Ц':'-.-.','Ч':'---.','Ш':'----','Щ':'--.-','Ъ':'--.--','Ы':'-.--','Ь':'-..-','Э':'..-..','Ю':'..--','Я':'.-.-'
+  };
+  const EN = {
+    'A':'.-','B':'-...','C':'-.-.','D':'-..','E':'.','F':'..-.','G':'--.','H':'....','I':'..','J':'.---','K':'-.-','L':'.-..','M':'--','N':'-.','O':'---','P':'.--.','Q':'--.-','R':'.-.','S':'...','T':'-','U':'..-','V':'...-','W':'.--','X':'-..-','Y':'-.--','Z':'--..'
+  };
+  const MISC = {
+    '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
+    '.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.','!':'-.-.--','/':'-..-.','(':'-.--.-',')':'-.--.-','&':'.-...',':':'---...',';':'-.-.-.','=':'-...-','+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.','$':'...-..-','@':'.--.-.'
+  };
+  const ALL = {...RU,...EN,...MISC};
+  const el = id => document.getElementById(id);
+  const state = { audio:null, playing:false, playbackTimers:[], playbackNodes:[], playbackStarted:0, playbackDuration:0, activeTab:'transmitter', incoming:null, keyOsc:null, keyGain:null, keyDown:false, keyStart:0, keyCode:'', keyReleaseAt:0, keyLetterTimer:null, keyWordTimer:null, keyPendingCommitted:false, keyPendingSpace:false, challenge:'', level:'letters', answered:false, stats:{streak:0,best:0,xp:0,correct:0,attempts:0} };
+
+  function toast(message){const t=el('toast');t.textContent=message;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2500)}
+  function icons(){if(window.lucide && typeof window.lucide.createIcons==='function')window.lucide.createIcons()}
+  function getAudio(){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Web Audio API не поддерживается этим браузером');if(!state.audio)state.audio=new C();if(state.audio.state==='suspended')state.audio.resume();return state.audio}
+  function encChar(ch){const up=ch.toUpperCase();return ALL[up]||null}
+  function encodeText(text){const clean=text.toUpperCase().trim();if(!clean)return '';return clean.split(/\s+/).map(word=>Array.from(word).map(ch=>encChar(ch)||MISC['?']).join(' ')).join(' / ')}
+  function reverseMap(lang){const source=lang==='en'?{...EN,...MISC}:{...RU,...MISC};const out={};Object.entries(source).forEach(([k,v])=>{if(!out[v])out[v]=k});return out}
+  function decodeMorse(code,lang='ru'){
+    const map=reverseMap(lang);return code.trim().replace(/\s*\/\s*/g,' / ').split(' / ').map(word=>word.trim().split(/\s+/).filter(Boolean).map(part=>map[part]||'�').join('')).join(' ').replace(/\s+/g,' ')
+  }
+  function formatTime(s){const mm=Math.floor(s/60).toString().padStart(2,'0');const ss=Math.floor(s%60).toString().padStart(2,'0');return `${mm}:${ss}`}
+  function currentSettings(){return {wpm:Number(el('wpm').value),freq:Number(el('frequency').value),noise:el('radioNoise').checked,flash:el('screenFlashToggle').checked}}
+  function makeTimeline(text,wpm){
+    const unit=1.2/wpm,events=[];let t=0;const chars=Array.from(text.toUpperCase());
+    for(let i=0;i<chars.length;i++){
+      const ch=chars[i];if(/\s/.test(ch)){if(i>0&&i<chars.length-1)t+=7*unit;continue}
+      const code=encChar(ch)||MISC['?'];for(let j=0;j<code.length;j++){const duration=(code[j]==='.'?1:3)*unit;events.push({start:t,duration,charIndex:i,mark:code[j]});t+=duration;if(j<code.length-1)t+=unit}
+      let next=i+1;while(next<chars.length&&/\s/.test(chars[next]))next++;
+      if(next<chars.length){const hasSpace=next>i+1;t+=(hasSpace?7:3)*unit;i=next-1;}
+    }
+    return {events,duration:Math.max(t,events.length?events[events.length-1].start+events[events.length-1].duration:0)+.16,unit};
+  }
+  function makeNoise(ctx,destination,start,duration,gainAmount=.012){
+    const sr=ctx.sampleRate,len=Math.max(1,Math.ceil(sr*2)),buf=ctx.createBuffer(1,len,sr),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*.55;
+    const src=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=2100;gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(gainAmount,start+.12);gain.gain.setValueAtTime(gainAmount,Math.max(start+.12,start+duration-.18));gain.gain.linearRampToValueAtTime(.0001,start+duration);src.buffer=buf;src.loop=true;src.connect(filter).connect(gain).connect(destination);src.start(start);src.stop(start+duration+.02);return src;
+  }
+  function scheduleTimeline(ctx,timeline,settings,startAt,destination=ctx.destination){
+    const nodes=[];for(const ev of timeline.events){const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(settings.freq, startAt+ev.start);const s=startAt+ev.start,e=s+ev.duration,edge=Math.min(.008,ev.duration*.22);gain.gain.setValueAtTime(.0001,s);gain.gain.linearRampToValueAtTime(.22,s+edge);gain.gain.setValueAtTime(.22,Math.max(s+edge,e-edge));gain.gain.linearRampToValueAtTime(.0001,e);osc.connect(gain).connect(destination);osc.start(s);osc.stop(e+.012);nodes.push(osc,gain)}
+    if(settings.noise&&timeline.duration>0)nodes.push(makeNoise(ctx,destination,startAt,timeline.duration));return nodes;
+  }
+  function setLamp(on,where='tx'){
+    const ids=where==='key'?['keyLed','headerLed']:where==='trainer'?['trainerLed','headerLed']:['lamp','txLed','headerLed'];ids.forEach(id=>{const node=el(id);if(node)node.classList.toggle('on',on)});
+    if(where==='tx'){el('lampLabel').textContent=on?'LAMP / TX ACTIVE':'LAMP / OFF';el('headerStatus').textContent=on?'TRANSMITTING / CW':'STANDBY / 00'}else if(where==='key'){el('keyState').textContent=on?'KEY DOWN / TX':'KEY OPEN';el('headerStatus').textContent=on?'MANUAL KEY / TX':'STANDBY / 00'}else{el('headerStatus').textContent=on?'RECEIVING / RX':'STANDBY / 00'}
+  }
+  function stopPlayback(){state.playbackTimers.forEach(clearTimeout);state.playbackTimers=[];try{state.playbackNodes.forEach(n=>{if(n.stop)try{n.stop()}catch(_){}})}catch(_){}state.playbackNodes=[];state.playing=false;el('playMorse').disabled=false;el('stopMorse').disabled=true;setLamp(false);el('screenFlash').classList.remove('active');el('txProgress').style.width='0%';el('txTime').textContent='00:00';el('txState').textContent='READY';renderSignalPreview(-1)}
+  function flash(){if(!el('screenFlashToggle').checked)return;const f=el('screenFlash');f.classList.add('active');document.body.classList.remove('screen-flash');void document.body.offsetWidth;document.body.classList.add('screen-flash');setTimeout(()=>f.classList.remove('active'),65)}
+  function renderSignalPreview(active=-1){const container=el('signalPreview'),text=el('plainText').value;container.innerHTML='';if(!text){container.textContent='READY FOR TRANSMISSION';return}Array.from(text).forEach((ch,i)=>{const s=document.createElement('span');s.className='char'+(i===active?' current':'');s.textContent=ch===' '?'·':ch;container.appendChild(s)})}
+  function playText(text,origin='tx'){
+    stopPlayback();if(!text.trim()){toast('Сначала введи сообщение.');return}
+    let ctx;try{ctx=getAudio()}catch(err){toast(err.message);return}
+    const settings=currentSettings(),timeline=makeTimeline(text,settings.wpm),start=ctx.currentTime+.06;state.playbackDuration=timeline.duration;state.playbackStarted=performance.now();state.playing=true;
+    try{state.playbackNodes=scheduleTimeline(ctx,timeline,settings,start)}catch(err){stopPlayback();toast('Не удалось запустить аудио.');return}
+    el('playMorse').disabled=true;el('stopMorse').disabled=false;el('txState').textContent='TRANSMITTING';
+    timeline.events.forEach(ev=>{const delay=Math.max(0,(start+ev.start-ctx.currentTime)*1000);state.playbackTimers.push(setTimeout(()=>{if(!state.playing)return;setLamp(true);if(origin==='tx'){renderSignalPreview(ev.charIndex);el('txProgress').style.width=`${Math.min(100,(ev.start/timeline.duration)*100)}%`;el('txTime').textContent=formatTime(ev.start)}if(settings.flash&&origin==='tx')flash();},delay));state.playbackTimers.push(setTimeout(()=>{if(state.playing)setLamp(false)},delay+ev.duration*1000))});
+    state.playbackTimers.push(setTimeout(()=>{if(!state.playing)return;stopPlayback();el('txState').textContent='TX COMPLETE';setTimeout(()=>{if(!state.playing)el('txState').textContent='READY'},1100)},(start-ctx.currentTime+timeline.duration)*1000+60));
+  }
+  async function downloadWav(){
+    const text=el('plainText').value;if(!text.trim()){toast('Нет сообщения для экспорта.');return}
+    const settings=currentSettings(),timeline=makeTimeline(text,settings.wpm),sampleRate=44100;
+    if(timeline.duration>600){toast('Для WAV ограничение — 10 минут.');return}
+    const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Offline){toast('OfflineAudioContext не поддерживается.');return}
+    const length=Math.ceil((timeline.duration+.1)*sampleRate),offline=new Offline(1,length,sampleRate);
+    try{scheduleTimeline(offline,timeline,settings,.03);const rendered=await offline.startRendering();const wav=audioBufferToWav(rendered);const url=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));const a=document.createElement('a');a.href=url;a.download='morse-cw-'+new Date().toISOString().slice(0,10)+'.wav';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('WAV-файл сформирован.');}catch(err){console.error(err);toast('Не удалось сформировать WAV.');}
+  }
+  function audioBufferToWav(buffer){const channels=buffer.numberOfChannels,samples=buffer.length,bytesPerSample=2,blockAlign=channels*bytesPerSample,dataSize=samples*blockAlign,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);const write=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};write(0,'RIFF');v.setUint32(4,36+dataSize,true);write(8,'WAVE');write(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,buffer.sampleRate,true);v.setUint32(28,buffer.sampleRate*blockAlign,true);v.setUint16(32,blockAlign,true);v.setUint16(34,16,true);write(36,'data');v.setUint32(40,dataSize,true);const channelData=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));let offset=44;for(let i=0;i<samples;i++){for(let c=0;c<channels;c++){let s=Math.max(-1,Math.min(1,channelData[c][i]));v.setInt16(offset,s<0?s*0x8000:s*0x7fff,true);offset+=2}}return ab}
+  function setTabs(tab){state.activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tab));if(tab!=='key'&&state.keyDown)releaseKey();if(tab==='key')el('telegraphKey').focus({preventScroll:true});}
+
+  // Manual key: element timing and automatic letter/word boundaries.
+  function startKey(){if(state.keyDown)return;state.keyDown=true;const now=performance.now(),unit=1200/Number(el('wpm').value);
+    if(state.keyReleaseAt){const gap=now-state.keyReleaseAt;if(gap>=7*unit&&!state.keyPendingSpace){if(!state.keyPendingCommitted)commitKeyLetter();appendKeySpace()}else if(gap>=3*unit&&!state.keyPendingCommitted){commitKeyLetter()}}
+    clearTimeout(state.keyLetterTimer);clearTimeout(state.keyWordTimer);state.keyPendingSpace=false;state.keyDown=true;state.keyStart=now;el('telegraphKey').classList.add('pressed');setLamp(true,'key');try{const ctx=getAudio();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=Number(el('frequency').value);gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.linearRampToValueAtTime(.18,ctx.currentTime+.008);osc.connect(gain).connect(ctx.destination);osc.start();state.keyOsc=osc;state.keyGain=gain}catch(err){toast(err.message)} }
+  function releaseKey(){if(!state.keyDown)return;state.keyDown=false;const duration=performance.now()-state.keyStart;el('telegraphKey').classList.remove('pressed');setLamp(false,'key');if(state.keyGain&&state.audio){const now=state.audio.currentTime;state.keyGain.gain.cancelScheduledValues(now);state.keyGain.gain.setValueAtTime(state.keyGain.gain.value,now);state.keyGain.gain.linearRampToValueAtTime(.0001,now+.012);try{state.keyOsc.stop(now+.02)}catch(_){}}state.keyOsc=null;state.keyGain=null;state.keyCode+=(duration<220?'.':'-');el('keyCode').textContent=state.keyCode;state.keyReleaseAt=performance.now();state.keyPendingCommitted=false;state.keyPendingSpace=false;const unit=1200/Number(el('wpm').value);clearTimeout(state.keyLetterTimer);clearTimeout(state.keyWordTimer);state.keyLetterTimer=setTimeout(()=>commitKeyLetter(),3*unit);state.keyWordTimer=setTimeout(()=>{if(state.keyPendingCommitted)appendKeySpace()},7*unit)}
+  function commitKeyLetter(){if(!state.keyCode)return;const map=reverseMap(el('keyLang').value),letter=map[state.keyCode]||'�';el('keyDecoded').textContent=(el('keyDecoded').dataset.started==='1'?el('keyDecoded').textContent:'')+letter;el('keyDecoded').dataset.started='1';state.keyCode='';state.keyPendingCommitted=true;el('keyCode').textContent='—'}
+  function appendKeySpace(){if(!state.keyPendingSpace&&el('keyDecoded').dataset.started==='1'){el('keyDecoded').textContent=el('keyDecoded').textContent.replace(/\s+$/,'')+' ';state.keyPendingSpace=true}}
+  function clearKey(){clearTimeout(state.keyLetterTimer);clearTimeout(state.keyWordTimer);state.keyCode='';state.keyReleaseAt=0;state.keyPendingCommitted=false;state.keyPendingSpace=false;el('keyCode').textContent='—';el('keyDecoded').textContent='Ожидание сигнала…';el('keyDecoded').dataset.started='0'}
+  function keyClickCode(code){playCode(code)}
+  function playCode(code){const ctxSafe=()=>{try{const ctx=getAudio(),wpm=currentSettings().wpm,unit=1.2/wpm,events=[];let t=0;for(let i=0;i<code.length;i++){const d=(code[i]==='.'?1:3)*unit;events.push({start:t,duration:d,charIndex:0});t+=d+unit}const timeline={events,duration:t+.1};scheduleTimeline(ctx,timeline,{...currentSettings(),noise:false},ctx.currentTime+.04);setLamp(true,'trainer');setTimeout(()=>setLamp(false,'trainer'),t*1000+100)}catch(e){toast(e.message)}};ctxSafe()}
+
+  // Mini trainer.
+  const WORDS=['МИР','ДОМ','КОТ','РАДИО','ПРИВЕТ','МАЯК','СИГНАЛ','СВЯЗЬ','ШТАБ','МОРЗЕ'];
+  const CODES=['SOS','CQ','73','408','2026','QTH','R5','911','100','55'];
+  function randomFrom(arr){return arr[Math.floor(Math.random()*arr.length)]}
+  function nextChallenge(){state.answered=false;const letters='АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';if(state.level==='letters')state.challenge=randomFrom(Array.from(letters));else if(state.level==='words')state.challenge=randomFrom(WORDS);else state.challenge=randomFrom(CODES);el('answerInput').value='';el('trainerFeedback').textContent='Новый сигнал готов. Слушай внимательно.';el('trainerFeedback').style.color='';playChallenge(false)}
+  function playChallenge(showToast=true){if(!state.challenge)return;try{const ctx=getAudio(),timeline=makeTimeline(state.challenge,Number(el('wpm').value)),settings={...currentSettings(),noise:false,flash:false},start=ctx.currentTime+.05;scheduleTimeline(ctx,timeline,settings,start);setLamp(true,'trainer');setTimeout(()=>setLamp(false,'trainer'),timeline.duration*1000+100);if(showToast)toast('Сигнал повторён.')}catch(e){toast(e.message)}}
+  function normalizeAnswer(s){return s.toUpperCase().replace(/Ё/g,'Е').replace(/[^А-ЯA-Z0-9]/g,'').trim()}
+  function loadStats(){try{const raw=JSON.parse(localStorage.getItem('morse408_stats')||'{}');state.stats={...state.stats,...raw}}catch(_){}}
+  function saveStats(){try{localStorage.setItem('morse408_stats',JSON.stringify(state.stats))}catch(_){}}
+  function rankFor(xp){if(xp>=500)return 'МАСТЕР ЭФИРА';if(xp>=200)return 'СТАРШИЙ РАДИСТ';if(xp>=80)return 'РАДИСТ';if(xp>=20)return 'ОПЕРАТОР';return 'НОВИЧОК'}
+  function renderStats(){el('streakValue').textContent=state.stats.streak;el('bestValue').textContent=state.stats.best;el('xpValue').textContent=state.stats.xp;el('rankLabel').textContent=rankFor(state.stats.xp)}
+  function checkAnswer(ev){ev.preventDefault();if(state.answered)return;const entered=normalizeAnswer(el('answerInput').value),expected=normalizeAnswer(state.challenge);if(!entered){toast('Введи ответ перед проверкой.');return}state.answered=true;state.stats.attempts++;const correct=entered===expected;const feedback=el('trainerFeedback');if(correct){state.stats.streak++;state.stats.correct++;state.stats.best=Math.max(state.stats.best,state.stats.streak);state.stats.xp+=10+Math.min(state.stats.streak,10);feedback.textContent=`✓ Верно. Принято: ${state.challenge}. +${10+Math.min(state.stats.streak,10)} XP`;feedback.style.color='#9beaaf'}else{state.stats.streak=0;feedback.textContent=`✕ Не принято. В эфире было: ${state.challenge}.`;feedback.style.color='#ff9da2'}saveStats();renderStats()}
+
+  // Share hash uses UTF-8 bytes encoded as URL-safe Base64.
+  function toBase64Url(text){const bytes=new TextEncoder().encode(text);let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function fromBase64Url(value){const base=value.replace(/-/g,'+').replace(/_/g,'/');const padded=base+'='.repeat((4-base.length%4)%4);const binary=atob(padded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
+  function checkIncoming(){const match=location.hash.match(/(?:^#|&)m=([A-Za-z0-9_-]+)/);if(!match)return;try{const value=fromBase64Url(match[1]);if(value.length>3000)throw new Error('too long');state.incoming=value;el('incomingText').textContent=value;el('incomingPanel').classList.remove('hidden');el('plainText').value=value;syncFromPlain();}catch(_){toast('Входящая радиограмма повреждена или слишком длинная.')}}
+
+  // Build clickable field manual.
+  function renderReference(target,entries){const table=document.createElement('table');table.className='ref-table';const thead=document.createElement('thead');thead.innerHTML='<tr><th>Знак</th><th>Код</th><th>Знак</th><th>Код</th></tr>';table.appendChild(thead);const tbody=document.createElement('tbody');const half=Math.ceil(entries.length/2);for(let i=0;i<half;i++){const tr=document.createElement('tr');tr.className='ref-row';const pairs=[entries[i],entries[i+half]];pairs.forEach(pair=>{if(pair){const td1=document.createElement('td'),td2=document.createElement('td');td1.textContent=pair[0];td2.textContent=pair[1];tr.append(td1,td2)}else{tr.append(document.createElement('td'),document.createElement('td'))}});tr.addEventListener('click',()=>playCode(entries[i][1]));tr.addEventListener('click',e=>{const cell=e.currentTarget.children;const clicked=e.target.closest('td');const idx=Array.from(cell).indexOf(clicked);const pair=idx<2?entries[i]:entries[i+half];if(pair)playCode(pair[1])});tbody.appendChild(tr)}table.appendChild(tbody);target.replaceChildren(table)}
+  function renderReferenceSimple(target,entries){const table=document.createElement('table');table.className='ref-table';const tbody=document.createElement('tbody');entries.forEach(([key,code])=>{const tr=document.createElement('tr');tr.className='ref-row';const a=document.createElement('td'),b=document.createElement('td');a.textContent=key;b.textContent=code;tr.append(a,b);tr.addEventListener('click',()=>playCode(code));tbody.appendChild(tr)});table.appendChild(tbody);target.replaceChildren(table)}
+  function populateReference(){renderReferenceSimple(el('ruReference'),Object.entries(RU).filter(([k])=>k!=='Ё'));renderReferenceSimple(el('enReference'),Object.entries(EN));renderReferenceSimple(el('miscReference'),Object.entries(MISC))}
+
+  function syncFromPlain(){const value=el('plainText').value;el('morseText').value=encodeText(value);el('textCount').textContent=`${value.length} / 3000`;renderSignalPreview(-1)}
+  function syncFromMorse(){const value=el('morseText').value;el('plainText').value=decodeMorse(value,el('decodeLang').value);el('textCount').textContent=`${el('plainText').value.length} / 3000`;renderSignalPreview(-1)}
+
+  // Event wiring.
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTabs(b.dataset.tab)));
+  el('plainText').addEventListener('input',syncFromPlain);el('morseText').addEventListener('input',syncFromMorse);el('decodeLang').addEventListener('change',syncFromMorse);
+  el('clearText').addEventListener('click',()=>{el('plainText').value='';syncFromPlain();stopPlayback()});el('swapFields').addEventListener('click',()=>{const v=el('morseText').value;el('plainText').value=decodeMorse(v,el('decodeLang').value);syncFromPlain();toast('Текст пересобран из кода.')});
+  el('wpm').addEventListener('input',()=>{el('wpmValue').textContent=el('wpm').value});el('frequency').addEventListener('input',()=>{el('freqValue').textContent=el('frequency').value});
+  el('playMorse').addEventListener('click',()=>playText(el('plainText').value));el('stopMorse').addEventListener('click',stopPlayback);el('downloadWav').addEventListener('click',downloadWav);
+  el('shareLink').addEventListener('click',async()=>{const text=el('plainText').value;if(!text.trim()){toast('Нет текста для ссылки.');return}const old=location.hash;const hash='#m='+toBase64Url(text);history.replaceState(null,'',location.pathname+location.search+hash);const url=location.href;try{await navigator.clipboard.writeText(url);toast('Ссылка на радиограмму скопирована.')}catch(_){toast('Ссылка создана в адресной строке. Скопируй её вручную.')}});
+  el('dismissIncoming').addEventListener('click',()=>el('incomingPanel').classList.add('hidden'));el('acceptIncoming').addEventListener('click',()=>{if(state.incoming!==null){el('plainText').value=state.incoming;syncFromPlain();el('incomingPanel').classList.add('hidden');setTabs('transmitter');toast('Радиограмма принята.')}});el('copyIncoming').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(state.incoming||'');toast('Текст скопирован.')}catch(_){toast('Буфер обмена недоступен.')}});
+
+  const key=el('telegraphKey');key.addEventListener('pointerdown',e=>{e.preventDefault();try{key.setPointerCapture(e.pointerId)}catch(_){}startKey()});key.addEventListener('pointerup',e=>{e.preventDefault();releaseKey()});key.addEventListener('pointercancel',releaseKey);key.addEventListener('lostpointercapture',releaseKey);window.addEventListener('pointerup',releaseKey);
+  window.addEventListener('keydown',e=>{if(e.code==='Space'&&state.activeTab==='key'&&!e.repeat&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();startKey()}});window.addEventListener('keyup',e=>{if(e.code==='Space'&&state.activeTab==='key'){e.preventDefault();releaseKey()}});window.addEventListener('blur',releaseKey);
+  el('keyLang').addEventListener('change',()=>{if(state.keyCode)toast('Текущий код будет расшифрован по выбранной таблице.')});el('clearKeyText').addEventListener('click',clearKey);el('copyKeyText').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(el('keyDecoded').textContent);toast('Расшифровка скопирована.')}catch(_){toast('Буфер обмена недоступен.')}});el('sendSOS').addEventListener('click',()=>playText('SOS','key'));
+  el('quickCodes').innerHTML='';[['E','.'],['T','-'],['A','.-'],['N','-.'],['S','...'],['O','---']].forEach(([letter,code])=>{const b=document.createElement('button');b.className='btn !flex-col !gap-1 !py-3';b.innerHTML=`<span class="font-display text-base">${letter}</span><span class="mono text-[10px]" style="color:var(--amber)">${code}</span>`;b.addEventListener('click',()=>playCode(code));el('quickCodes').appendChild(b)});
+
+  document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-level]').forEach(x=>x.classList.toggle('active',x===b));state.level=b.dataset.level;nextChallenge()}));el('playChallenge').addEventListener('click',()=>playChallenge(true));el('newChallenge').addEventListener('click',nextChallenge);el('answerForm').addEventListener('submit',checkAnswer);el('resetStats').addEventListener('click',()=>{state.stats={streak:0,best:0,xp:0,correct:0,attempts:0};saveStats();renderStats();toast('Локальный рейтинг сброшен.')});
+  el('referenceDetails').addEventListener('toggle',()=>el('refToggleLabel').textContent=el('referenceDetails').open?'Свернуть ↑':'Открыть ↓');
+  window.addEventListener('hashchange',()=>{if(location.hash.includes('m='))checkIncoming()});
+  window.addEventListener('beforeunload',()=>{stopPlayback();releaseKey()});
+
+  // Initial state.
+  syncFromPlain();populateReference();loadStats();renderStats();nextChallenge();checkIncoming();icons();
+})();
+</script>
+</body>
+</html>

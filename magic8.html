@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05060c">
+<title>MAGIC 8-BALL — Шар судьбы</title>
+
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+<style>
+  :root { color-scheme: dark; }
+  * { -webkit-tap-highlight-color: transparent; }
+  html, body { overflow-x: clip; }
+  body {
+    background: #05060c;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+  .font-mono2   { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  #bgfx {
+    background:
+      radial-gradient(48% 40% at 18% 6%,  rgba(124,84,255,0.20), transparent 70%),
+      radial-gradient(42% 36% at 86% 20%, rgba(56,120,255,0.15), transparent 70%),
+      radial-gradient(62% 46% at 50% 106%, rgba(150,70,230,0.14), transparent 70%);
+  }
+  #bgfx::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1.1px 1.1px at 12% 24%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1px 1px at 68% 12%, rgba(255,255,255,.42), transparent),
+      radial-gradient(1.3px 1.3px at 84% 62%, rgba(255,255,255,.38), transparent),
+      radial-gradient(1px 1px at 32% 78%, rgba(255,255,255,.36), transparent),
+      radial-gradient(1px 1px at 52% 44%, rgba(255,255,255,.28), transparent);
+    background-size: 340px 340px, 420px 420px, 500px 500px, 380px 380px, 460px 460px;
+    opacity: .5;
+    mask-image: radial-gradient(72% 64% at 50% 38%, #000 25%, transparent 92%);
+    -webkit-mask-image: radial-gradient(72% 64% at 50% 38%, #000 25%, transparent 92%);
+    pointer-events: none;
+  }
+
+  .glass {
+    background: rgba(17,19,28,0.82);
+    border: 1px solid rgba(120,110,255,0.16);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 14px 44px -18px rgba(80,60,220,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #6d4dff 0%, #8b5cf6 45%, #4f7dff 100%);
+    box-shadow: 0 10px 30px -10px rgba(124,84,255,0.85), inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+  .btn-primary:active { transform: translateY(1px) scale(.995); }
+
+  .modeBtn { transition: all .18s ease; }
+  .modeBtn[data-active="true"] {
+    background: linear-gradient(135deg, rgba(124,84,255,.32), rgba(79,125,255,.24));
+    border-color: rgba(140,120,255,.55);
+    color: #e8ecff;
+    box-shadow: 0 0 0 1px rgba(124,84,255,.25), 0 8px 26px -12px rgba(124,84,255,.9);
+  }
+
+  .switch-knob { transition: transform .2s cubic-bezier(.34,1.56,.64,1), background .2s; }
+  .switch-on  .switch-knob { transform: translateX(20px); background: #a78bfa; }
+
+  .scroll-thin::-webkit-scrollbar { width: 6px; }
+  .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+  .scroll-thin::-webkit-scrollbar-thumb {
+    background: rgba(124,84,255,.35); border-radius: 99px;
+  }
+
+  #readout { transition: opacity .22s ease, transform .22s ease; }
+
+  .hist-item { transition: border-color .18s ease, background .18s ease; }
+  .hist-item:hover { border-color: rgba(140,120,255,.4); background: rgba(124,84,255,.06); }
+
+  kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    color: #c7d2fe;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+
+<body class="text-slate-200 antialiased selection:bg-indigo-500/40">
+
+<div id="bgfx" class="fixed inset-0 -z-10 pointer-events-none"></div>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="sticky top-0 z-30 border-b border-white/[0.06] bg-[#05060c]/72 backdrop-blur-xl">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3"
+       style="padding-top: max(0.75rem, env(safe-area-inset-top))">
+    <a href="./index.html"
+       class="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-slate-300 transition hover:border-indigo-400/40 hover:text-white">
+      <i data-lucide="arrow-left" class="h-4 w-4 transition-transform group-hover:-translate-x-0.5"></i>
+      <span class="hidden sm:inline">Главная</span>
+    </a>
+
+    <h1 class="font-display text-[13px] sm:text-lg font-bold tracking-[0.22em] text-white/90">
+      MAGIC&nbsp;8-BALL
+    </h1>
+
+    <span class="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2.5 py-1 font-mono2 text-[11px] tracking-wider text-indigo-300">
+      408/∞?
+    </span>
+  </div>
+</header>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-6 sm:pt-9">
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+
+    <!-- ─── BALL COLUMN ─── -->
+    <section class="flex flex-col items-center">
+      <div id="ballWrap" class="flex w-full justify-center">
+        <canvas id="ball" class="cursor-pointer select-none touch-manipulation"></canvas>
+      </div>
+
+      <div id="readout"
+           class="mt-1 min-h-[3.75rem] max-w-xl px-3 text-center font-display text-xl sm:text-2xl font-bold leading-tight text-white/95"></div>
+
+      <p class="mt-2 text-center text-[11px] leading-relaxed text-slate-500">
+        Нажми на шар · <kbd>Space</kbd> · или тряхни телефон
+      </p>
+    </section>
+
+    <!-- ─── PANEL ─── -->
+    <aside class="space-y-4">
+
+      <!-- question -->
+      <div class="glass rounded-2xl p-4">
+        <label for="question"
+               class="mb-2 block text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Твой вопрос</label>
+        <input id="question" type="text" maxlength="120" autocomplete="off"
+               placeholder="Например: стоит ли это делать?"
+               class="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none transition focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-500/20">
+        <button id="shakeBtn"
+                class="btn-primary mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition">
+          <i data-lucide="sparkles" class="h-4 w-4"></i>
+          Потрясти шар
+        </button>
+      </div>
+
+      <!-- mode -->
+      <div class="glass rounded-2xl p-4">
+        <div class="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Характер ответов</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-mode="classic"
+                  class="modeBtn rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm font-medium text-slate-300"
+                  data-active="true">Классика</button>
+          <button data-mode="408"
+                  class="modeBtn rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm font-medium text-slate-300"
+                  data-active="false">Режим 408</button>
+        </div>
+        <p id="modeHint" class="mt-2 text-[11px] leading-relaxed text-slate-500">
+          20 канонических ответов шара судьбы.
+        </p>
+      </div>
+
+      <!-- sound -->
+      <div class="glass flex items-center justify-between gap-3 rounded-2xl p-4">
+        <div class="flex items-center gap-2.5 text-sm text-slate-300">
+          <i data-lucide="volume-2" class="h-4 w-4 text-indigo-300/80"></i>
+          Звук
+        </div>
+        <button id="soundBtn" role="switch" aria-checked="true" aria-label="Переключить звук"
+                class="switch-on relative h-7 w-12 shrink-0 rounded-full border border-white/10 bg-white/[0.06] transition">
+          <span class="switch-knob absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-indigo-400"></span>
+        </button>
+      </div>
+
+      <!-- motion -->
+      <button id="motionBtn"
+              class="glass flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left transition hover:border-indigo-400/40">
+        <div class="flex items-center gap-2.5 text-sm text-slate-300">
+          <i data-lucide="smartphone" class="h-4 w-4 text-indigo-300/80"></i>
+          <span id="motionLabel">Тряска телефона</span>
+        </div>
+        <span id="motionBadge"
+              class="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono2 text-[10px] tracking-wider text-slate-400">
+          выкл
+        </span>
+      </button>
+
+      <!-- actions -->
+      <div class="glass rounded-2xl p-4">
+        <div class="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Поделиться</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="copyBtn"
+                  class="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-slate-300 transition hover:border-indigo-400/40 hover:text-white">
+            <i data-lucide="copy" class="h-4 w-4"></i>
+            Скопировать
+          </button>
+          <button id="pngBtn"
+                  class="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-slate-300 transition hover:border-indigo-400/40 hover:text-white">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            PNG
+          </button>
+        </div>
+      </div>
+
+      <!-- history -->
+      <div class="glass rounded-2xl p-4">
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">История</span>
+          <button id="clearBtn"
+                  class="text-[11px] text-slate-500 transition hover:text-rose-300">очистить</button>
+        </div>
+        <div id="history" class="scroll-thin max-h-72 space-y-2 overflow-y-auto pr-1"></div>
+      </div>
+
+    </aside>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // ═══════════════════════════════════════════════════════════════
+  //  CONSTANTS & DATA
+  // ═══════════════════════════════════════════════════════════════
+  const TAU = Math.PI * 2;
+  const PHI = (1 + Math.sqrt(5)) / 2;
+  const STORE_KEY = 'magic8_history_v1';
+
+  const CLASSIC = [
+    // 10 positive
+    'Бесспорно',
+    'Определённо да',
+    'Без сомнений',
+    'Да — определённо',
+    'Можешь на это рассчитывать',
+    'Как я вижу — да',
+    'Скорее всего',
+    'Перспективы хорошие',
+    'Да',
+    'Знаки говорят «да»',
+    // 5 neutral
+    'Ответ туманный, спроси ещё',
+    'Спроси позже',
+    'Лучше не говорить сейчас',
+    'Не могу предсказать сейчас',
+    'Сосредоточься и спроси снова',
+    // 5 negative
+    'Не рассчитывай',
+    'Мой ответ — нет',
+    'Источники говорят «нет»',
+    'Перспективы не очень',
+    'Очень сомнительно'
+  ];
+
+  const MODE408 = [
+    'Газ в пол, вообще не думай',
+    'Твои шансы как у батарейки на 1%',
+    'Да, но потом не ной',
+    'Спроси, когда выспишься',
+    'Вселенная за, но она занята',
+    'Делай. Пожалеешь потом, но делай',
+    'Ответ в другом чате',
+    'Сначала поешь',
+    'Шанс есть. Примерно 0,4%',
+    'Это не тот вопрос, который ты хотел задать',
+    'Да, и не притворяйся удивлённым',
+    'Нет. Но ты всё равно попробуешь',
+    'Брось монетку. Она умнее тебя',
+    'Сегодня нет, завтра — посмотрим',
+    'Ты уже знаешь ответ, просто боишься',
+    'Окей, но с тебя отчёт',
+    'Слишком много думаешь. Выключи голову',
+    'Шар устал, шар хочет спать',
+    'Абсолютно да. Даже странно',
+    'Спроси у мамы',
+    'Вероятность есть, но она на диете',
+    'Хорошая попытка. Ещё раз',
+    'Да, если ты готов к последствиям',
+    'Нет, и это к лучшему',
+    'Сейчас не время. Потом тоже',
+    'Твоя интуиция права, но молчит',
+    'Забей. Серьёзно, забей',
+    'Всё получится. Наверное',
+    'Не сегодня. И не завтра',
+    'Ты переоцениваешь масштаб проблемы',
+    'Да, но придётся встать с дивана',
+    'Это плохая идея. Мне нравится',
+    'Судьба говорит: «потом»',
+    'Ноль сомнений. Может быть',
+    'Слишком поздно спрашивать',
+    'Сделай вид, что не спрашивал',
+    'Пятьдесят на пятьдесят. Как всегда',
+    'Ты сам всё испортишь, но будет весело',
+    'Да. И это твой единственный шанс',
+    'Иди поспи, утро вечера мудренее',
+    'Шар видит будущее. Там — тишина',
+    'Хороший вопрос. Плохое время',
+    'Отличная идея! Для кого-то другого',
+    'Да, но не так, как ты планировал',
+    'Вероятно. Но не надейся слишком',
+    'Ты не готов к этому ответу',
+    'Оно того не стоит. Правда',
+    'Закажи еду, там и решим'
+  ];
+
+  // ═══════════════════════════════════════════════════════════════
+  //  ICOSAHEDRON GEOMETRY (20 faces)
+  // ═══════════════════════════════════════════════════════════════
+  const ICO_VERTS = [
+    [0, 1, PHI], [0, -1, PHI], [0, 1, -PHI], [0, -1, -PHI],
+    [1, PHI, 0], [-1, PHI, 0], [1, -PHI, 0], [-1, -PHI, 0],
+    [PHI, 0, 1], [PHI, 0, -1], [-PHI, 0, 1], [-PHI, 0, -1]
+  ].map(v => {
+    const l = Math.hypot(v[0], v[1], v[2]);
+    return [v[0] / l, v[1] / l, v[2] / l];
+  });
+
+  const ICO_FACES = [
+    [0, 1, 8], [0, 8, 4], [0, 4, 5], [0, 5, 10], [0, 10, 1],
+    [1, 8, 6], [1, 6, 7], [1, 7, 10],
+    [8, 4, 9], [8, 9, 6],
+    [4, 9, 2], [4, 2, 5],
+    [10, 5, 11], [10, 11, 7],
+    [5, 2, 11],
+    [2, 11, 3], [2, 3, 9],
+    [6, 9, 3], [6, 3, 7],
+    [7, 11, 3]
+  ];
+
+  // ═══════════════════════════════════════════════════════════════
+  //  STATE
+  // ═══════════════════════════════════════════════════════════════
+  const state = {
+    mode: 'classic',
+    answer: '',
+    phase: 'idle',        // idle | shaking | rising
+    phaseStart: 0,
+    shakeStart: 0,
+    shakeAmp: 0,
+    triY: 0,              // fraction of window radius
+    triAlpha: 1,
+    triRot: 0,
+    px: 0, py: 0,
+    targetPx: 0, targetPy: 0,
+    time: 0,
+    sound: true,
+    pending: null
+  };
+
+  // ═══════════════════════════════════════════════════════════════
+  //  CANVAS SETUP
+  // ═══════════════════════════════════════════════════════════════
+  const canvas = document.getElementById('ball');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const ballWrap = document.getElementById('ballWrap');
+
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let CSS_SIZE = 0;
+  let R = 0;
+  let lastSize = 0;
+
+  function resize() {
+    const wrapW = ballWrap.clientWidth || 320;
+    const w = Math.min(wrapW, 620);
+    const h = window.innerHeight * 0.62;
+    const size = Math.max(240, Math.min(w, h));
+    if (Math.abs(size - lastSize) < 1) return;
+    lastSize = size;
+
+    CSS_SIZE = size;
+    canvas.style.width = size + 'px';
+    canvas.style.height = size + 'px';
+    canvas.width = Math.round(size * DPR);
+    canvas.height = Math.round(size * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    R = size * 0.40;
+    initBubbles();
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  BUBBLES
+  // ═══════════════════════════════════════════════════════════════
+  let bubbles = [];
+
+  function initBubbles() {
+    bubbles = [];
+    for (let i = 0; i < 26; i++) {
+      const ang = Math.random() * TAU;
+      const rad = Math.sqrt(Math.random()) * 0.88;
+      bubbles.push({
+        x: Math.cos(ang) * rad,
+        y: Math.sin(ang) * rad,
+        r: 0.018 + Math.random() * 0.045,
+        vx: (Math.random() - 0.5) * 0.0016,
+        vy: -0.0006 - Math.random() * 0.0014,
+        a: 0.22 + Math.random() * 0.5
+      });
+    }
+  }
+
+  function updateBubbles(f) {
+    for (const b of bubbles) {
+      b.x += b.vx * f;
+      b.y += b.vy * f;
+      b.vx *= 0.985;
+      b.vy *= 0.985;
+      b.vy -= 0.000055 * f;           // buoyancy
+
+      const d = Math.hypot(b.x, b.y);
+      if (d > 0.92) {
+        if (b.y < 0) {
+          // respawn from the bottom
+          b.y = 0.9;
+          b.x = (Math.random() * 1.2) - 0.6;
+          b.vy = -0.0012;
+          b.vx = (Math.random() - 0.5) * 0.001;
+        } else {
+          b.x *= 0.92 / d;
+          b.y *= 0.92 / d;
+          b.vx *= -0.35;
+          b.vy *= -0.35;
+        }
+      }
+      // gentle wobble
+      b.x += Math.sin(state.time * 0.0016 + b.r * 90) * 0.00028 * f;
+    }
+  }
+
+  function burstBubbles(power) {
+    for (const b of bubbles) {
+      b.vx = (Math.random() - 0.5) * 0.02 * power;
+      b.vy = (Math.random() - 0.5) * 0.02 * power - 0.004;
+    }
+  }
+
+  function makeStaticBubbles() {
+    const arr = [];
+    for (let i = 0; i < 22; i++) {
+      const a = Math.random() * TAU;
+      const r = Math.sqrt(Math.random()) * 0.85;
+      arr.push({
+        x: Math.cos(a) * r,
+        y: Math.sin(a) * r,
+        r: 0.018 + Math.random() * 0.045,
+        a: 0.24 + Math.random() * 0.5
+      });
+    }
+    return arr;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  TEXT UTILITIES
+  // ═══════════════════════════════════════════════════════════════
+  function wrapLines(c, text, maxWidth) {
+    const words = String(text).split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = '';
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (c.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = w;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+
+  function fitText(c, text, maxW, maxH, startFs, minFs, weight) {
+    for (let fs = startFs; fs >= minFs; fs--) {
+      c.font = `${weight} ${fs}px Inter, sans-serif`;
+      const lines = wrapLines(c, text, maxW);
+      const lh = fs * 1.18;
+      if (lines.length * lh <= maxH && lines.every(l => c.measureText(l).width <= maxW)) {
+        return { fs, lines, lh };
+      }
+    }
+    c.font = `${weight} ${minFs}px Inter, sans-serif`;
+    return { fs: minFs, lines: wrapLines(c, text, maxW), lh: minFs * 1.18 };
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  ICOSAHEDRON RENDER
+  // ═══════════════════════════════════════════════════════════════
+  function drawIco(c, cx, cy, rad, rot, alpha) {
+    if (alpha <= 0.01) return;
+
+    const cosY = Math.cos(rot), sinY = Math.sin(rot);
+    const cosX = Math.cos(rot * 0.63 + 0.4), sinX = Math.sin(rot * 0.63 + 0.4);
+    const D = 3.4;
+
+    const p = new Array(12);
+    for (let i = 0; i < 12; i++) {
+      const v = ICO_VERTS[i];
+      const x1 = v[0] * cosY - v[2] * sinY;
+      const z1 = v[0] * sinY + v[2] * cosY;
+      const y1 = v[1] * cosX - z1 * sinX;
+      const z2 = v[1] * sinX + z1 * cosX;
+      const s = D / (D + z2);
+      p[i] = { x: cx + x1 * rad * s, y: cy + y1 * rad * s, z: z2 };
+    }
+
+    const order = ICO_FACES
+      .map(f => ({ f, z: (p[f[0]].z + p[f[1]].z + p[f[2]].z) / 3 }))
+      .sort((a, b) => b.z - a.z);
+
+    c.save();
+    c.globalAlpha = alpha;
+    c.lineJoin = 'round';
+
+    // filled facets
+    for (const { f } of order) {
+      const a = p[f[0]], b = p[f[1]], d = p[f[2]];
+      const ux = b.x - a.x, uy = b.y - a.y;
+      const vx = d.x - a.x, vy = d.y - a.y;
+      const nz = ux * vy - uy * vx;
+      const den = Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1;
+      const lum = Math.min(1, Math.abs(nz / den) * 1.18);
+
+      const rr = Math.round(64 + 132 * lum);
+      const gg = Math.round(62 + 100 * lum);
+      const bb = Math.round(178 + 68 * lum);
+
+      c.beginPath();
+      c.moveTo(a.x, a.y);
+      c.lineTo(b.x, b.y);
+      c.lineTo(d.x, d.y);
+      c.closePath();
+      c.fillStyle = `rgba(${rr},${gg},${bb},${0.10 + 0.15 * lum})`;
+      c.fill();
+    }
+
+    // glowing edges
+    c.globalCompositeOperation = 'lighter';
+    for (const { f } of order) {
+      const a = p[f[0]], b = p[f[1]], d = p[f[2]];
+      const ux = b.x - a.x, uy = b.y - a.y;
+      const vx = d.x - a.x, vy = d.y - a.y;
+      const nz = ux * vy - uy * vx;
+      const den = Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1;
+      const lum = Math.min(1, Math.abs(nz / den) * 1.18);
+
+      c.strokeStyle = `rgba(${Math.round(136 + 66 * lum)},${Math.round(158 + 54 * lum)},255,${0.10 + 0.30 * lum})`;
+      c.lineWidth = Math.max(0.6, rad * 0.028);
+      c.beginPath();
+      c.moveTo(a.x, a.y);
+      c.lineTo(b.x, b.y);
+      c.lineTo(d.x, d.y);
+      c.closePath();
+      c.stroke();
+    }
+
+    c.restore();
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  ANSWER TEXT RENDER
+  // ═══════════════════════════════════════════════════════════════
+  function drawAnswer(c, cx, cy, rW, text, alpha) {
+    if (alpha <= 0.01 || !text) return;
+
+    const fit = fitText(c, text, rW * 1.52, rW * 1.22, Math.round(rW * 0.30), 7, 800);
+    const total = fit.lines.length * fit.lh;
+
+    c.save();
+    c.globalAlpha = alpha;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = `800 ${fit.fs}px Inter, sans-serif`;
+
+    let y = cy - total / 2 + fit.lh / 2;
+    for (const line of fit.lines) {
+      c.shadowColor = 'rgba(108,150,255,0.95)';
+      c.shadowBlur = fit.fs * 0.85;
+      c.fillStyle = 'rgba(240,246,255,0.98)';
+      c.fillText(line, cx, y);
+
+      c.shadowBlur = fit.fs * 2.0;
+      c.fillText(line, cx, y);
+
+      y += fit.lh;
+    }
+    c.restore();
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  BALL RENDER
+  // ═══════════════════════════════════════════════════════════════
+  function drawBall(c, cx, cy, R, st) {
+    const rW = R * 0.45;
+    const px = st.px || 0;
+    const py = st.py || 0;
+    const t = st.time || 0;
+    const triY = (st.triY || 0) * rW;
+
+    c.save();
+
+    // ── ambient glow
+    let g = c.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.85);
+    g.addColorStop(0, 'rgba(99,72,255,0.22)');
+    g.addColorStop(0.45, 'rgba(58,38,170,0.08)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(cx, cy, R * 1.85, 0, TAU);
+    c.fill();
+
+    // ── sphere body
+    const lx = cx - R * 0.36 + px * R * 0.05;
+    const ly = cy - R * 0.42 + py * R * 0.05;
+    g = c.createRadialGradient(lx, ly, R * 0.03, cx, cy, R * 1.02);
+    g.addColorStop(0.00, '#42425a');
+    g.addColorStop(0.10, '#23232f');
+    g.addColorStop(0.30, '#101017');
+    g.addColorStop(0.62, '#07070c');
+    g.addColorStop(1.00, '#000000');
+    c.beginPath();
+    c.arc(cx, cy, R, 0, TAU);
+    c.fillStyle = g;
+    c.fill();
+
+    // ── bottom indigo bounce
+    c.save();
+    c.beginPath();
+    c.arc(cx, cy, R, 0, TAU);
+    c.clip();
+    g = c.createLinearGradient(cx, cy + R * 0.12, cx, cy + R);
+    g.addColorStop(0, 'rgba(120,90,255,0)');
+    g.addColorStop(1, 'rgba(132,102,255,0.30)');
+    c.fillStyle = g;
+    c.fillRect(cx - R, cy - R, R * 2, R * 2);
+    c.restore();
+
+    // ══ WINDOW ══
+    c.save();
+    c.beginPath();
+    c.arc(cx, cy, rW, 0, TAU);
+    c.clip();
+
+    // base liquid
+    g = c.createRadialGradient(cx - rW * 0.35, cy - rW * 0.35, rW * 0.05, cx, cy, rW * 1.05);
+    g.addColorStop(0, '#1c2b58');
+    g.addColorStop(0.42, '#0b1330');
+    g.addColorStop(1, '#03050d');
+    c.fillStyle = g;
+    c.fillRect(cx - rW, cy - rW, rW * 2, rW * 2);
+
+    // swirling murk
+    for (let i = 0; i < 3; i++) {
+      const a = t * 0.0004 + i * 2.094;
+      const ox = cx + Math.cos(a) * rW * 0.42;
+      const oy = cy + Math.sin(a * 1.27) * rW * 0.42;
+      const cg = c.createRadialGradient(ox, oy, 0, ox, oy, rW * 0.85);
+      cg.addColorStop(0, i % 2 ? 'rgba(96,72,230,0.15)' : 'rgba(48,120,225,0.13)');
+      cg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = cg;
+      c.fillRect(cx - rW, cy - rW, rW * 2, rW * 2);
+    }
+
+    // icosahedron
+    drawIco(c, cx, cy + triY, rW * 0.66, st.triRot || 0, st.triAlpha === undefined ? 1 : st.triAlpha);
+
+    // bubbles
+    for (const b of (st.bubbles || [])) {
+      const bx = cx + b.x * rW * 0.92;
+      const by = cy + b.y * rW * 0.92;
+      const br = Math.max(0.6, b.r * rW);
+
+      c.beginPath();
+      c.arc(bx, by, br, 0, TAU);
+      c.fillStyle = `rgba(170,205,255,${b.a * 0.30})`;
+      c.fill();
+
+      c.strokeStyle = `rgba(200,225,255,${b.a * 0.55})`;
+      c.lineWidth = Math.max(0.4, br * 0.24);
+      c.stroke();
+
+      // tiny highlight
+      c.beginPath();
+      c.arc(bx - br * 0.3, by - br * 0.35, br * 0.28, 0, TAU);
+      c.fillStyle = `rgba(255,255,255,${b.a * 0.55})`;
+      c.fill();
+    }
+
+    // answer text
+    drawAnswer(c, cx, cy + triY, rW, st.text, st.triAlpha === undefined ? 1 : st.triAlpha);
+
+    // murk depth overlay
+    g = c.createRadialGradient(cx, cy, rW * 0.52, cx, cy, rW * 1.06);
+    g.addColorStop(0, 'rgba(6,10,26,0)');
+    g.addColorStop(1, 'rgba(3,5,14,0.74)');
+    c.fillStyle = g;
+    c.fillRect(cx - rW, cy - rW, rW * 2, rW * 2);
+
+    c.restore(); // end window clip
+
+    // ── window rim
+    c.beginPath();
+    c.arc(cx, cy, rW, 0, TAU);
+    c.strokeStyle = 'rgba(150,175,255,0.20)';
+    c.lineWidth = Math.max(1.4, rW * 0.045);
+    c.stroke();
+
+    c.beginPath();
+    c.arc(cx, cy, rW + Math.max(1.4, rW * 0.045), 0, TAU);
+    c.strokeStyle = 'rgba(0,0,0,0.55)';
+    c.lineWidth = Math.max(1, rW * 0.03);
+    c.stroke();
+
+    // ── glass: big soft highlight
+    c.save();
+    c.beginPath();
+    c.arc(cx, cy, R, 0, TAU);
+    c.clip();
+    c.globalCompositeOperation = 'lighter';
+
+    const hx = cx - R * 0.34 + px * R * 0.07;
+    const hy = cy - R * 0.44 + py * R * 0.07;
+    const hg = c.createRadialGradient(hx, hy, 0, hx, hy, R * 0.74);
+    hg.addColorStop(0, 'rgba(255,255,255,0.40)');
+    hg.addColorStop(0.22, 'rgba(205,215,255,0.12)');
+    hg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = hg;
+    c.beginPath();
+    c.ellipse(hx, hy, R * 0.55, R * 0.42, -0.55, 0, TAU);
+    c.fill();
+    c.restore();
+
+    // ── glass: sharp specular
+    const sx = cx - R * 0.40 + px * R * 0.07;
+    const sy = cy - R * 0.50 + py * R * 0.07;
+    const sg = c.createRadialGradient(sx, sy, 0, sx, sy, R * 0.21);
+    sg.addColorStop(0, 'rgba(255,255,255,0.95)');
+    sg.addColorStop(0.42, 'rgba(255,255,255,0.34)');
+    sg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = sg;
+    c.beginPath();
+    c.ellipse(sx, sy, R * 0.20, R * 0.13, -0.6, 0, TAU);
+    c.fill();
+
+    // ── thin rim light
+    c.beginPath();
+    c.arc(cx, cy, R * 0.985, Math.PI * 1.02, Math.PI * 1.78);
+    c.strokeStyle = 'rgba(172,188,255,0.22)';
+    c.lineWidth = R * 0.017;
+    c.stroke();
+
+    c.restore();
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  WEB AUDIO
+  // ═══════════════════════════════════════════════════════════════
+  let actx = null;
+  let master = null;
+
+  function ensureAudio() {
+    if (!state.sound) return null;
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      actx = new AC();
+      master = actx.createGain();
+      master.gain.value = 0.9;
+      master.connect(actx.destination);
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
+  function playSplash() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const now = ac.currentTime;
+
+    // noise burst
+    const dur = 0.75;
+    const len = Math.floor(ac.sampleRate * dur);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const k = i / len;
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 2.2);
+    }
+
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 1.1;
+    bp.frequency.setValueAtTime(320, now);
+    bp.frequency.exponentialRampToValueAtTime(1500, now + 0.22);
+    bp.frequency.exponentialRampToValueAtTime(420, now + dur);
+
+    const ng = ac.createGain();
+    ng.gain.setValueAtTime(0.0001, now);
+    ng.gain.exponentialRampToValueAtTime(0.22, now + 0.05);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    src.connect(bp);
+    bp.connect(ng);
+    ng.connect(master);
+    src.start(now);
+
+    // low thud
+    const thud = ac.createOscillator();
+    const thudG = ac.createGain();
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(110, now);
+    thud.frequency.exponentialRampToValueAtTime(46, now + 0.28);
+    thudG.gain.setValueAtTime(0.0001, now);
+    thudG.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+    thudG.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+    thud.connect(thudG);
+    thudG.connect(master);
+    thud.start(now);
+    thud.stop(now + 0.4);
+
+    // bubble blips
+    for (let i = 0; i < 5; i++) {
+      const t0 = now + 0.05 + Math.random() * 0.5;
+      const osc = ac.createOscillator();
+      const og = ac.createGain();
+      const f = 260 + Math.random() * 620;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t0);
+      osc.frequency.exponentialRampToValueAtTime(f * 1.9, t0 + 0.09);
+      og.gain.setValueAtTime(0.0001, t0);
+      og.gain.exponentialRampToValueAtTime(0.055, t0 + 0.012);
+      og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      osc.connect(og);
+      og.connect(master);
+      osc.start(t0);
+      osc.stop(t0 + 0.18);
+    }
+  }
+
+  function playChime() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const now = ac.currentTime;
+
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((f, i) => {
+      const t0 = now + i * 0.085;
+      const osc = ac.createOscillator();
+      const osc2 = ac.createOscillator();
+      const g = ac.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      osc2.type = 'triangle';
+      osc2.frequency.value = f * 2.005;
+
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(4200, t0);
+      lp.frequency.exponentialRampToValueAtTime(900, t0 + 1.1);
+
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.075, t0 + 0.045);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.25);
+
+      osc.connect(lp);
+      osc2.connect(lp);
+      lp.connect(g);
+      g.connect(master);
+
+      osc.start(t0);
+      osc2.start(t0);
+      osc.stop(t0 + 1.3);
+      osc2.stop(t0 + 1.3);
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  ANSWER LOGIC
+  // ═══════════════════════════════════════════════════════════════
+  function pool() {
+    return state.mode === '408' ? MODE408 : CLASSIC;
+  }
+
+  function pickAnswer() {
+    const p = pool();
+    let a = p[Math.floor(Math.random() * p.length)];
+    let guard = 0;
+    while (a === state.answer && guard++ < 24) {
+      a = p[Math.floor(Math.random() * p.length)];
+    }
+    return a;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  UI
+  // ═══════════════════════════════════════════════════════════════
+  const readoutEl = document.getElementById('readout');
+  const questionEl = document.getElementById('question');
+  const shakeBtn = document.getElementById('shakeBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const motionBtn = document.getElementById('motionBtn');
+  const motionBadge = document.getElementById('motionBadge');
+  const motionLabel = document.getElementById('motionLabel');
+  const copyBtn = document.getElementById('copyBtn');
+  const pngBtn = document.getElementById('pngBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const historyEl = document.getElementById('history');
+  const modeHint = document.getElementById('modeHint');
+
+  function setReadout(text) {
+    readoutEl.style.opacity = '0';
+    readoutEl.style.transform = 'translateY(6px)';
+    setTimeout(() => {
+      readoutEl.textContent = text;
+      readoutEl.style.opacity = '1';
+      readoutEl.style.transform = 'translateY(0)';
+    }, 170);
+  }
+
+  function updateModeUI() {
+    document.querySelectorAll('.modeBtn').forEach(b => {
+      b.dataset.active = String(b.dataset.mode === state.mode);
+    });
+    modeHint.textContent = state.mode === '408'
+      ? '40+ дерзких, ироничных и современных ответов.'
+      : '20 канонических ответов шара судьбы.';
+  }
+
+  function setSoundUI() {
+    soundBtn.setAttribute('aria-checked', String(state.sound));
+    soundBtn.classList.toggle('switch-on', state.sound);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  SHAKE
+  // ═══════════════════════════════════════════════════════════════
+  function shake() {
+    if (state.phase === 'shaking' || state.phase === 'rising') return;
+
+    ensureAudio();
+    state.phase = 'shaking';
+    state.phaseStart = performance.now();
+    state.shakeStart = performance.now();
+    state.pending = pickAnswer();
+    state.shakeAmp = 1;
+
+    burstBubbles(1);
+    playSplash();
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  HISTORY
+  // ═══════════════════════════════════════════════════════════════
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveHistory(q, a) {
+    try {
+      const arr = loadHistory();
+      arr.unshift({ q: q || '', a, m: state.mode, t: Date.now() });
+      localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, 10)));
+      renderHistory();
+    } catch (e) { /* storage disabled */ }
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    historyEl.innerHTML = '';
+
+    if (!arr.length) {
+      const empty = document.createElement('div');
+      empty.className = 'py-4 text-center text-[12px] text-slate-600';
+      empty.textContent = 'Пока пусто';
+      historyEl.appendChild(empty);
+      return;
+    }
+
+    arr.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'hist-item rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2';
+
+      const qEl = document.createElement('div');
+      qEl.className = 'truncate text-[12px] text-slate-500';
+      qEl.textContent = item.q ? '«' + item.q + '»' : '— без вопроса —';
+
+      const aEl = document.createElement('div');
+      aEl.className = 'mt-0.5 text-[13px] font-medium leading-snug text-slate-200';
+      aEl.textContent = item.a;
+
+      const meta = document.createElement('div');
+      meta.className = 'mt-1 flex items-center gap-2 font-mono2 text-[10px] text-slate-600';
+      const d = new Date(item.t);
+      const pad = n => String(n).padStart(2, '0');
+      meta.textContent =
+        `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}` +
+        (item.m === '408' ? ' · 408' : ' · классика');
+
+      row.appendChild(qEl);
+      row.appendChild(aEl);
+      row.appendChild(meta);
+      historyEl.appendChild(row);
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  COPY
+  // ═══════════════════════════════════════════════════════════════
+  async function copyAnswer() {
+    const q = questionEl.value.trim();
+    const text = (q ? '«' + q + '»\n' : '') + '🎱 ' + state.answer;
+    try {
+      await navigator.clipboard.writeText(text);
+      flashButton(copyBtn, 'Готово');
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      flashButton(copyBtn, 'Готово');
+    }
+  }
+
+  function flashButton(btn, txt) {
+    const original = btn.innerHTML;
+    btn.innerHTML = `<span class="font-medium">${txt}</span>`;
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.innerHTML = original;
+      btn.disabled = false;
+      if (window.lucide) lucide.createIcons();
+    }, 1200);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  PNG EXPORT (1080×1350)
+  // ═══════════════════════════════════════════════════════════════
+  function downloadPNG() {
+    const W = 1080, H = 1350;
+    const cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const c = cv.getContext('2d');
+
+    // ── background
+    c.fillStyle = '#05060c';
+    c.fillRect(0, 0, W, H);
+
+    let g = c.createRadialGradient(W * 0.5, H * 0.40, 0, W * 0.5, H * 0.40, W * 0.95);
+    g.addColorStop(0, 'rgba(110,80,255,0.26)');
+    g.addColorStop(0.55, 'rgba(60,90,220,0.08)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    g = c.createRadialGradient(W * 0.14, H * 0.04, 0, W * 0.14, H * 0.04, W * 0.62);
+    g.addColorStop(0, 'rgba(140,80,255,0.17)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    g = c.createRadialGradient(W * 0.90, H * 0.92, 0, W * 0.90, H * 0.92, W * 0.55);
+    g.addColorStop(0, 'rgba(60,120,255,0.14)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    // ── header
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+
+    c.font = '700 44px "Space Grotesk", Inter, sans-serif';
+    c.fillStyle = 'rgba(255,255,255,0.93)';
+    c.fillText('MAGIC 8-BALL', W / 2, 112);
+
+    c.font = '500 22px "JetBrains Mono", monospace';
+    c.fillStyle = 'rgba(140,160,255,0.75)';
+    c.fillText('408/∞?', W / 2, 158);
+
+    // ── ball
+    drawBall(c, W / 2, 555, 276, {
+      px: 0, py: 0,
+      triY: 0,
+      triRot: 0.72,
+      triAlpha: 1,
+      time: 1400,
+      text: state.answer,
+      bubbles: makeStaticBubbles()
+    });
+
+    // ── question
+    const q = questionEl.value.trim();
+    if (q) {
+      c.font = '500 27px Inter, sans-serif';
+      c.fillStyle = 'rgba(148,163,184,0.92)';
+      const qLines = wrapLines(c, '«' + q + '»', 840);
+      let qy = 906;
+      for (const line of qLines.slice(0, 2)) {
+        c.fillText(line, W / 2, qy);
+        qy += 38;
+      }
+    }
+
+    // ── answer
+    const fit = fitText(c, state.answer, 880, 300, 74, 30, 800);
+    const total = fit.lines.length * fit.lh;
+    const blockTop = 990;
+    const blockH = 300;
+    let y = blockTop + (blockH - total) / 2 + fit.lh / 2;
+
+    c.font = `800 ${fit.fs}px Inter, sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    for (const line of fit.lines) {
+      c.shadowColor = 'rgba(110,150,255,0.85)';
+      c.shadowBlur = fit.fs * 0.55;
+      c.fillStyle = '#eef3ff';
+      c.fillText(line, W / 2, y);
+      c.shadowBlur = fit.fs * 1.3;
+      c.fillText(line, W / 2, y);
+      y += fit.lh;
+    }
+    c.shadowBlur = 0;
+
+    // ── footer
+    c.font = '500 20px "JetBrains Mono", monospace';
+    c.fillStyle = 'rgba(120,135,175,0.55)';
+    c.fillText('Шар судьбы · 20 граней · режим ' + (state.mode === '408' ? '408' : 'классика'), W / 2, 1314);
+
+    cv.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `magic8-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      flashButton(pngBtn, 'Сохранено');
+    }, 'image/png');
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  DEVICE MOTION
+  // ═══════════════════════════════════════════════════════════════
+  let motionEnabled = false;
+  let lastMag = 0;
+  let lastShakeTime = 0;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function handleMotion(e) {
+    const a = e.accelerationIncludingGravity;
+    if (!a) return;
+
+    const ax = a.x || 0, ay = a.y || 0, az = a.z || 0;
+    const mag = Math.sqrt(ax * ax + ay * ay + az * az);
+
+    const delta = Math.abs(mag - lastMag);
+    lastMag = lastMag ? lastMag * 0.86 + mag * 0.14 : mag;
+
+    const now = performance.now();
+    if (delta > 11 && now - lastShakeTime > 900) {
+      lastShakeTime = now;
+      shake();
+    }
+
+    // subtle tilt parallax
+    state.targetPx = clamp(ax / 9.81, -1, 1);
+    state.targetPy = clamp((ay - 5) / 9.81, -1, 1);
+  }
+
+  const needsPermission =
+    typeof DeviceMotionEvent !== 'undefined' &&
+    typeof DeviceMotionEvent.requestPermission === 'function';
+
+  async function enableMotion() {
+    if (motionEnabled) return;
+
+    try {
+      if (needsPermission) {
+        const res = await DeviceMotionEvent.requestPermission();
+        if (res !== 'granted') {
+          motionLabel.textContent = 'Доступ запрещён';
+          motionBadge.textContent = 'нет';
+          return;
+        }
+      }
+      window.addEventListener('devicemotion', handleMotion, { passive: true });
+      motionEnabled = true;
+      motionLabel.textContent = 'Тряска активна';
+      motionBadge.textContent = 'вкл';
+      motionBadge.className =
+        'rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-1 font-mono2 text-[10px] tracking-wider text-emerald-300';
+    } catch (err) {
+      motionLabel.textContent = 'Недоступно';
+      motionBadge.textContent = 'нет';
+    }
+  }
+
+  function initMotion() {
+    if (typeof DeviceMotionEvent === 'undefined') {
+      motionLabel.textContent = 'Акселерометр недоступен';
+      motionBadge.textContent = 'нет';
+      motionBtn.disabled = true;
+      motionBtn.classList.add('opacity-50');
+      return;
+    }
+
+    if (needsPermission) {
+      // iOS 13+ — ждём клика
+      motionBadge.textContent = 'iOS · тап';
+    } else {
+      // Android / desktop — пробуем сразу
+      window.addEventListener('devicemotion', handleMotion, { passive: true });
+      motionEnabled = true;
+      motionLabel.textContent = 'Тряска активна';
+      motionBadge.textContent = 'вкл';
+      motionBadge.className =
+        'rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-1 font-mono2 text-[10px] tracking-wider text-emerald-300';
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  RENDER LOOP
+  // ═══════════════════════════════════════════════════════════════
+  let lastT = performance.now();
+  let lastAnswerShown = '';
+
+  function loop(now) {
+    const dtRaw = now - lastT;
+    lastT = now;
+    const dt = Math.min(64, dtRaw);
+    const f = Math.min(3, dt / 16.667);
+
+    state.time = now;
+
+    // ── parallax smoothing
+    state.px += (state.targetPx - state.px) * Math.min(1, 0.09 * f);
+    state.py += (state.targetPy - state.py) * Math.min(1, 0.09 * f);
+
+    // ── phases
+    if (state.phase === 'shaking') {
+      const t = now - state.phaseStart;
+      const k = Math.min(1, t / 560);
+      state.triAlpha = Math.max(0, 1 - k * 1.15);
+      state.triY = k * 0.92;
+
+      if (t >= 560) {
+        state.answer = state.pending || state.pending;
+        state.phase = 'rising';
+        state.phaseStart = now;
+
+        if (state.answer !== lastAnswerShown) {
+          lastAnswerShown = state.answer;
+          setReadout(state.answer);
+        }
+        playChime();
+        saveHistory(questionEl.value.trim(), state.answer);
+        burstBubbles(0.45);
+      }
+    } else if (state.phase === 'rising') {
+      const t = now - state.phaseStart;
+      const k = Math.min(1, t / 900);
+      const e = 1 - Math.pow(1 - k, 3);
+      state.triAlpha = e;
+      state.triY = (1 - e) * 0.92;
+
+      if (k >= 1) {
+        state.phase = 'idle';
+        state.triAlpha = 1;
+        state.triY = 0;
+      }
+    } else {
+      state.triAlpha = 1;
+      state.triY = Math.sin(now * 0.0009) * 0.045;
+    }
+
+    // shake amplitude decay
+    if (state.phase !== 'idle') {
+      const ts = now - state.shakeStart;
+      state.shakeAmp = Math.max(0, 1 - ts / 1150);
+    } else {
+      state.shakeAmp = Math.max(0, state.shakeAmp - dt / 900);
+    }
+
+    state.triRot += dt * 0.00038;
+
+    // bubbles
+    updateBubbles(f);
+
+    // ══ DRAW ══
+    ctx.clearRect(0, 0, CSS_SIZE, CSS_SIZE);
+    if (!CSS_SIZE) { requestAnimationFrame(loop); return; }
+
+    const cx = CSS_SIZE / 2;
+    const cy = CSS_SIZE / 2;
+
+    const amp = state.shakeAmp;
+    const jx = (Math.sin(now * 0.052) + Math.sin(now * 0.0173) * 0.62) * amp * R * 0.058;
+    const jy = (Math.cos(now * 0.0471) + Math.sin(now * 0.0231) * 0.62) * amp * R * 0.048;
+    const jrot = Math.sin(now * 0.031) * amp * 0.075;
+
+    ctx.save();
+    ctx.translate(cx + jx, cy + jy);
+    ctx.rotate(jrot);
+    drawBall(ctx, 0, 0, R, {
+      px: state.px,
+      py: state.py,
+      triY: state.triY,
+      triAlpha: state.triAlpha,
+      triRot: state.triRot,
+      time: now,
+      text: state.answer,
+      bubbles
+    });
+    ctx.restore();
+
+    requestAnimationFrame(loop);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  EVENTS
+  // ═══════════════════════════════════════════════════════════════
+  canvas.addEventListener('click', () => shake());
+  shakeBtn.addEventListener('click', () => shake());
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && document.activeElement !== questionEl) {
+      e.preventDefault();
+      shake();
+    }
+  });
+
+  questionEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      questionEl.blur();
+      shake();
+    }
+  });
+
+  document.querySelectorAll('.modeBtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      updateModeUI();
+    });
+  });
+
+  soundBtn.addEventListener('click', () => {
+    state.sound = !state.sound;
+    setSoundUI();
+    if (state.sound) ensureAudio();
+  });
+
+  motionBtn.addEventListener('click', () => enableMotion());
+
+  copyBtn.addEventListener('click', () => copyAnswer());
+  pngBtn.addEventListener('click', () => downloadPNG());
+
+  clearBtn.addEventListener('click', () => {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    renderHistory();
+  });
+
+  // mouse parallax
+  window.addEventListener('pointermove', e => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    state.targetPx = clamp((e.clientX / w) * 2 - 1, -1, 1);
+    state.targetPy = clamp((e.clientY / h) * 2 - 1, -1, 1);
+  }, { passive: true });
+
+  // ═══════════════════════════════════════════════════════════════
+  //  INIT
+  // ═══════════════════════════════════════════════════════════════
+  function init() {
+    // Icons
+    if (window.lucide) lucide.createIcons();
+
+    // Mode + sound UI
+    updateModeUI();
+    setSoundUI();
+
+    // Initial answer
+    state.answer = pickAnswer();
+    lastAnswerShown = state.answer;
+    readoutEl.textContent = state.answer;
+    readoutEl.style.opacity = '1';
+    readoutEl.style.transform = 'translateY(0)';
+
+    // History
+    renderHistory();
+
+    // Motion
+    initMotion();
+
+    // Canvas size
+    resize();
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => resize()).observe(ballWrap);
+    }
+    window.addEventListener('resize', resize, { passive: true });
+
+    // Go
+    requestAnimationFrame(loop);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

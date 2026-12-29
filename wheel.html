@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="ru" class="h-full" style="color-scheme: dark;">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SPIN WHEEL — Физическое колесо фортуны</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['"Space Grotesk"', 'sans-serif'],
+        body: ['Inter', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace']
+      }
+    }
+  }
+};
+</script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+<style>
+  html, body { height: 100%; }
+  body {
+    background: #07080d;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    overscroll-behavior: none;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(900px 600px at 22% 12%, rgba(34,211,238,0.10), transparent 62%),
+      radial-gradient(800px 620px at 82% 88%, rgba(168,85,247,0.10), transparent 62%);
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%);
+    z-index: 0;
+  }
+  .app-root { position: relative; z-index: 1; }
+
+  #wheel { touch-action: none; display: block; }
+
+  .glass {
+    background: rgba(17, 19, 28, 0.82);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(148, 163, 184, 0.13);
+    box-shadow: 0 10px 44px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.055);
+  }
+
+  .chip {
+    border: 1px solid rgba(148,163,184,0.16);
+    background: rgba(148,163,184,0.055);
+    color: #94a3b8;
+    transition: all .16s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip:hover { background: rgba(148,163,184,0.11); color: #e2e8f0; }
+  .chip.active {
+    border-color: rgba(34,211,238,0.55);
+    background: rgba(34,211,238,0.13);
+    color: #a5f3fc;
+    box-shadow: 0 0 18px rgba(34,211,238,0.16), inset 0 0 12px rgba(34,211,238,0.07);
+  }
+
+  .track {
+    transition: background .2s, border-color .2s;
+    display: inline-block;
+  }
+  .knob {
+    transition: transform .2s cubic-bezier(.4,0,.2,1), background .2s, box-shadow .2s;
+  }
+  .track.on { background: rgba(34,211,238,.22); border-color: rgba(34,211,238,.55); }
+  .track.on .knob { transform: translateX(18px); background: #67e8f9; box-shadow: 0 0 12px rgba(34,211,238,.9); }
+
+  .fld {
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(148,163,184,0.16);
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 12px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+  }
+  .fld:focus {
+    border-color: rgba(34,211,238,0.6);
+    box-shadow: 0 0 0 3px rgba(34,211,238,0.12);
+  }
+
+  .custom-scroll::-webkit-scrollbar { width: 6px; }
+  .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+  .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.22); border-radius: 999px; }
+  .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(34,211,238,0.4); }
+  .custom-scroll { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.22) transparent; }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    height: 4px; border-radius: 999px; outline: none; cursor: pointer;
+    background: linear-gradient(90deg, rgba(99,102,241,0.85), rgba(34,211,238,0.85));
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: #e2e8f0; border: none; cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(34,211,238,0.2), 0 0 10px rgba(34,211,238,0.7);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%; border: none;
+    background: #e2e8f0; cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(34,211,238,0.2), 0 0 10px rgba(34,211,238,0.7);
+  }
+
+  .modal-backdrop {
+    background: rgba(3, 4, 8, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .pop-in { animation: pop-in .32s cubic-bezier(.2,.9,.25,1.05) both; }
+</style>
+</head>
+
+<body class="font-body text-slate-200">
+
+<div class="app-root h-dvh flex flex-col overflow-hidden">
+
+  <!-- ============ HEADER ============ -->
+  <header class="shrink-0 p-3 flex items-center gap-2"
+          style="padding-top: max(0.75rem, env(safe-area-inset-top));">
+    <a href="./index.html"
+       class="glass rounded-xl px-3 py-2 flex items-center gap-1.5 text-[12.5px] font-medium text-slate-300 hover:text-white transition">
+      <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      <span class="max-sm:hidden">Главная</span>
+    </a>
+
+    <div class="glass rounded-xl px-3.5 py-2 flex items-center gap-3">
+      <span class="font-display text-[13.5px] font-bold tracking-[0.2em] text-white whitespace-nowrap">
+        SPIN <span class="text-cyan-300">WHEEL</span>
+      </span>
+      <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-cyan-400/10 text-cyan-300 border border-cyan-400/25 whitespace-nowrap">408/∞?</span>
+    </div>
+
+    <div class="flex-1"></div>
+
+    <button id="btnSound" title="Звук"
+            class="glass rounded-xl w-9 h-9 flex items-center justify-center text-slate-300 hover:text-white transition">
+      <i data-lucide="volume-2" class="w-4 h-4"></i>
+    </button>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <main class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Колесо -->
+    <section class="relative flex-1 min-h-0">
+      <canvas id="wheel" class="absolute inset-0 w-full h-full"></canvas>
+    </section>
+
+    <!-- Панель -->
+    <aside class="glass md:w-[380px] h-[44vh] md:h-auto shrink-0 flex flex-col overflow-hidden
+                  border-t md:border-t-0 md:border-l border-white/5">
+
+      <div class="flex items-center justify-between px-4 py-3 border-b border-white/5 shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="list" class="w-4 h-4 text-cyan-300"></i>
+          <span class="font-display text-[11px] font-bold tracking-[0.22em] text-slate-300">СЕКТОРЫ</span>
+        </div>
+        <span id="sectorCount" class="font-mono text-[10px] text-slate-500">0</span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll px-4 py-4 space-y-5">
+
+        <!-- Пресеты -->
+        <section>
+          <div class="text-[9.5px] font-mono uppercase tracking-[0.22em] text-slate-500 mb-2">Пресеты</div>
+          <div id="presetBtns" class="grid gap-1.5"></div>
+        </section>
+
+        <!-- Список секторов -->
+        <section>
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-[9.5px] font-mono uppercase tracking-[0.22em] text-slate-500">Варианты</div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnShuffle" class="chip rounded-lg px-2 py-1 text-[10.5px] flex items-center gap-1">
+                <i data-lucide="shuffle" class="w-3 h-3"></i> Перемешать
+              </button>
+              <button id="btnBulk" class="chip rounded-lg px-2 py-1 text-[10.5px] flex items-center gap-1">
+                <i data-lucide="clipboard-list" class="w-3 h-3"></i> Списком
+              </button>
+            </div>
+          </div>
+
+          <div id="sectorList" class="space-y-2"></div>
+
+          <button id="btnAdd" class="chip w-full rounded-lg px-3 py-2 text-[12px] flex items-center justify-center gap-1.5 mt-2">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Добавить сектор
+          </button>
+        </section>
+
+        <!-- Настройки -->
+        <section class="space-y-0.5">
+          <button id="tgElim" class="w-full flex items-center justify-between py-1.5">
+            <span class="text-[12.5px] text-slate-300">Режим на выбывание</span>
+            <span class="track relative w-10 h-[22px] rounded-full bg-white/10 border border-white/10">
+              <span class="knob absolute top-[2px] left-[2px] w-[16px] h-[16px] rounded-full bg-slate-400"></span>
+            </span>
+          </button>
+        </section>
+
+        <!-- История -->
+        <section>
+          <div class="text-[9.5px] font-mono uppercase tracking-[0.22em] text-slate-500 mb-2">История</div>
+          <div id="historyList" class="space-y-1 text-[11.5px]"></div>
+        </section>
+
+        <!-- Действия -->
+        <section class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btnShare" class="chip rounded-lg px-3 py-2 text-[12px] flex items-center justify-center gap-1.5">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i> Поделиться
+          </button>
+          <button id="btnPNG" class="chip rounded-lg px-3 py-2 text-[12px] flex items-center justify-center gap-1.5">
+            <i data-lucide="image-down" class="w-3.5 h-3.5"></i> Итог PNG
+          </button>
+        </section>
+
+        <div class="text-[10px] font-mono text-slate-600 leading-relaxed pb-2">
+          Бросьте палец по колесу или нажмите «КРУТИТЬ».<br>
+          Вес сектора (1×–10×) меняет и размер, и шанс.
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- ============ МОДАЛ: РЕЗУЛЬТАТ ============ -->
+<div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4">
+  <div class="glass rounded-3xl p-7 w-full max-w-sm text-center space-y-5 pop-in">
+    <div class="font-mono text-[10.5px] tracking-[0.3em] text-cyan-300">ВЫПАЛО</div>
+    <div id="resultLabel" class="font-display text-3xl font-bold text-white leading-tight break-words">—</div>
+    <div id="resultChance" class="font-mono text-[11px] text-slate-500">—</div>
+    <div class="flex flex-col gap-2 pt-2">
+      <button id="btnEliminate" class="chip rounded-xl px-4 py-2.5 text-[12.5px] hidden items-center justify-center gap-2">
+        <i data-lucide="trash-2" class="w-4 h-4"></i> Убрать победителя с колеса
+      </button>
+      <button id="btnSpinAgain" class="chip rounded-xl px-4 py-2.5 text-[12.5px] active flex items-center justify-center gap-2">
+        <i data-lucide="rotate-cw" class="w-4 h-4"></i> Крутить ещё раз
+      </button>
+      <button id="btnCloseResult" class="chip rounded-xl px-4 py-2.5 text-[12.5px]">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ МОДАЛ: ВСТАВКА СПИСКОМ ============ -->
+<div id="bulkModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4">
+  <div class="glass rounded-2xl p-5 w-full max-w-md space-y-4 pop-in">
+    <div class="flex items-center justify-between">
+      <span class="font-display text-[12px] font-bold tracking-[0.2em] text-slate-300">СПИСОК ВАРИАНТОВ</span>
+      <button id="bulkClose" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <p class="text-[11px] text-slate-500 font-mono">По одному варианту на строку. Вес по умолчанию 1×.</p>
+    <textarea id="bulkText" rows="8" class="fld font-mono text-[12px] resize-none"
+              placeholder="Пицца&#10;Суши&#10;Бургеры"></textarea>
+    <div class="flex gap-2">
+      <button id="bulkApply" class="chip flex-1 rounded-lg px-3 py-2 text-[12px] active">Заменить</button>
+      <button id="bulkAppend" class="chip flex-1 rounded-lg px-3 py-2 text-[12px]">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const rand = (a, b) => a + Math.random() * (b - a);
+const mod = (a, n) => ((a % n) + n) % n;
+const $ = (id) => document.getElementById(id);
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+function shuffleArray(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ============================================================
+   КОНСТАНТЫ
+   ============================================================ */
+const PALETTE = [
+  '#22d3ee', '#a855f7', '#f472b6', '#facc15', '#34d399',
+  '#fb923c', '#60a5fa', '#f87171', '#c084fc', '#2dd4bf',
+  '#fbbf24', '#38bdf8', '#e879f9', '#4ade80'
+];
+
+const RIM = 16;
+const DECAY = 0.42;          // экспоненциальное затухание (доля скорости за 1с)
+const STOP_OMEGA = 0.16;     // порог остановки, рад/с
+const SPRING_K = 900;
+const SPRING_C = 18;
+const MAX_PTR = 0.55;
+
+const PRESETS = [
+  {
+    name: 'Кто платит за доставку',
+    items: ['Ты', 'Я', 'Пополам', 'Тот, кто заказал', 'Случайный свидетель', 'Скидываемся']
+  },
+  {
+    name: 'Что заказать поесть',
+    items: ['Пицца', 'Суши', 'Бургеры', 'Шаурма', 'Паста', 'Салат']
+  },
+  {
+    name: 'Что посмотреть вечером',
+    items: ['Комедия', 'Триллер', 'Фантастика', 'Аниме', 'Документалка', 'Ужасы']
+  },
+  {
+    name: 'Челлендж для компании',
+    items: ['Спой песню', 'Расскажи секрет', 'Сделай 10 приседаний', 'Изобрази животное', 'Придумай тост', 'Позвони другу']
+  },
+  {
+    name: 'Да / Нет / Перекрут',
+    items: ['Да', 'Нет', 'Перекрут']
+  }
+];
+
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+let sectors = [
+  { label: 'Пицца', weight: 1 },
+  { label: 'Суши', weight: 1 },
+  { label: 'Бургеры', weight: 1 },
+  { label: 'Шаурма', weight: 1 },
+  { label: 'Паста', weight: 1 },
+  { label: 'Салат', weight: 1 }
+];
+
+let rot = 0;
+let omega = 0;
+let ptrAngle = 0;
+let ptrVel = 0;
+let lastSectorIdx = -1;
+let lastClickTime = 0;
+
+let winnerIndex = -1;
+let winnerGlow = 0;
+
+let eliminationMode = false;
+
+let history = [];
+let soundOn = true;
+
+/* Canvas / размеры */
+const canvas = $('wheel');
+const ctx = canvas.getContext('2d', { alpha: true });
+
+let dprValue = 1;
+let cssW = 0, cssH = 0;
+let cx = 0, cy = 0, R = 120;
+
+let wheelCache = null;
+let wheelCacheSize = 0;
+
+/* Частицы */
+const particles = [];
+
+/* Ввод */
+let dragging = false;
+let downX = 0, downY = 0, downTime = 0, moved = false;
+let dragLastAngle = 0, dragLastTime = 0, dragOmega = 0;
+
+/* Аудио */
+let audioCtx = null;
+let masterGain = null;
+let noiseBuffer = null;
+
+/* ============================================================
+   АУДИО
+   ============================================================ */
+function initAudio() {
+  if (audioCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+
+  audioCtx = new AC();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = soundOn ? 0.55 : 0;
+  masterGain.connect(audioCtx.destination);
+
+  const len = Math.floor(audioCtx.sampleRate * 0.6);
+  noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const data = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+}
+
+function resumeAudio() {
+  initAudio();
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function setSound(on) {
+  soundOn = on;
+  if (masterGain && audioCtx) {
+    masterGain.gain.setTargetAtTime(on ? 0.55 : 0, audioCtx.currentTime, 0.04);
+  }
+  const btn = $('btnSound');
+  btn.innerHTML = `<i data-lucide="${on ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function playClick(speed) {
+  if (!audioCtx || !soundOn) return;
+  const t = audioCtx.currentTime;
+  const vol = clamp(0.06 + speed * 0.008, 0.06, 0.22);
+
+  // Тональный "тик"
+  const o = audioCtx.createOscillator();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(1500 + Math.random() * 500, t);
+  o.frequency.exponentialRampToValueAtTime(520, t + 0.028);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.0015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+  o.connect(g);
+  g.connect(masterGain);
+  o.start(t);
+  o.stop(t + 0.06);
+
+  // Шумовой транзиент
+  if (noiseBuffer) {
+    const n = audioCtx.createBufferSource();
+    n.buffer = noiseBuffer;
+    const f = audioCtx.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = 2600;
+    const ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(vol * 0.55, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+    n.connect(f);
+    f.connect(ng);
+    ng.connect(masterGain);
+    n.start(t);
+    n.stop(t + 0.03);
+  }
+}
+
+function playWin() {
+  if (!audioCtx || !soundOn) return;
+  const t0 = audioCtx.currentTime;
+  const notes = [523.25, 659.25, 783.99, 1046.50];
+  notes.forEach((fr, i) => {
+    const o = audioCtx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = fr;
+    const g = audioCtx.createGain();
+    const st = t0 + i * 0.075;
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.exponentialRampToValueAtTime(0.16, st + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, st + 0.85);
+    o.connect(g);
+    g.connect(masterGain);
+    o.start(st);
+    o.stop(st + 0.95);
+  });
+}
+
+/* ============================================================
+   МОДЕЛЬ КОЛЕСА
+   ============================================================ */
+function totalWeight() {
+  return sectors.reduce((s, x) => s + Math.max(0.01, x.weight || 1), 0);
+}
+
+function sectorAngle(i) {
+  const total = totalWeight();
+  return Math.PI * 2 * Math.max(0.01, sectors[i].weight || 1) / total;
+}
+
+function cumulativeAngles() {
+  const arr = [0];
+  let a = 0;
+  for (let i = 0; i < sectors.length; i++) {
+    a += sectorAngle(i);
+    arr.push(a);
+  }
+  return arr;
+}
+
+function sectorIndexAt(angle) {
+  const cum = cumulativeAngles();
+  const a = mod(angle, Math.PI * 2);
+  for (let i = 0; i < sectors.length; i++) {
+    if (a >= cum[i] && a < cum[i + 1]) return i;
+  }
+  return sectors.length - 1;
+}
+
+function sectorColor(i) {
+  return PALETTE[i % PALETTE.length];
+}
+
+/* ============================================================
+   РАЗМЕРЫ
+   ============================================================ */
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, rect.width);
+  const h = Math.max(200, rect.height);
+
+  dprValue = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(w * dprValue);
+  canvas.height = Math.round(h * dprValue);
+
+  cssW = w;
+  cssH = h;
+
+  R = Math.min(w, h) * 0.37;
+  cx = w / 2;
+  cy = h * 0.52;
+
+  rebuildWheelCache();
+}
+
+/* ============================================================
+   КЭШ КОЛЕСА
+   ============================================================ */
+function rebuildWheelCache() {
+  const size = Math.ceil(R * 2 + 90);
+  const dpr = dprValue || 1;
+
+  const c = document.createElement('canvas');
+  c.width = Math.round(size * dpr);
+  c.height = Math.round(size * dpr);
+  const x = c.getContext('2d');
+
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.translate(size / 2, size / 2);
+
+  const Rs = R - RIM;
+
+  /* --- Сектора --- */
+  let a = 0;
+  for (let i = 0; i < sectors.length; i++) {
+    const ang = sectorAngle(i);
+    x.beginPath();
+    x.moveTo(0, 0);
+    x.arc(0, 0, Rs, a, a + ang);
+    x.closePath();
+
+    const col = sectorColor(i);
+    const g = x.createRadialGradient(0, 0, Rs * 0.15, 0, 0, Rs);
+    g.addColorStop(0, shade(col, 0.55));
+    g.addColorStop(0.65, col);
+    g.addColorStop(1, shade(col, 0.78));
+    x.fillStyle = g;
+    x.fill();
+
+    a += ang;
+  }
+
+  /* --- Разделители --- */
+  a = 0;
+  x.strokeStyle = 'rgba(4,5,9,0.55)';
+  x.lineWidth = 2;
+  for (let i = 0; i < sectors.length; i++) {
+    x.beginPath();
+    x.moveTo(0, 0);
+    x.lineTo(Math.cos(a) * Rs, Math.sin(a) * Rs);
+    x.stroke();
+    a += sectorAngle(i);
+  }
+
+  /* --- Текст --- */
+  a = 0;
+  for (let i = 0; i < sectors.length; i++) {
+    const ang = sectorAngle(i);
+    const mid = a + ang / 2;
+    drawSectorText(x, sectors[i].label, mid, Rs, ang);
+    a += ang;
+  }
+
+  /* --- Обод --- */
+  x.beginPath();
+  x.arc(0, 0, R - RIM / 2, 0, Math.PI * 2);
+  x.lineWidth = RIM;
+  x.strokeStyle = '#0a0c13';
+  x.stroke();
+
+  x.beginPath();
+  x.arc(0, 0, R - RIM / 2, 0, Math.PI * 2);
+  x.lineWidth = RIM - 6;
+  x.strokeStyle = 'rgba(20,24,36,0.9)';
+  x.stroke();
+
+  // Неоновые кольца
+  x.save();
+  x.shadowColor = '#22d3ee';
+  x.shadowBlur = 20;
+  x.strokeStyle = 'rgba(34,211,238,0.65)';
+  x.lineWidth = 2;
+  x.beginPath();
+  x.arc(0, 0, R - RIM + 1, 0, Math.PI * 2);
+  x.stroke();
+  x.beginPath();
+  x.arc(0, 0, R - 1, 0, Math.PI * 2);
+  x.stroke();
+  x.restore();
+
+  /* --- Штифты --- */
+  a = 0;
+  for (let i = 0; i < sectors.length; i++) {
+    const px = Math.cos(a) * (R - RIM / 2);
+    const py = Math.sin(a) * (R - RIM / 2);
+
+    x.beginPath();
+    x.arc(px, py, 4.6, 0, Math.PI * 2);
+    x.fillStyle = '#475569';
+    x.fill();
+
+    x.beginPath();
+    x.arc(px, py, 3.6, 0, Math.PI * 2);
+    const pg = x.createRadialGradient(px - 1.4, py - 1.4, 0.2, px, py, 4.2);
+    pg.addColorStop(0, '#ffffff');
+    pg.addColorStop(0.45, '#94a3b8');
+    pg.addColorStop(1, '#1e293b');
+    x.fillStyle = pg;
+    x.fill();
+
+    a += sectorAngle(i);
+  }
+
+  wheelCache = c;
+  wheelCacheSize = size;
+}
+
+function shade(hex, factor) {
+  // factor < 1 — темнее, > 1 — светлее
+  let h = hex.replace('#', '');
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = clamp(Math.round(r * factor), 0, 255);
+  g = clamp(Math.round(g * factor), 0, 255);
+  b = clamp(Math.round(b * factor), 0, 255);
+  return `rgb(${r},${g},${b})`;
+}
+
+function drawSectorText(x, text, mid, Rs, ang) {
+  if (!text) return;
+
+  const rOuter = Rs * 0.88;
+  const rInner = Rs * 0.42;
+  const maxLen = Math.max(20, rOuter - rInner);
+
+  let fs = clamp(ang * rInner * 1.3, 9, 24);
+
+  const left = mid > Math.PI / 2 && mid < Math.PI * 1.5;
+
+  x.save();
+  if (left) {
+    x.rotate(mid + Math.PI);
+    x.textAlign = 'left';
+  } else {
+    x.rotate(mid);
+    x.textAlign = 'right';
+  }
+  x.textBaseline = 'middle';
+
+  x.font = `600 ${fs}px "Space Grotesk", sans-serif`;
+  let w = x.measureText(text).width;
+  let guard = 0;
+  while (fs > 8 && w > maxLen && guard++ < 40) {
+    fs -= 1;
+    x.font = `600 ${fs}px "Space Grotesk", sans-serif`;
+    w = x.measureText(text).width;
+  }
+
+  let t = text;
+  if (w > maxLen) {
+    let g2 = 0;
+    while (t.length > 1 && x.measureText(t + '…').width > maxLen && g2++ < 60) {
+      t = t.slice(0, -1);
+    }
+    t += '…';
+  }
+
+  const xPos = left ? -rOuter : rOuter;
+
+  x.fillStyle = 'rgba(255,255,255,0.96)';
+  x.shadowColor = 'rgba(0,0,0,0.65)';
+  x.shadowBlur = 3;
+  x.fillText(t, xPos, 0);
+
+  x.restore();
+}
+
+/* ============================================================
+   РЕНДЕР КАДРА
+   ============================================================ */
+function draw() {
+  const dpr = dprValue || 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  if (!wheelCache) return;
+
+  /* Подложка-свечение */
+  const glow = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 1.7);
+  glow.addColorStop(0, 'rgba(34,211,238,0.09)');
+  glow.addColorStop(0.5, 'rgba(168,85,247,0.05)');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  /* Колесо */
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.drawImage(wheelCache, -wheelCacheSize / 2, -wheelCacheSize / 2, wheelCacheSize, wheelCacheSize);
+  ctx.restore();
+
+  /* Подсветка победителя */
+  if (winnerIndex >= 0 && winnerGlow > 0) {
+    drawWinnerHighlight();
+  }
+
+  /* Ступица */
+  drawHub();
+
+  /* Язычок */
+  drawPointer();
+
+  /* Конфетти */
+  drawParticles();
+}
+
+function drawWinnerHighlight() {
+  const cum = cumulativeAngles();
+  const a0 = cum[winnerIndex];
+  const a1 = cum[winnerIndex + 1];
+  const Rs = R - RIM;
+
+  const pulse = 0.55 + 0.45 * Math.sin(performance.now() / 210);
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, Rs, a0, a1);
+  ctx.closePath();
+
+  ctx.fillStyle = `rgba(255,255,255,${(0.10 + 0.12 * pulse) * winnerGlow})`;
+  ctx.fill();
+
+  ctx.strokeStyle = `rgba(255,255,255,${0.55 + 0.35 * pulse})`;
+  ctx.lineWidth = 3;
+  ctx.shadowColor = '#ffffff';
+  ctx.shadowBlur = 22 * winnerGlow;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawHub() {
+  const hubR = R * 0.25;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+  const g = ctx.createRadialGradient(cx - hubR * 0.35, cy - hubR * 0.35, 1, cx, cy, hubR);
+  g.addColorStop(0, 'rgba(255,255,255,0.18)');
+  g.addColorStop(0.55, 'rgba(17,19,28,0.92)');
+  g.addColorStop(1, 'rgba(7,8,13,0.98)');
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(34,211,238,0.55)';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = '#22d3ee';
+  ctx.shadowBlur = 16;
+  ctx.stroke();
+  ctx.restore();
+
+  // Внутреннее кольцо
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, hubR * 0.78, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+
+  // Текст
+  const fs = clamp(R * 0.075, 9, 19);
+  ctx.save();
+  ctx.font = `700 ${fs}px "Space Grotesk", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#e2e8f0';
+  ctx.shadowColor = 'rgba(34,211,238,0.7)';
+  ctx.shadowBlur = 10;
+  ctx.fillText('КРУТИТЬ', cx, cy);
+  ctx.restore();
+}
+
+function drawPointer() {
+  const pivotX = cx;
+  const pivotY = cy - R - 34;
+
+  ctx.save();
+  ctx.translate(pivotX, pivotY);
+  ctx.rotate(-ptrAngle);
+
+  // Треугольник
+  ctx.beginPath();
+  ctx.moveTo(0, 40);
+  ctx.lineTo(-14, 0);
+  ctx.lineTo(14, 0);
+  ctx.closePath();
+
+  const g = ctx.createLinearGradient(0, 0, 0, 40);
+  g.addColorStop(0, '#e2e8f0');
+  g.addColorStop(0.55, '#cbd5e1');
+  g.addColorStop(1, '#67e8f9');
+  ctx.fillStyle = g;
+
+  ctx.shadowColor = '#22d3ee';
+  ctx.shadowBlur = 16;
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Шарнир
+  ctx.beginPath();
+  ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#0f1420';
+  ctx.fill();
+  ctx.strokeStyle = '#67e8f9';
+  ctx.lineWidth = 2;
+  ctx.shadowColor = '#22d3ee';
+  ctx.shadowBlur = 10;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/* ============================================================
+   ЧАСТИЦЫ (КОНФЕТТИ)
+   ============================================================ */
+function spawnConfetti(count) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = rand(140, 620);
+    particles.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 240,
+      rot: Math.random() * Math.PI * 2,
+      vrot: rand(-9, 9),
+      w: rand(5, 11),
+      h: rand(3, 7),
+      color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+      life: 1,
+      decay: rand(0.45, 0.85)
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.vy += 980 * dt;
+    p.vx *= 0.992;
+    p.vy *= 0.992;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rot += p.vrot * dt;
+    p.life -= p.decay * dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+function drawParticles() {
+  if (!particles.length) return;
+  ctx.save();
+  for (const p of particles) {
+    ctx.save();
+    ctx.globalAlpha = clamp(p.life, 0, 1);
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   ФИЗИКА И ЦИКЛ
+   ============================================================ */
+let lastTime = performance.now();
+
+function loop(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  /* Вращение */
+  if (!dragging) {
+    if (Math.abs(omega) > 0.0001) {
+      omega *= Math.pow(DECAY, dt);
+      rot += omega * dt;
+      if (Math.abs(omega) < STOP_OMEGA) {
+        omega = 0;
+        onStop();
+      }
+    }
+  }
+
+  /* Язычок-пружина */
+  ptrVel += (-SPRING_K * ptrAngle - SPRING_C * ptrVel) * dt;
+  ptrAngle += ptrVel * dt;
+  ptrAngle = clamp(ptrAngle, -MAX_PTR, MAX_PTR);
+
+  /* Пересечение штифта */
+  const pa = mod(-Math.PI / 2 - rot, Math.PI * 2);
+  const idx = sectorIndexAt(pa);
+
+  if (idx !== lastSectorIdx) {
+    lastSectorIdx = idx;
+
+    const sp = Math.abs(omega);
+    const impulse = clamp(sp * 0.075, 0, 5.5) * (omega >= 0 ? 1 : -1);
+    ptrVel += impulse;
+
+    if (now - lastClickTime > 26) {
+      playClick(sp);
+      lastClickTime = now;
+    }
+  }
+
+  /* Пульс победителя */
+  if (winnerIndex >= 0) {
+    winnerGlow = Math.min(1, winnerGlow + dt * 3.2);
+  }
+
+  updateParticles(dt);
+  draw();
+
+  requestAnimationFrame(loop);
+}
+
+/* ============================================================
+   ОСТАНОВКА / РЕЗУЛЬТАТ
+   ============================================================ */
+function onStop() {
+  const pa = mod(-Math.PI / 2 - rot, Math.PI * 2);
+  winnerIndex = sectorIndexAt(pa);
+  winnerGlow = 0;
+
+  spawnConfetti(110);
+  playWin();
+  showResult(winnerIndex);
+  pushHistory(sectors[winnerIndex].label);
+}
+
+function showResult(idx) {
+  const s = sectors[idx];
+  if (!s) return;
+
+  const total = totalWeight();
+  const pct = (s.weight / total * 100).toFixed(1);
+
+  $('resultLabel').textContent = s.label || '—';
+  $('resultChance').textContent = `Шанс: ${pct}% · вес ×${s.weight}`;
+
+  $('resultModal').classList.remove('hidden');
+
+  const elim = $('btnEliminate');
+  if (eliminationMode && sectors.length > 1) {
+    elim.classList.remove('hidden');
+    elim.classList.add('flex');
+  } else {
+    elim.classList.add('hidden');
+    elim.classList.remove('flex');
+  }
+
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function hideResult() {
+  $('resultModal').classList.add('hidden');
+}
+
+function spin(force) {
+  if (dragging) return;
+  hideResult();
+
+  winnerIndex = -1;
+  winnerGlow = 0;
+
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  const base = force !== undefined ? force : (16 + Math.random() * 14);
+  omega = dir * base;
+  lastClickTime = 0;
+}
+
+/* ============================================================
+   ВВОД НА КОЛЕСЕ
+   ============================================================ */
+function localPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  resumeAudio();
+  canvas.setPointerCapture(e.pointerId);
+
+  const p = localPoint(e);
+  downX = p.x;
+  downY = p.y;
+  downTime = performance.now();
+  moved = false;
+
+  dragging = true;
+  omega = 0;
+
+  dragLastAngle = Math.atan2(p.y - cy, p.x - cx);
+  dragLastTime = performance.now();
+  dragOmega = 0;
+
+  e.preventDefault();
+}, { passive: false });
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+
+  const p = localPoint(e);
+
+  if (Math.hypot(p.x - downX, p.y - downY) > 8) moved = true;
+
+  const ang = Math.atan2(p.y - cy, p.x - cx);
+  let delta = ang - dragLastAngle;
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+
+  dragLastAngle = ang;
+  rot += delta;
+
+  const now = performance.now();
+  const dt = (now - dragLastTime) / 1000;
+  if (dt > 0.001) {
+    dragOmega = dragOmega * 0.65 + (delta / dt) * 0.35;
+    dragLastTime = now;
+  }
+
+  e.preventDefault();
+}, { passive: false });
+
+function endDrag(e) {
+  if (!dragging) return;
+  dragging = false;
+
+  const now = performance.now();
+
+  if (!moved && now - downTime < 320) {
+    // Клик — запускаем вращение
+    spin();
+  } else {
+    // Бросок
+    omega = clamp(dragOmega, -70, 70);
+    if (Math.abs(omega) < 1.2) omega = 0;
+    winnerIndex = -1;
+    winnerGlow = 0;
+    hideResult();
+  }
+  if (e) e.preventDefault();
+}
+
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/* ============================================================
+   UI: СПИСОК СЕКТОРОВ
+   ============================================================ */
+function renderSectorList() {
+  const box = $('sectorList');
+  box.innerHTML = '';
+
+  const total = totalWeight();
+
+  sectors.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'rounded-lg bg-white/[0.035] border border-white/[0.06] p-2 space-y-1.5';
+    row.dataset.index = String(i);
+
+    const top = document.createElement('div');
+    top.className = 'flex items-center gap-2';
+
+    const dot = document.createElement('span');
+    dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+    dot.style.background = sectorColor(i);
+
+    const inp = document.createElement('input');
+    inp.className = 'fld';
+    inp.type = 'text';
+    inp.value = s.label;
+    inp.maxLength = 40;
+    inp.placeholder = 'Вариант';
+    inp.addEventListener('input', () => {
+      s.label = inp.value;
+      rebuildWheelCache();
+      saveState();
+    });
+
+    const del = document.createElement('button');
+    del.className = 'shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition';
+    del.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+    del.disabled = sectors.length <= 1;
+    del.style.opacity = sectors.length <= 1 ? '0.3' : '1';
+    del.addEventListener('click', () => {
+      if (sectors.length <= 1) return;
+      sectors.splice(i, 1);
+      sectorsChanged();
+    });
+
+    top.appendChild(dot);
+    top.appendChild(inp);
+    top.appendChild(del);
+
+    const bottom = document.createElement('div');
+    bottom.className = 'flex items-center gap-2';
+
+    const rng = document.createElement('input');
+    rng.type = 'range';
+    rng.min = '1';
+    rng.max = '10';
+    rng.step = '1';
+    rng.value = String(s.weight);
+    rng.className = 'flex-1';
+
+    const pct = document.createElement('span');
+    pct.className = 'font-mono text-[10px] text-slate-500 w-[86px] text-right shrink-0';
+    pct.dataset.pct = String(i);
+    pct.textContent = `×${s.weight} · ${(s.weight / total * 100).toFixed(1)}%`;
+
+    rng.addEventListener('input', () => {
+      s.weight = clamp(Number(rng.value), 1, 10);
+      rebuildWheelCache();
+      saveState();
+      updatePercentages();
+    });
+
+    bottom.appendChild(rng);
+    bottom.appendChild(pct);
+
+    row.appendChild(top);
+    row.appendChild(bottom);
+    box.appendChild(row);
+  });
+
+  $('sectorCount').textContent = `${sectors.length} шт.`;
+
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function updatePercentages() {
+  const total = totalWeight();
+  document.querySelectorAll('[data-pct]').forEach(el => {
+    const i = Number(el.dataset.pct);
+    if (i < 0 || i >= sectors.length) return;
+    const s = sectors[i];
+    el.textContent = `×${s.weight} · ${(s.weight / total * 100).toFixed(1)}%`;
+  });
+}
+
+function sectorsChanged() {
+  winnerIndex = -1;
+  winnerGlow = 0;
+  rebuildWheelCache();
+  renderSectorList();
+  saveState();
+}
+
+/* ============================================================
+   ПРЕСЕТЫ
+   ============================================================ */
+function renderPresets() {
+  const box = $('presetBtns');
+  box.innerHTML = '';
+  PRESETS.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip rounded-lg px-3 py-2 text-[11.5px] text-left';
+    b.textContent = p.name;
+    b.addEventListener('click', () => applyPreset(i));
+    box.appendChild(b);
+  });
+}
+
+function applyPreset(i) {
+  const p = PRESETS[i];
+  if (!p) return;
+  sectors = p.items.map(label => ({ label, weight: 1 }));
+  sectorsChanged();
+  showToast(p.name);
+}
+
+/* ============================================================
+   БУЛК-ВСТАВКА
+   ============================================================ */
+function openBulk() {
+  $('bulkModal').classList.remove('hidden');
+  $('bulkText').value = sectors.map(s => s.label).join('\n');
+  setTimeout(() => $('bulkText').focus(), 60);
+}
+
+function closeBulk() {
+  $('bulkModal').classList.add('hidden');
+}
+
+$('btnBulk').addEventListener('click', openBulk);
+$('bulkClose').addEventListener('click', closeBulk);
+
+$('bulkApply').addEventListener('click', () => {
+  const lines = $('bulkText').value.split('\n').map(t => t.trim()).filter(Boolean);
+  if (!lines.length) return;
+  sectors = lines.map(l => ({ label: l, weight: 1 }));
+  sectorsChanged();
+  closeBulk();
+  showToast('Список заменён');
+});
+
+$('bulkAppend').addEventListener('click', () => {
+  const lines = $('bulkText').value.split('\n').map(t => t.trim()).filter(Boolean);
+  if (!lines.length) return;
+  lines.forEach(l => sectors.push({ label: l, weight: 1 }));
+  sectorsChanged();
+  closeBulk();
+  showToast('Добавлено');
+});
+
+/* ============================================================
+   КНОПКИ
+   ============================================================ */
+$('btnAdd').addEventListener('click', () => {
+  if (sectors.length >= 24) {
+    showToast('Максимум 24 сектора');
+    return;
+  }
+  sectors.push({ label: 'Вариант ' + (sectors.length + 1), weight: 1 });
+  sectorsChanged();
+});
+
+$('btnShuffle').addEventListener('click', () => {
+  shuffleArray(sectors);
+  sectorsChanged();
+  showToast('Перемешано');
+});
+
+$('tgElim').addEventListener('click', () => {
+  eliminationMode = !eliminationMode;
+  $('tgElim').querySelector('.track').classList.toggle('on', eliminationMode);
+  saveState();
+});
+
+$('btnSound').addEventListener('click', () => {
+  resumeAudio();
+  setSound(!soundOn);
+  saveState();
+});
+
+$('btnSpinAgain').addEventListener('click', () => {
+  hideResult();
+  spin();
+});
+
+$('btnCloseResult').addEventListener('click', () => {
+  hideResult();
+});
+
+$('btnEliminate').addEventListener('click', () => {
+  if (winnerIndex < 0 || sectors.length <= 1) return;
+  sectors.splice(winnerIndex, 1);
+  winnerIndex = -1;
+  winnerGlow = 0;
+  hideResult();
+  sectorsChanged();
+  showToast('Победитель убран');
+});
+
+/* ============================================================
+   ИСТОРИЯ
+   ============================================================ */
+function pushHistory(label) {
+  history.unshift({ label, time: Date.now() });
+  history = history.slice(0, 15);
+  try {
+    localStorage.setItem('spinwheel_history', JSON.stringify(history));
+  } catch (_) {}
+  renderHistory();
+}
+
+function renderHistory() {
+  const box = $('historyList');
+  box.innerHTML = '';
+  if (!history.length) {
+    const e = document.createElement('div');
+    e.className = 'font-mono text-[10.5px] text-slate-600';
+    e.textContent = 'Пока пусто';
+    box.appendChild(e);
+    return;
+  }
+  history.slice(0, 15).forEach((h, i) => {
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-2 px-2 py-1 rounded-lg bg-white/[0.03]';
+    const n = document.createElement('span');
+    n.className = 'font-mono text-[9.5px] text-slate-600 w-4';
+    n.textContent = String(i + 1).padStart(2, '0');
+    const l = document.createElement('span');
+    l.className = 'flex-1 truncate text-slate-300';
+    l.textContent = h.label;
+    const t = document.createElement('span');
+    t.className = 'font-mono text-[9.5px] text-slate-600';
+    const d = new Date(h.time);
+    t.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    row.appendChild(n);
+    row.appendChild(l);
+    row.appendChild(t);
+    box.appendChild(row);
+  });
+}
+
+/* ============================================================
+   СОХРАНЕНИЕ
+   ============================================================ */
+function saveState() {
+  try {
+    localStorage.setItem('spinwheel_state', JSON.stringify({
+      sectors,
+      eliminationMode,
+      soundOn
+    }));
+  } catch (_) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('spinwheel_state');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (Array.isArray(data.sectors) && data.sectors.length) {
+      sectors = data.sectors
+        .filter(s => s && typeof s.label === 'string')
+        .map(s => ({ label: String(s.label).slice(0, 40), weight: clamp(Number(s.weight) || 1, 1, 10) }));
+    }
+    eliminationMode = !!data.eliminationMode;
+    soundOn = data.soundOn !== false;
+  } catch (_) {}
+
+  try {
+    const h = JSON.parse(localStorage.getItem('spinwheel_history') || '[]');
+    if (Array.isArray(h)) history = h.slice(0, 15);
+  } catch (_) {}
+}
+
+/* ============================================================
+   ШЕРИНГ
+   ============================================================ */
+function encodeWheel() {
+  const data = sectors.map(s => [s.label, s.weight]);
+  const json = JSON.stringify(data);
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeWheel(str) {
+  try {
+    const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+    const bin = atob(b64 + pad);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const json = new TextDecoder().decode(bytes);
+    const arr = JSON.parse(json);
+    if (!Array.isArray(arr)) return null;
+    return arr
+      .filter(x => Array.isArray(x) && typeof x[0] === 'string')
+      .map(x => ({ label: String(x[0]).slice(0, 40), weight: clamp(Number(x[1]) || 1, 1, 10) }));
+  } catch (_) {
+    return null;
+  }
+}
+
+function checkHash() {
+  const h = location.hash || '';
+  const m = h.match(/^#w=(.+)$/);
+  if (!m) return false;
+  const decoded = decodeWheel(m[1]);
+  if (decoded && decoded.length) {
+    sectors = decoded;
+    sectorsChanged();
+    showToast('Колесо загружено из ссылки');
+    return true;
+  }
+  return false;
+}
+
+$('btnShare').addEventListener('click', async () => {
+  const encoded = encodeWheel();
+  const url = location.origin + location.pathname + '#w=' + encoded;
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+      showToast('Ссылка скопирована в буфер');
+    } else {
+      prompt('Скопируйте ссылку:', url);
+    }
+  } catch (_) {
+    prompt('Скопируйте ссылку:', url);
+  }
+
+  history.replaceState(null, '', '#w=' + encoded);
+});
+
+/* ============================================================
+   ЭКСПОРТ PNG
+   ============================================================ */
+function exportPNG() {
+  if (winnerIndex < 0) {
+    showToast('Сначала крутите колесо');
+    return;
+  }
+
+  const w = 1080, h = 1350;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const x = c.getContext('2d');
+
+  // Фон
+  const bg = x.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#07080d');
+  bg.addColorStop(1, '#0d0f18');
+  x.fillStyle = bg;
+  x.fillRect(0, 0, w, h);
+
+  const glow = x.createRadialGradient(w / 2, h * 0.42, 0, w / 2, h * 0.42, w * 0.75);
+  glow.addColorStop(0, 'rgba(34,211,238,0.16)');
+  glow.addColorStop(0.55, 'rgba(168,85,247,0.07)');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = glow;
+  x.fillRect(0, 0, w, h);
+
+  // Колесо
+  const R2 = 350;
+  const cx2 = w / 2;
+  const cy2 = h * 0.40;
+
+  const cum = cumulativeAngles();
+  const a0 = cum[winnerIndex];
+  const a1 = cum[winnerIndex + 1];
+  const mid = (a0 + a1) / 2;
+  const rot2 = -Math.PI / 2 - mid;
+
+  x.save();
+  x.translate(cx2, cy2);
+
+  // Подложка
+  x.beginPath();
+  x.arc(0, 0, R2 + 18, 0, Math.PI * 2);
+  x.fillStyle = 'rgba(10,12,20,0.9)';
+  x.fill();
+
+  x.rotate(rot2);
+
+  // Сектора
+  let a = 0;
+  for (let i = 0; i < sectors.length; i++) {
+    const ang = sectorAngle(i);
+    x.beginPath();
+    x.moveTo(0, 0);
+    x.arc(0, 0, R2 - RIM, a, a + ang);
+    x.closePath();
+
+    const col = sectorColor(i);
+    const g = x.createRadialGradient(0, 0, R2 * 0.15, 0, 0, R2);
+    g.addColorStop(0, shade(col, 0.55));
+    g.addColorStop(0.65, col);
+    g.addColorStop(1, shade(col, 0.78));
+    x.fillStyle = g;
+    x.fill();
+
+    a += ang;
+  }
+
+  // Разделители
+  a = 0;
+  x.strokeStyle = 'rgba(4,5,9,0.55)';
+  x.lineWidth = 3;
+  for (let i = 0; i < sectors.length; i++) {
+    x.beginPath();
+    x.moveTo(0, 0);
+    x.lineTo(Math.cos(a) * (R2 - RIM), Math.sin(a) * (R2 - RIM));
+    x.stroke();
+    a += sectorAngle(i);
+  }
+
+  // Текст
+  a = 0;
+  for (let i = 0; i < sectors.length; i++) {
+    const ang = sectorAngle(i);
+    const m = a + ang / 2;
+    drawSectorText(x, sectors[i].label, m, R2 - RIM, ang);
+    a += ang;
+  }
+
+  // Обод
+  x.beginPath();
+  x.arc(0, 0, R2 - RIM / 2, 0, Math.PI * 2);
+  x.lineWidth = RIM;
+  x.strokeStyle = '#0a0c13';
+  x.stroke();
+
+  x.save();
+  x.shadowColor = '#22d3ee';
+  x.shadowBlur = 26;
+  x.strokeStyle = 'rgba(34,211,238,0.7)';
+  x.lineWidth = 3;
+  x.beginPath();
+  x.arc(0, 0, R2 - RIM + 2, 0, Math.PI * 2);
+  x.stroke();
+  x.beginPath();
+  x.arc(0, 0, R2 - 2, 0, Math.PI * 2);
+  x.stroke();
+  x.restore();
+
+  // Штифты
+  a = 0;
+  for (let i = 0; i < sectors.length; i++) {
+    const px = Math.cos(a) * (R2 - RIM / 2);
+    const py = Math.sin(a) * (R2 - RIM / 2);
+    x.beginPath();
+    x.arc(px, py, 7, 0, Math.PI * 2);
+    x.fillStyle = '#475569';
+    x.fill();
+    x.beginPath();
+    x.arc(px, py, 5.5, 0, Math.PI * 2);
+    const pg = x.createRadialGradient(px - 2, py - 2, 0.3, px, py, 6);
+    pg.addColorStop(0, '#ffffff');
+    pg.addColorStop(0.45, '#94a3b8');
+    pg.addColorStop(1, '#1e293b');
+    x.fillStyle = pg;
+    x.fill();
+    a += sectorAngle(i);
+  }
+
+  // Подсветка победителя
+  x.beginPath();
+  x.moveTo(0, 0);
+  x.arc(0, 0, R2 - RIM, a0, a1);
+  x.closePath();
+  x.fillStyle = 'rgba(255,255,255,0.12)';
+  x.fill();
+  x.strokeStyle = 'rgba(255,255,255,0.9)';
+  x.lineWidth = 5;
+  x.shadowColor = '#ffffff';
+  x.shadowBlur = 26;
+  x.stroke();
+  x.shadowBlur = 0;
+
+  x.restore();
+
+  // Заголовок
+  x.textAlign = 'center';
+  x.fillStyle = '#64748b';
+  x.font = '500 26px "JetBrains Mono", monospace';
+  x.fillText('ВЫПАЛО', w / 2, h * 0.72);
+
+  // Победитель
+  const label = sectors[winnerIndex].label || '—';
+  let fs = 74;
+  x.font = `700 ${fs}px "Space Grotesk", sans-serif`;
+  let guard = 0;
+  while (fs > 26 && x.measureText(label).width > w * 0.82 && guard++ < 60) {
+    fs -= 4;
+    x.font = `700 ${fs}px "Space Grotesk", sans-serif`;
+  }
+  x.fillStyle = '#ffffff';
+  x.shadowColor = 'rgba(34,211,238,0.6)';
+  x.shadowBlur = 30;
+  x.fillText(label, w / 2, h * 0.81);
+  x.shadowBlur = 0;
+
+  // Шанс
+  const total = totalWeight();
+  const pct = (sectors[winnerIndex].weight / total * 100).toFixed(1);
+  x.fillStyle = '#38bdf8';
+  x.font = '500 24px "JetBrains Mono", monospace';
+  x.fillText(`ШАНС ${pct}%`, w / 2, h * 0.885);
+
+  // Футер
+  x.fillStyle = '#334155';
+  x.font = '500 22px "JetBrains Mono", monospace';
+  x.fillText('SPIN WHEEL · 408/∞?', w / 2, h - 56);
+
+  c.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a2 = document.createElement('a');
+    a2.href = url;
+    a2.download = `spin-result-${Date.now()}.png`;
+    document.body.appendChild(a2);
+    a2.click();
+    a2.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }, 'image/png');
+}
+
+$('btnPNG').addEventListener('click', exportPNG);
+
+/* ============================================================
+   ТОСТ
+   ============================================================ */
+let toastTimer = null;
+function showToast(msg) {
+  let el = document.getElementById('toastEl');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toastEl';
+    el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] glass rounded-xl px-4 py-2 text-[12px] text-cyan-200 transition-opacity duration-300';
+    el.style.opacity = '0';
+    el.style.pointerEvents = 'none';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1700);
+}
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+function init() {
+  loadState();
+
+  $('tgElim').querySelector('.track').classList.toggle('on', eliminationMode);
+  setSound(soundOn);
+
+  renderPresets();
+  renderHistory();
+
+  // Хеш-ссылка имеет приоритет
+  const fromHash = checkHash();
+
+  resizeCanvas();
+
+  if (!fromHash) {
+    renderSectorList();
+  }
+
+  if (window.lucide) window.lucide.createIcons();
+
+  const ro = new ResizeObserver(() => {
+    resizeCanvas();
+  });
+  ro.observe(canvas.parentElement);
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(resizeCanvas, 150);
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (checkHash()) {
+      renderSectorList();
+    }
+  });
+
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => {
+    window.addEventListener(ev, resumeAudio, { passive: true });
+  });
+
+  // Клавиатура: пробел — крутить
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !e.repeat) {
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      e.preventDefault();
+      spin();
+    }
+  });
+
+  // Закрытие модалок по фону
+  $('resultModal').addEventListener('click', (e) => {
+    if (e.target === $('resultModal')) hideResult();
+  });
+  $('bulkModal').addEventListener('click', (e) => {
+    if (e.target === $('bulkModal')) closeBulk();
+  });
+
+  // Стартовый поворот для красоты
+  rot = -0.35;
+
+  requestAnimationFrame((t) => {
+    lastTime = t;
+    requestAnimationFrame(loop);
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VIBE LAB × 408/∞? — Игры, гипноз, физика и студия в браузере</title>
+  <meta name="description" content="36 интерактивных инструментов в браузере: карманная Мафия, Таро на 78 карт, WebGL-флюид, звёздное небо, битмейкер, ночной поезд, песочницы физики и фото/аудио-студия на 15 режимов. 100% локально." />
+  <meta name="theme-color" content="#07080d" />
+
+  <!-- OpenGraph -->
+  <meta property="og:title" content="VIBE LAB × 408/∞? — Игры, гипноз, физика и студия в браузере" />
+  <meta property="og:description" content="36 инструментов прямо в браузере: 21 игра, сцена и утилита плюс фото/аудио-студия на 15 режимов. Без регистраций, серверов и вотермарок." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./preview.png" />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 12l4.8 15.2L52 32l-15.2 4.8L32 52l-4.8-15.2L12 32l15.2-4.8z' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: '#07080d',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #07080d;
+      --glass-bg: rgba(17, 19, 28, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --glass-border-hover: rgba(255, 255, 255, 0.19);
+    }
+
+    html {
+      color-scheme: dark;
+      background-color: var(--bg-base);
+      overflow-x: clip;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: #f4f5fb;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: clip;
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Background glow mesh */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.34;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .bg-orb-violet {
+      width: 520px;
+      height: 520px;
+      top: -150px;
+      left: -130px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.85), transparent 70%);
+    }
+
+    .bg-orb-cyan {
+      width: 480px;
+      height: 480px;
+      top: 12%;
+      right: -160px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.75), transparent 70%);
+    }
+
+    .bg-orb-magenta {
+      width: 540px;
+      height: 540px;
+      bottom: -180px;
+      left: 28%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.65), transparent 70%);
+    }
+
+    .bg-grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 15%, #000 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 15%, #000 40%, transparent 100%);
+    }
+
+    /* Glassmorphism surfaces */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .glass-card-hover:hover {
+      border-color: var(--glass-border-hover);
+      box-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.7), 0 0 28px -12px rgba(139, 92, 246, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .sticky-header {
+      padding-top: env(safe-area-inset-top);
+      background: rgba(7, 8, 13, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Gradient Primary CTA */
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 52%, #06b6d4 100%);
+      background-size: 180% 180%;
+      transition: background-position 0.35s ease, transform 0.2s ease, box-shadow 0.25s ease;
+      box-shadow: 0 10px 28px -8px rgba(139, 92, 246, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary:hover {
+      background-position: 100% 50%;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px -8px rgba(236, 72, 153, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    /* Interactive 3D Holo Hero Card */
+    .holo-stage {
+      perspective: 1100px;
+    }
+
+    .holo-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      will-change: transform;
+      --mx: 50%;
+      --my: 50%;
+      --angle: 130deg;
+    }
+
+    .holo-card.is-resting {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .holo-foil {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 26%, transparent 62%),
+        linear-gradient(
+          var(--angle),
+          rgba(139, 92, 246, 0.28) 0%,
+          rgba(6, 182, 212, 0.26) 28%,
+          rgba(236, 72, 153, 0.28) 54%,
+          rgba(250, 204, 21, 0.22) 76%,
+          rgba(139, 92, 246, 0.28) 100%
+        );
+      mix-blend-mode: color-dodge;
+      opacity: 0.72;
+      transition: opacity 0.25s ease;
+    }
+
+    .holo-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(circle 220px at var(--mx) var(--my), rgba(255, 255, 255, 0.24), transparent 70%);
+      opacity: 0.65;
+    }
+
+    .holo-scanlines {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      opacity: 0.55;
+    }
+
+    .holo-depth {
+      transform: translateZ(26px);
+    }
+
+    /* Filter tabs active state */
+    .filter-tab[aria-pressed="true"],
+    .extras-tab[aria-pressed="true"] {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.34), rgba(236, 72, 153, 0.26));
+      border-color: rgba(196, 181, 253, 0.45);
+      color: #ffffff;
+      box-shadow: 0 0 20px -6px rgba(139, 92, 246, 0.55);
+    }
+
+    /* FAQ smooth accordion */
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.26s ease;
+    }
+    .faq-item[data-open="true"] .faq-content {
+      grid-template-rows: 1fr;
+    }
+    .faq-item[data-open="true"] .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Modal / bottom-sheet animations */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-sheet {
+      transform: translateY(24px) scale(0.98);
+      opacity: 0;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .modal-backdrop.is-open .modal-sheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Hide scrollbar for horizontal tab bar on narrow screens */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Anchor offset for sticky header */
+    section[id] {
+      scroll-margin-top: 84px;
+    }
+
+    /* Secret Overdrive skin + 0.4s glitch */
+    @keyframes overdrive-glitch {
+      0% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg) contrast(1); }
+      18% { transform: translate(-4px, 1px) skewX(-2deg); filter: hue-rotate(48deg) contrast(1.25) saturate(1.6); }
+      38% { transform: translate(4px, -2px) skewX(2.5deg); filter: hue-rotate(-36deg) contrast(1.35) saturate(1.8); }
+      62% { transform: translate(-3px, 2px) skewX(-1.5deg); filter: hue-rotate(70deg) contrast(1.2); }
+      82% { transform: translate(2px, -1px) skewX(1deg); filter: hue-rotate(-18deg) contrast(1.1); }
+      100% { transform: translate(0, 0) skewX(0deg); filter: none; }
+    }
+
+    body.overdrive-glitching {
+      animation: overdrive-glitch 0.4s steps(2, end) both;
+    }
+
+    body.overdrive .bg-orb-violet {
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.95), transparent 68%);
+      opacity: 0.46;
+    }
+
+    body.overdrive .bg-orb-cyan {
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.95), transparent 68%);
+      opacity: 0.48;
+    }
+
+    body.overdrive .bg-orb-magenta {
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.9), transparent 68%);
+      opacity: 0.42;
+    }
+
+    body.overdrive::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(34, 211, 238, 0.045) 0px,
+        rgba(34, 211, 238, 0.045) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      box-shadow: inset 0 0 90px rgba(236, 72, 153, 0.14);
+    }
+
+    body.overdrive .glass-card {
+      border-color: rgba(34, 211, 238, 0.2);
+      box-shadow: 0 0 24px -14px rgba(236, 72, 153, 0.35);
+    }
+
+    body.overdrive .btn-primary {
+      background: linear-gradient(135deg, #06b6d4 0%, #ec4899 52%, #a855f7 100%);
+      box-shadow: 0 10px 30px -6px rgba(34, 211, 238, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    body.overdrive #secretBadgeBtn {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(236, 72, 153, 0.22);
+      color: #67e8f9;
+      box-shadow: 0 0 16px -4px rgba(34, 211, 238, 0.65);
+    }
+
+    /* Secret toast */
+    .overdrive-toast {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .overdrive-toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-fuchsia-500/30 selection:text-white">
+  <!-- Background visual aura -->
+  <div class="bg-mesh" aria-hidden="true">
+    <div class="bg-orb bg-orb-violet"></div>
+    <div class="bg-orb bg-orb-cyan"></div>
+    <div class="bg-orb bg-orb-magenta"></div>
+  </div>
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+
+  <!-- 1. Sticky Header -->
+  <header class="sticky top-0 z-40 sticky-header">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="#top" class="flex items-center gap-2.5 min-w-0 group focus:outline-none">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-violet-500/25 shrink-0 group-hover:scale-105 transition-transform">
+            <i data-lucide="sparkles" class="w-4.5 h-4.5 text-white"></i>
+          </span>
+          <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white truncate">VIBE LAB</span>
+        </a>
+        <button id="secretBadgeBtn" type="button" aria-label="408/∞?" class="font-mono text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.12] text-cyan-200 shrink-0 select-none cursor-pointer transition-colors focus:outline-none">408/∞?</button>
+      </div>
+
+      <!-- Center Nav (md+) -->
+      <nav aria-label="Навигация по разделам" class="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/[0.03] border border-white/[0.07]">
+        <a href="#extras" class="px-3.5 py-1.5 rounded-full text-sm text-zinc-200 hover:text-white hover:bg-white/[0.07] transition-colors">Интерактив</a>
+        <a href="#modes" class="px-3.5 py-1.5 rounded-full text-sm text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-colors">Студия</a>
+        <a href="#combos" class="px-3.5 py-1.5 rounded-full text-sm text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-colors">Комбо</a>
+        <a href="#faq" class="px-3.5 py-1.5 rounded-full text-sm text-zinc-300 hover:text-white hover:bg-white/[0.07] transition-colors">FAQ</a>
+      </nav>
+
+      <!-- Right CTA (restrained glass style) -->
+      <a href="./studio.html" class="glass-card glass-card-hover inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-100 hover:text-white shrink-0">
+        <span>Открыть студию</span>
+        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-violet-300"></i>
+      </a>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+    <!-- 2. Hero Section -->
+    <section class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <!-- Left column -->
+        <div class="lg:col-span-7 space-y-5 sm:space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 border border-violet-400/25 text-violet-200 font-mono text-[10px] sm:text-xs tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+            <span>36 ИНСТРУМЕНТОВ • ИГРЫ, ДРАГ, ГИПНОЗ, ФИЗИКА И СТУДИЯ • 100% ЛОКАЛЬНО</span>
+          </div>
+
+          <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[52px] leading-[1.06] tracking-tight text-white">
+            Игры, гипноз, физика
+            <span class="block bg-gradient-to-r from-violet-300 via-fuchsia-300 to-cyan-300 bg-clip-text text-transparent">и вайб в браузере</span>
+          </h1>
+
+          <p class="text-sm sm:text-base lg:text-[17px] text-zinc-300/90 leading-relaxed max-w-2xl">
+            Карманная Мафия и Таро на 78 карт, WebGL-флюид, звёздное небо по дате, битмейкер, ночной поезд, песочницы физики — плюс полноценная фото- и аудио-студия на 15 режимов. Без регистраций и серверов.
+          </p>
+
+          <!-- Action Buttons (reprioritized) -->
+          <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
+            <a href="#extras" class="btn-primary inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold text-white">
+              <i data-lucide="gamepad-2" class="w-4 h-4 shrink-0"></i>
+              <span>Игры и залипалки</span>
+              <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-black/25 border border-white/25 leading-none">21</span>
+            </a>
+            <button id="randomModeBtn" type="button" class="glass-card glass-card-hover inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl text-sm sm:text-base font-semibold text-white cursor-pointer shrink-0 border-white/15">
+              <i data-lucide="shuffle" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+              <span>Случайное</span>
+            </button>
+            <a href="./studio.html" class="inline-flex items-center justify-center gap-1.5 px-4 py-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition-colors shrink-0">
+              <span>Фото-студия (15)</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-zinc-400"></i>
+            </a>
+          </div>
+
+          <!-- 4 Compact Fact Badges in one even row -->
+          <div class="flex flex-wrap xl:flex-nowrap gap-2 pt-1">
+            <div class="glass-card rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i>
+              <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">36 инструментов</span>
+            </div>
+            <div class="glass-card rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+              <i data-lucide="gamepad-2" class="w-3.5 h-3.5 text-fuchsia-400 shrink-0"></i>
+              <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">21 игра и утилита</span>
+            </div>
+            <div class="glass-card rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+              <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">0 серверов</span>
+            </div>
+            <div class="glass-card rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+              <span class="text-xs font-medium text-zinc-200 whitespace-nowrap">Работает как PWA</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Live Interactive 3D Holo Portal Card -->
+        <div class="lg:col-span-5 flex justify-center lg:justify-end">
+          <div class="holo-stage w-full max-w-[360px] sm:max-w-[390px]">
+            <div id="heroHoloCard" class="holo-card is-resting relative rounded-[28px] p-5 sm:p-6 border border-white/15 bg-gradient-to-br from-[#16192a]/95 via-[#10121e]/95 to-[#090b12]/95 shadow-2xl shadow-violet-950/60 select-none touch-pan-y overflow-hidden">
+              <div class="holo-foil"></div>
+              <div class="holo-glare"></div>
+              <div class="holo-scanlines"></div>
+
+              <!-- Card Top Metadata -->
+              <div class="relative z-10 flex items-center justify-between gap-2 mb-4 holo-depth">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-violet-400 to-cyan-400"></span>
+                  <span class="font-mono text-[11px] uppercase tracking-widest text-zinc-300">VIBE LAB // LIVE</span>
+                </div>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-white/10 border border-white/15 text-fuchsia-200">408/∞?</span>
+              </div>
+
+              <!-- Visual Artwork Stage -->
+              <div id="heroCardVisual" class="relative z-10 rounded-2xl overflow-hidden border border-white/15 aspect-[4/3] mb-4 bg-gradient-to-br from-violet-600/35 via-fuchsia-500/25 to-cyan-500/35 flex items-center justify-center transition-all duration-300">
+                <svg viewBox="0 0 320 240" class="w-full h-full" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="prismGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#a78bfa" />
+                      <stop offset="50%" stop-color="#f472b6" />
+                      <stop offset="100%" stop-color="#22d3ee" />
+                    </linearGradient>
+                    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+                      <stop offset="45%" stop-color="#c084fc" stop-opacity="0.35" />
+                      <stop offset="100%" stop-color="#07080d" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="160" cy="120" r="88" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="4 6" />
+                  <circle cx="160" cy="120" r="64" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" />
+                  <circle cx="160" cy="120" r="42" fill="url(#coreGlow)" />
+                  <polygon points="160,34 224,120 160,206 96,120" fill="url(#prismGrad)" fill-opacity="0.28" stroke="url(#prismGrad)" stroke-width="2" />
+                  <polygon points="160,58 202,120 160,182 118,120" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.55)" stroke-width="1.2" />
+                  <path d="M160 88l7 25 25 7-25 7-7 25-7-25-25-7 25-7z" fill="#ffffff" fill-opacity="0.92" />
+                  <g fill="rgba(255,255,255,0.45)">
+                    <rect x="34" y="198" width="4" height="16" rx="2" />
+                    <rect x="44" y="190" width="4" height="24" rx="2" />
+                    <rect x="54" y="195" width="4" height="19" rx="2" />
+                    <rect x="64" y="184" width="4" height="30" rx="2" />
+                    <rect x="74" y="193" width="4" height="21" rx="2" />
+                    <rect x="84" y="201" width="4" height="13" rx="2" />
+                  </g>
+                  <g stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="none">
+                    <path d="M16 28V16h12" />
+                    <path d="M304 28V16h-12" />
+                    <path d="M16 212v12h12" />
+                    <path d="M304 212v12h-12" />
+                  </g>
+                </svg>
+
+                <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/50 backdrop-blur-md border border-white/15 font-mono text-[10px] text-rose-300">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+                  <span id="heroCardBadge">ARCANA 78</span>
+                </div>
+                <div class="absolute bottom-3 right-3 px-2 py-0.5 rounded bg-black/50 backdrop-blur-md border border-white/15 font-mono text-[10px] text-cyan-200">
+                  60 FPS • LOCAL
+                </div>
+              </div>
+
+              <!-- Card Footer Info -->
+              <div class="relative z-10 holo-depth">
+                <div class="flex items-baseline justify-between gap-2 mb-3">
+                  <div class="min-w-0">
+                    <p id="heroCardTitle" class="font-display font-bold text-lg text-white leading-tight">408 PORTAL</p>
+                    <p id="heroCardSub" class="text-xs text-zinc-400">Наклоняй карточку курсором или пальцем</p>
+                  </div>
+                  <span class="font-mono text-xs text-violet-300 shrink-0">36 TOOLS</span>
+                </div>
+
+                <!-- Interactive Mini-Tags -->
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-preset="tarot" class="hero-tag font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-violet-500/25 border border-violet-300/40 text-violet-100 hover:bg-violet-500/35 transition-colors cursor-pointer">TAROT 78</button>
+                  <button type="button" data-preset="mafia" class="hero-tag font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-200 hover:bg-white/15 transition-colors cursor-pointer">MAFIA</button>
+                  <button type="button" data-preset="drag" class="hero-tag font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-200 hover:bg-white/15 transition-colors cursor-pointer">DRAG 408</button>
+                  <button type="button" data-preset="fluid" class="hero-tag font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-200 hover:bg-white/15 transition-colors cursor-pointer">FLUID</button>
+                  <button type="button" data-preset="synth" class="hero-tag font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-200 hover:bg-white/15 transition-colors cursor-pointer">SYNTH</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MAIN SECTION #1 — Interactive Modules (#extras, 13 standalone apps) -->
+    <section id="extras" class="mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-fuchsia-300">Главный зал • 100% в браузере</span>
+          <h2 class="font-display font-bold text-2xl sm:text-4xl text-white mt-1">Игры, гипноз, физика и утилиты</h2>
+        </div>
+        <p id="extrasCountLabel" class="font-mono text-xs sm:text-sm text-zinc-400">Показано: 12 из 21</p>
+      </div>
+
+      <!-- Filter Tabs & Search for #extras -->
+      <div class="glass-card rounded-2xl p-3 sm:p-4 mb-6 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+        <div role="group" aria-label="Фильтр модулей по категориям" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 xl:pb-0">
+          <button type="button" data-extra-category="all" aria-pressed="true" class="extras-tab whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white transition-all cursor-pointer">
+            Все 21
+          </button>
+          <button type="button" data-extra-category="Компания и мистика" aria-pressed="false" class="extras-tab whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white transition-all cursor-pointer">
+            Компания и мистика <span class="font-mono text-[11px] opacity-70 ml-1">6</span>
+          </button>
+          <button type="button" data-extra-category="Аркады и физика" aria-pressed="false" class="extras-tab whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white transition-all cursor-pointer">
+            Аркады и физика <span class="font-mono text-[11px] opacity-70 ml-1">5</span>
+          </button>
+          <button type="button" data-extra-category="Гипноз, космос и звук" aria-pressed="false" class="extras-tab whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white transition-all cursor-pointer">
+            Гипноз, космос и звук <span class="font-mono text-[11px] opacity-70 ml-1">4</span>
+          </button>
+          <button type="button" data-extra-category="Утилиты и фокус" aria-pressed="false" class="extras-tab whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white transition-all cursor-pointer">
+            Утилиты и фокус <span class="font-mono text-[11px] opacity-70 ml-1">6</span>
+          </button>
+        </div>
+
+        <div class="relative w-full xl:w-64 shrink-0">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="extrasSearchInput"
+            type="search"
+            placeholder="Поиск игр, сцен и утилит..."
+            aria-label="Поиск модулей"
+            class="w-full pl-10 pr-9 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-fuchsia-400/60 focus:ring-2 focus:ring-fuchsia-500/20 transition-all"
+          />
+          <button id="clearExtrasSearchBtn" type="button" aria-label="Очистить поиск модулей" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-zinc-400 hover:text-white cursor-pointer">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Extras Grid (21 modules, 12 shown by default) -->
+      <div id="extrasGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Expand / Collapse All 21 Modules -->
+      <div id="extrasToggleWrap" class="mt-6 flex justify-center">
+        <button id="toggleExtrasBtn" type="button" class="glass-card glass-card-hover inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-semibold text-white cursor-pointer border-white/15">
+          <span id="toggleExtrasLabel">Показать все 21 модуль</span>
+          <i id="toggleExtrasIcon" data-lucide="chevron-down" class="w-4 h-4 text-fuchsia-300 transition-transform duration-200"></i>
+        </button>
+      </div>
+
+      <!-- Empty Search State for Extras -->
+      <div id="extrasEmptyState" class="hidden glass-card rounded-2xl p-8 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="search-x" class="w-5 h-5 text-zinc-400"></i>
+        </div>
+        <p class="font-display font-semibold text-lg text-white">В главном зале ничего не нашлось</p>
+        <p class="text-sm text-zinc-400 mt-1 mb-4">Попробуй другой запрос или сбрось фильтр категорий.</p>
+        <button id="resetExtrasFiltersBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-medium text-white transition-colors cursor-pointer">
+          Показать все 21 модуль
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. SECONDARY SECTION #2 — Creative Studio (#modes, 15 modes, compact by default) -->
+    <section id="modes" class="mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14">
+      <div class="rounded-3xl border border-white/[0.07] bg-white/[0.015] p-5 sm:p-7">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-cyan-300/90">Второй корпус • Фото, видео и аудио</span>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Креативная студия (15 режимов)</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <p id="modesCountLabel" class="font-mono text-xs text-zinc-400">Показано: 6 из 15</p>
+            <a href="./studio.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/12 text-xs sm:text-sm font-medium text-zinc-100 hover:text-white transition-colors">
+              <span>Открыть всю студию</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-cyan-300"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Filter Tabs & Search for Studio -->
+        <div class="glass-card rounded-2xl p-3 sm:p-3.5 mb-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div role="group" aria-label="Фильтр режимов студии" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
+            <button type="button" data-category="all" aria-pressed="true" class="filter-tab whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white transition-all cursor-pointer">
+              Все 15
+            </button>
+            <button type="button" data-category="3D и эстетика" aria-pressed="false" class="filter-tab whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white transition-all cursor-pointer">
+              3D и эстетика
+            </button>
+            <button type="button" data-category="Звук и видео" aria-pressed="false" class="filter-tab whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white transition-all cursor-pointer">
+              Звук и видео
+            </button>
+            <button type="button" data-category="Арт и фильтры" aria-pressed="false" class="filter-tab whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-white/10 bg-white/[0.04] text-zinc-300 hover:text-white transition-all cursor-pointer">
+              Арт и фильтры
+            </button>
+          </div>
+
+          <div class="relative w-full lg:w-68 shrink-0">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="modeSearchInput"
+              type="search"
+              placeholder="Поиск по 15 режимам студии..."
+              aria-label="Поиск режимов студии"
+              class="w-full pl-10 pr-9 py-1.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/20 transition-all"
+            />
+            <button id="clearSearchBtn" type="button" aria-label="Очистить поиск студии" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-zinc-400 hover:text-white cursor-pointer">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Modes Grid -->
+        <div id="modesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- Expand / Collapse All 15 Studio Modes -->
+        <div id="modesToggleWrap" class="mt-5 flex justify-center">
+          <button id="toggleModesBtn" type="button" class="glass-card glass-card-hover inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-zinc-100 hover:text-white cursor-pointer">
+            <span id="toggleModesLabel">Показать все 15 режимов студии</span>
+            <i id="toggleModesIcon" data-lucide="chevron-down" class="w-4 h-4 text-cyan-300 transition-transform duration-200"></i>
+          </button>
+        </div>
+
+        <!-- Empty Search State for Studio -->
+        <div id="modesEmptyState" class="hidden glass-card rounded-2xl p-8 text-center mt-2">
+          <div class="w-12 h-12 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="search-x" class="w-5 h-5 text-zinc-400"></i>
+          </div>
+          <p class="font-display font-semibold text-lg text-white">В студии ничего не нашлось</p>
+          <p class="text-sm text-zinc-400 mt-1 mb-4">Попробуй другой запрос или сбрось фильтр категорий.</p>
+          <button id="resetFiltersBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-medium text-white transition-colors cursor-pointer">
+            Показать режимы студии
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Cross-Studio Features (Compact Bento Grid of 5 Cards) -->
+    <section id="features" class="mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-12">
+      <div class="mb-5">
+        <span class="font-mono text-xs uppercase tracking-widest text-fuchsia-300">Архитектура студии</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Сквозные фишки студии</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-6 gap-3.5">
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 md:col-span-3 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center mb-3">
+              <i data-lucide="images" class="w-5 h-5 text-violet-300"></i>
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white mb-1.5">Общая лента фото и Drag &amp; Drop</h3>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed">
+              Загружаешь фото один раз и в клик переключаешь его между всеми режимами — не нужно выбирать файл заново при каждом эксперименте.
+            </p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-white/[0.07] font-mono text-[11px] text-violet-300">1 ЗАГРУЗКА → 15 РЕЖИМОВ</div>
+        </article>
+
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 md:col-span-3 flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center mb-3">
+              <i data-lucide="git-merge" class="w-5 h-5 text-cyan-300"></i>
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white mb-1.5">Цепочка эффектов «Передать в…»</h3>
+            <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed">
+              Прогнал фото через Мангу или VHS и сразу перекинул результат в 3D-Карту или Ризограф без промежуточного сохранения на диск.
+            </p>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-white/[0.07] font-mono text-[11px] text-cyan-300">PIPELINE БЕЗ ПОТЕРИ КАЧЕСТВА</div>
+        </article>
+
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 md:col-span-2">
+          <div class="w-10 h-10 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/30 flex items-center justify-center mb-3">
+            <i data-lucide="code-2" class="w-5 h-5 text-fuchsia-300"></i>
+          </div>
+          <h3 class="font-display font-bold text-base text-white mb-1.5">Живые <code class="font-mono text-fuchsia-200 text-sm">.html</code>-открытки</h3>
+          <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed">
+            3D-Карту и 3D CD можно скачать как отдельный мини-сайт и скинуть другу в ЛС.
+          </p>
+        </article>
+
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 md:col-span-2">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center mb-3">
+            <i data-lucide="database" class="w-5 h-5 text-amber-300"></i>
+          </div>
+          <h3 class="font-display font-bold text-base text-white mb-1.5">Локальный архив в браузере</h3>
+          <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed">
+            Сохранения проектов в <code class="font-mono text-amber-200 text-xs">IndexedDB</code> прямо на устройстве, чтобы вернуться позже.
+          </p>
+        </article>
+
+        <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 md:col-span-2">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center mb-3">
+            <i data-lucide="lock" class="w-5 h-5 text-emerald-300"></i>
+          </div>
+          <h3 class="font-display font-bold text-base text-white mb-1.5">100% приватность и PWA</h3>
+          <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed">
+            Никакой отправки файлов на сервер; нативный шеринг и установка на главный экран.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. Ready Combos in 30 Seconds -->
+    <section id="combos" class="mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-12">
+      <div class="mb-5">
+        <span class="font-mono text-xs uppercase tracking-widest text-violet-300">Быстрые сценарии</span>
+        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Готовые комбо за 30 секунд</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-violet-500/15 border border-violet-400/25 text-violet-200">КОМБО #01</span>
+              <span class="font-mono text-xs text-zinc-400">~30 сек</span>
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white mb-2.5">Живой подарок другу в ЛС</h3>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-zinc-200">Фото</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i>
+              <span class="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-zinc-200">Ретро-лаб (VHS)</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i>
+              <span class="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-zinc-200">3D-Карта</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i>
+              <span class="px-2 py-1 rounded-lg bg-violet-500/20 border border-violet-400/35 text-violet-100 font-medium">Живая карта (.html)</span>
+            </div>
+          </div>
+          <div>
+            <a href="./studio.html#retro" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/12 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Попробовать</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-violet-300"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-400/25 text-cyan-200">КОМБО #02</span>
+              <span class="font-mono text-xs text-zinc-400">~30 сек</span>
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white mb-2.5">Атмосферный сниппет для сторис</h3>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-zinc-200">Трек + Фото</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+              <span class="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-zinc-200">Slowed + Reverb (0.82x)</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+              <span class="px-2 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/35 text-cyan-100 font-medium">Запись WebM 9:16</span>
+            </div>
+          </div>
+          <div>
+            <a href="./studio.html#slowed" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/12 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Попробовать</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-cyan-300"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-fuchsia-500/15 border border-fuchsia-400/25 text-fuchsia-200">КОМБО #03</span>
+              <span class="font-mono text-xs text-zinc-400">~30 сек</span>
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white mb-2.5">Постер в стиле японского зина</h3>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-zinc-200">Фото</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-fuchsia-400 shrink-0"></i>
+              <span class="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-zinc-200">Манга-страница</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-fuchsia-400 shrink-0"></i>
+              <span class="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-zinc-200">Ризограф</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-fuchsia-400 shrink-0"></i>
+              <span class="px-2 py-1 rounded-lg bg-fuchsia-500/20 border border-fuchsia-400/35 text-fuchsia-100 font-medium">PNG</span>
+            </div>
+          </div>
+          <div>
+            <a href="./studio.html#manga" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/12 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Попробовать</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-fuchsia-300"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-emerald-200">КОМБО #04</span>
+              <span class="font-mono text-xs text-zinc-400">~30 сек</span>
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white mb-2.5">Релиз трека в 3D</h3>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-zinc-200">Обложка + Аудио</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+              <span class="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-zinc-200">3D CD-кейс</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+              <span class="px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-emerald-100 font-medium">Видео WebM 9:16</span>
+            </div>
+          </div>
+          <div>
+            <a href="./studio.html#cd" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/12 text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Попробовать</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-emerald-300"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FAQ + Channel Banner 408/∞? -->
+    <section id="faq" class="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-16 sm:pt-14 sm:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- FAQ Accordion -->
+        <div class="lg:col-span-7">
+          <span class="font-mono text-xs uppercase tracking-widest text-cyan-300">Вопросы и ответы</span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1 mb-5">Частые вопросы</h2>
+
+          <div id="faqList" class="space-y-3">
+            <div class="faq-item glass-card rounded-2xl overflow-hidden" data-open="true">
+              <button type="button" class="faq-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer" aria-expanded="true">
+                <span class="font-display font-semibold text-sm sm:text-base text-white">Мои фото и треки куда-то загружаются?</span>
+                <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200"></i>
+              </button>
+              <div class="faq-content">
+                <div class="overflow-hidden">
+                  <p class="px-5 pb-4 text-sm text-zinc-300/90 leading-relaxed">
+                    Нет, 100% вычислений идёт локально в твоём браузере. Файлы, фото, аудио и записи с камеры никогда не покидают твоё устройство.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl overflow-hidden" data-open="false">
+              <button type="button" class="faq-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer" aria-expanded="false">
+                <span class="font-display font-semibold text-sm sm:text-base text-white">Почему не открывается камера / гироскоп / скачивание из Telegram?</span>
+                <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200"></i>
+              </button>
+              <div class="faq-content">
+                <div class="overflow-hidden">
+                  <p class="px-5 pb-4 text-sm text-zinc-300/90 leading-relaxed">
+                    Встроенный браузер Telegram режет часть функций; нажми «Открыть в Chrome / Safari» (три точки в углу) и всё заработает.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl overflow-hidden" data-open="false">
+              <button type="button" class="faq-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer" aria-expanded="false">
+                <span class="font-display font-semibold text-sm sm:text-base text-white">Как поставить VIBE LAB на экран телефона как приложение?</span>
+                <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200"></i>
+              </button>
+              <div class="faq-content">
+                <div class="overflow-hidden">
+                  <p class="px-5 pb-4 text-sm text-zinc-300/90 leading-relaxed">
+                    Открой портал в Chrome (кнопка «Установить» в шапке или меню → «Добавить на главный экран») или Safari («Поделиться» → «На экран „Домой“»).
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item glass-card rounded-2xl overflow-hidden" data-open="false">
+              <button type="button" class="faq-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer" aria-expanded="false">
+                <span class="font-display font-semibold text-sm sm:text-base text-white">В каком формате сохраняются видео?</span>
+                <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200"></i>
+              </button>
+              <div class="faq-content">
+                <div class="overflow-hidden">
+                  <p class="px-5 pb-4 text-sm text-zinc-300/90 leading-relaxed">
+                    В <code class="font-mono text-cyan-200">.webm</code> (поддерживается в Telegram, браузерах и большинстве мобильных/ПК плееров и редакторов).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Channel Banner 408/∞? -->
+        <div class="lg:col-span-5 lg:mt-12">
+          <div class="relative rounded-3xl p-6 sm:p-7 overflow-hidden border border-white/15 bg-gradient-to-br from-violet-950/55 via-[#121523]/90 to-cyan-950/45 backdrop-blur-xl shadow-2xl">
+            <div class="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-fuchsia-500/20 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white/[0.08] border border-white/15 font-mono text-xs text-cyan-200 mb-4">
+                <i data-lucide="radio" class="w-3.5 h-3.5 text-fuchsia-300"></i>
+                <span>TELEGRAM // 408/∞?</span>
+              </div>
+
+              <h3 class="font-display font-bold text-2xl sm:text-3xl text-white mb-2.5">Сделано для 408/∞?</h3>
+              <p class="text-sm sm:text-base text-zinc-300 leading-relaxed mb-6">
+                Новые игры, сцены, режимы студии и другие штуки выходят в канале.
+              </p>
+
+              <div class="flex flex-col gap-3">
+                <!-- ЗАМЕНИ ССЫЛКУ НА СВОЙ ТГК -->
+                <a href="https://t.me/+KeS2yKjrSGo0YjAy" target="_blank" rel="noopener noreferrer" class="btn-primary w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold text-white">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>Перейти в Telegram-канал</span>
+                </a>
+                <a href="./studio.html" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/15 text-sm font-semibold text-white transition-colors">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-violet-300"></i>
+                  <span>Открыть студию</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-white/[0.08] bg-black/25">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-zinc-400">
+      <p class="font-mono text-zinc-300">VIBE LAB × 408/∞? • 36 инструментов • 100% локально в браузере</p>
+      <a href="#top" class="inline-flex items-center gap-1 text-zinc-400 hover:text-white transition-colors">
+        <span>Наверх</span>
+        <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Unified Details Modal / Bottom Sheet (13 Extras + 15 Studio Modes) -->
+  <div id="modeModal" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div id="modalSheet" class="modal-sheet w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#11131c]/95 border-t sm:border border-white/15 shadow-2xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4 sm:hidden"></div>
+
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="modalIconWrap" class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border">
+            <i id="modalIcon" data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <span id="modalCategory" class="font-mono text-[11px] uppercase tracking-wider text-zinc-400 block">Категория</span>
+            <h3 id="modalTitle" class="font-display font-bold text-xl text-white leading-snug">Название</h3>
+          </div>
+        </div>
+        <button id="modalCloseBtn" type="button" aria-label="Закрыть окно" class="p-2 rounded-xl bg-white/[0.06] hover:bg-white/15 border border-white/10 text-zinc-300 hover:text-white transition-colors shrink-0 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p id="modalDesc" class="text-sm text-zinc-300 leading-relaxed mb-5"></p>
+
+      <div class="space-y-4 mb-6">
+        <div>
+          <h4 class="font-mono text-[11px] uppercase tracking-widest text-zinc-400 mb-2">Что внутри</h4>
+          <ul id="modalFeatures" class="space-y-2 text-sm text-zinc-200"></ul>
+        </div>
+
+        <div>
+          <h4 class="font-mono text-[11px] uppercase tracking-widest text-zinc-400 mb-2">Форматы и фишки</h4>
+          <div id="modalFormats" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="rounded-2xl p-3.5 bg-violet-500/10 border border-violet-400/25">
+          <div class="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-violet-300 mb-1">
+            <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+            <span>Лайфхак</span>
+          </div>
+          <p id="modalTip" class="text-xs sm:text-sm text-zinc-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <a id="modalLaunchBtn" href="./studio.html" class="btn-primary w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold text-white">
+        <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+        <span id="modalLaunchText">Запустить режим</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Secret Overdrive Toast -->
+  <div id="overdriveToast" role="status" aria-live="polite" class="overdrive-toast fixed left-1/2 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-50 glass-card rounded-2xl px-4 py-2.5 border border-cyan-400/40 shadow-2xl shadow-cyan-500/20 flex items-center gap-2.5 max-w-[calc(100vw-2rem)]">
+    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+    <span id="overdriveToastText" class="font-mono text-xs sm:text-sm font-semibold text-cyan-100 whitespace-nowrap">408/∞? // OVERDRIVE АКТИВИРОВАН</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 21 Standalone Interactive Modules (Primary Hall: 6 + 5 + 4 + 6 = 21)
+      const EXTRAS = [
+        {
+          id: 'party',
+          href: './party.html',
+          title: 'Карманный ведущий',
+          category: 'Компания и мистика',
+          icon: 'users',
+          accent: 'fuchsia',
+          shortDesc: 'Городская Мафия с пультом ведущего, Шпион, Бункер и Правда или действие (200+ карточек) — 4 игры на одном смартфоне.',
+          badges: ['Мафия', 'Шпион и Бункер', '200+ карточек'],
+          tags: ['party', 'мафия', 'шпион', 'бункер', 'правда или действие', 'компания', 'вечеринка', 'игры'],
+          features: [
+            'Городская Мафия с автобалансом ролей, таймерами ночи/дня и пультом ведущего',
+            'Шпион с десятками локаций и скрытой раздачей карт по кругу на одном экране',
+            'Бункер с генератором катастроф, профессий, фактов и особых условий',
+            'Правда или действие с подборкой из 200+ карточек разного уровня смелости'
+          ],
+          exports: ['4 игры в 1', 'Передача телефона по кругу', 'Офлайн-режим'],
+          tip: 'В Мафии включи автобаланс ролей — ведущему не придётся вручную считать мафию, доктора и комиссара при любом числе игроков.'
+        },
+        {
+          id: 'tarot',
+          href: './tarot.html',
+          title: 'Расклад Таро',
+          category: 'Компания и мистика',
+          icon: 'sparkles',
+          accent: 'violet',
+          shortDesc: 'Полная колода 78 карт с оригинальными иллюстрациями, 6 раскладов от Карты дня до Кельтского креста, автосинтез и PNG.',
+          badges: ['78 карт', '6 раскладов', 'PNG'],
+          tags: ['tarot', 'таро', 'карты', 'расклад', 'кельтский крест', 'мистика', 'квинтэссенция'],
+          features: [
+            'Полная колода из 78 карт Райдера — Уэйта с оригинальными иллюстрациями, прямыми и перевёрнутыми значениями',
+            '6 раскладов: от «Карты дня» и «Прошлое / Настоящее / Будущее» до Кельтского креста',
+            'Интерактивный веер для ручного выбора карт, автосинтез стихий и расчёт Квинтэссенции',
+            'Экспорт готового расклада с подписями в красивую карточку PNG'
+          ],
+          exports: ['PNG-карточка расклада', '78 карт', 'Автосинтез стихий'],
+          tip: 'Сформулируй конкретный вопрос перед выбором из веера, а в конце загляни в Квинтэссенцию — она сводит весь расклад к главному совету.'
+        },
+        {
+          id: 'drag',
+          href: './drag.html',
+          title: 'Ночной Драг-Рейсинг',
+          category: 'Аркады и физика',
+          icon: 'gauge',
+          accent: 'violet',
+          shortDesc: '2D-драг на 1/4 и 1 милю с 6-ступенчатой МКПП, турбонаддувом BAR, светофором-ёлкой, сплитами до 500 км/ч, гаражом и звуком двигателя.',
+          badges: ['6-МКПП', 'Турбо BAR', 'Гараж'],
+          tags: ['drag', 'драг', 'гонки', 'рейсинг', 'машины', 'мкпп', 'турбо', 'гараж', '408'],
+          features: [
+            'Заезды на 1/4 и 1 милю со стартовым светофором-ёлкой, реакцией и сплитами разгона до 500 км/ч',
+            'Честная 6-ступенчатая МКПП, зона идеального переключения и шкала турбонаддува BAR',
+            'Процедурный звук двигателя, свист турбины и отстрелы выхлопа на Web Audio API',
+            'Гараж с разными авто и рекордами лучшего времени на дистанции'
+          ],
+          exports: ['60 FPS аркада', 'Звук двигателя', 'Локальные рекорды'],
+          tip: 'Держи обороты ровно в зелёной зоне перед последним жёлтым огнём ёлки — идеальный ланч сразу снимает до полсекунды со сплита.'
+        },
+        {
+          id: 'fluid',
+          href: './fluid.html',
+          title: 'Неоновый флюид',
+          category: 'Гипноз, космос и звук',
+          icon: 'waves',
+          accent: 'cyan',
+          shortDesc: 'WebGL-симуляция светящегося дыма и краски с мультитачем, 5 палитрами, паузой и сохранением обоев PNG.',
+          badges: ['WebGL 60 FPS', '5 палитр', 'Обои PNG'],
+          tags: ['fluid', 'флюид', 'webgl', 'дым', 'краска', 'гипноз', 'обои', 'антистресс'],
+          features: [
+            'Живая гидродинамика на WebGL-шейдерах с плавным шлейфом светящейся краски и дыма',
+            'Поддержка мультитача на телефоне и быстрых росчерков мышью на ПК',
+            '5 неоновых цветовых палитр, настройка вязкости и свечения',
+            'Пауза в любой момент кадра и сохранение уникальных обоев в PNG'
+          ],
+          exports: ['Обои PNG', 'WebGL 60 FPS', 'Мультитач'],
+          tip: 'Сделай пару встречных свайпов двумя пальцами, нажми паузу в момент красивого завихрения и сохрани PNG — получатся уникальные обои.'
+        },
+        {
+          id: 'nightride',
+          href: './nightride.html',
+          title: 'Окно в ночной поезд',
+          category: 'Гипноз, космос и звук',
+          icon: 'train-front',
+          accent: 'indigo',
+          shortDesc: 'Бесконечный ночной мегаполис за окном, интерактивные капли и запотевшее стекло, которое можно протирать пальцем, + звук поезда и дождя.',
+          badges: ['Ночной город', 'Стекло и капли', 'Звук поезда'],
+          tags: ['nightride', 'поезд', 'ночь', 'дождь', 'стекло', 'мегаполис', 'релакс', 'окно'],
+          features: [
+            'Бесконечный параллакс ночного мегаполиса, огней станций и пролетающих мостов за окном',
+            'Интерактивные стекающие капли дождя и запотевшее стекло, которое можно протирать пальцем',
+            'Процедурный синтез стука колёс и шума дождя прямо в Web Audio API без загрузки mp3',
+            'Минималистичный ночной режим для отдыха, чтения или работы под дождь'
+          ],
+          exports: ['Интерактивная сцена', 'Процедурный звук', 'Без скачивания аудио'],
+          tip: 'Включи звук и проведи пальцем по запотевшему стеклу — сквозь протёртую полосу огни ночного города заиграют чётче.'
+        },
+        {
+          id: 'breakout',
+          href: './breakout.html',
+          title: 'Неоновый Арканоид',
+          category: 'Аркады и физика',
+          icon: 'blocks',
+          accent: 'cyan',
+          shortDesc: 'Сочный арканоид с 6 бонусами (мульти-шар, лазер, огненный шар), взрывными блоками TNT и музыкальными комбо.',
+          badges: ['6 бонусов', 'TNT-блоки', '60 FPS'],
+          tags: ['breakout', 'арканоид', 'аркада', 'блоки', 'лазер', 'tnt', 'комбо', 'игра'],
+          features: [
+            '6 активных бонусов: мульти-шар, лазерные пушки, огненный шар, расширение платформы и замедление',
+            'Взрывные блоки TNT с цепными детонациями и сочными частицами разлёта',
+            'Музыкальные комбо-ноты, нарастающие с каждым отскоком без потерь',
+            'Плавное управление пальцем, мышью или стрелками на 60 FPS'
+          ],
+          exports: ['60 FPS аркада', 'Музыкальные комбо', 'Локальный рекорд'],
+          tip: 'Лови мульти-шар вместе с огненным шаром и целься в TNT-блоки по краям — за один пролёт можно снести пол-уровня.'
+        },
+        {
+          id: 'sky',
+          href: './sky.html',
+          title: 'Карта звёздного неба',
+          category: 'Гипноз, космос и звук',
+          icon: 'moon-star',
+          accent: 'amber',
+          shortDesc: 'Реальная астрономическая карта созвездий и фазы Луны для любой даты и города с экспортом постера 1080×1350.',
+          badges: ['Созвездия', 'Фаза Луны', 'Постер 1080×1350'],
+          tags: ['sky', 'небо', 'звёзды', 'созвездия', 'луна', 'астрономия', 'постер', 'дата'],
+          features: [
+            'Реальный астрономический расчёт положения звёзд, созвездий и Млечного Пути по дате и координатам',
+            'Точная фаза Луны для любого дня — прошлого, настоящего или будущего',
+            'Настройка подписей, координат, сетки и оформления звёздного круга',
+            'Экспорт готового печатного и сторис-постера PNG в разрешении 1080×1350'
+          ],
+          exports: ['Постер PNG 1080×1350', 'Любая дата и город', 'Точная фаза Луны'],
+          tip: 'Введи дату рождения, знакомства или важного путешествия — получится личный звёздный постер, который круто смотрится в печати и на обоях.'
+        },
+        {
+          id: 'synth',
+          href: './synth.html',
+          title: 'Карманный битмейкер',
+          category: 'Гипноз, космос и звук',
+          icon: 'music',
+          accent: 'rose',
+          shortDesc: '16-шаговый синтезатор и драм-машина на Web Audio с пресетами (синтвейв, lo-fi, фонк), ссылкой на бит #b=... и экспортом .wav.',
+          badges: ['16 шагов', 'Ссылка #b=...', 'Экспорт .wav'],
+          tags: ['synth', 'синт', 'битмейкер', 'музыка', 'драм-машина', 'wav', 'фонк', 'lo-fi', 'синтвейв'],
+          features: [
+            '16-шаговый секвенсор с драм-машиной и мелодическим синтезатором на Web Audio API',
+            'Готовые жанровые пресеты: синтвейв, lo-fi и фонк — можно сразу докручивать под себя',
+            'Сохранение и передача своего бита одной ссылкой #b=... без регистрации и сервера',
+            'Чистый рендер и скачивание готового лупа в формате .wav'
+          ],
+          exports: ['Аудио .wav', 'Ссылка на бит #b=...', 'Web Audio API'],
+          tip: 'Загрузи пресет «Фонк» или «Синтвейв», поменяй пару шагов баса и кинь другу ссылку #b=... — он откроет и услышит именно твой бит.'
+        },
+        {
+          id: 'wheel',
+          href: './wheel.html',
+          title: 'Колесо фортуны',
+          category: 'Компания и мистика',
+          icon: 'disc-3',
+          accent: 'amber',
+          shortDesc: 'Физическая рулетка со свайпом по колесу, щелчками язычка, весами шансов, пресетами и шерингом по ссылке #w=....',
+          badges: ['Физика', 'Веса шансов', 'Ссылка'],
+          tags: ['wheel', 'колесо', 'фортуна', 'рулетка', 'жребий', 'рандом', 'ссылка', 'веса'],
+          features: [
+            'Физическое вращение колеса со свайпом пальцем, инерцией и реалистичными щелчками язычка',
+            'Настраиваемые веса шансов для каждого сектора и готовые пресеты списков',
+            'Мгновенная упаковка своего колеса в короткую ссылку #w=... для друзей',
+            'Режим исключения выпавших секторов для розыгрышей и очередей'
+          ],
+          exports: ['Ссылка #w=...', 'Физическая рулетка', 'Веса шансов'],
+          tip: 'Раскрути колесо резким свайпом прямо по барабану — скорость и момент остановки честно зависят от силы твоего толчка.'
+        },
+        {
+          id: 'magic8',
+          href: './magic8.html',
+          title: 'Шар судьбы 8-Ball',
+          category: 'Компания и мистика',
+          icon: 'circle-dot',
+          accent: 'indigo',
+          shortDesc: 'Объёмный глянцевый шар с плавающим в жидкости треугольником, тряской телефона и дерзким режимом 408.',
+          badges: ['Тряска', 'Режим 408', 'PNG'],
+          tags: ['magic8', 'шар', 'судьбы', '8-ball', 'предсказание', 'тряска', '408', 'мистика'],
+          features: [
+            'Объёмный глянцевый шар с плавным всплытием треугольника ответа в тёмной жидкости',
+            'Реакция на реальную тряску телефона (акселерометр) или клик/тап на ПК',
+            'Два набора ответов: классический мистический и дерзкий режим 408',
+            'Сохранение выпавшего предсказания вместе с вопросом в карточку PNG'
+          ],
+          exports: ['Карточка PNG', 'Тряска телефона', 'Режим 408'],
+          tip: 'Впиши свой вопрос перед броском и переключись на режим 408 — ответы станут заметно острее и смешнее для сторис.'
+        },
+        {
+          id: 'sand',
+          href: './sand.html',
+          title: 'Песочница элементов',
+          category: 'Аркады и физика',
+          icon: 'flame',
+          accent: 'amber',
+          shortDesc: 'Классический Falling Sand на 60 FPS: песок, вода, огонь, лава, порох, дерево и кислота с реальными взрывами и реакциями.',
+          badges: ['60 FPS', 'Физика', 'Взрывы'],
+          tags: ['sand', 'песок', 'песочница', 'огонь', 'лава', 'порох', 'кислота', 'взрывы', 'физика'],
+          features: [
+            'Клеточный автомат на 60 FPS с плавным рисованием кистью разного радиуса',
+            'Набор элементов: песок, вода, огонь, лава, порох, дерево, камень и кислота',
+            'Реальные взаимодействия: поджог дерева, испарение воды лавой, разъедание и цепные взрывы пороха',
+            'Пауза, очистка холста и удобное переключение материалов на телефоне'
+          ],
+          exports: ['Симуляция 60 FPS', 'Реакции элементов', 'Кисть и пауза'],
+          tip: 'Поставь паузу, построй деревянный бункер с камерой пороха внутри, залей сверху лавой и сними паузу — цепная реакция выглядит мощно.'
+        },
+        {
+          id: 'worth',
+          href: './worth.html',
+          title: 'Стоит ли покупать?',
+          category: 'Утилиты и фокус',
+          icon: 'banknote',
+          accent: 'emerald',
+          shortDesc: 'Переводит любую хотелку в часы твоей жизни, цену за использование, эквивалент в еде и даёт вердикт с таймером 72ч.',
+          badges: ['Часы жизни', '72ч-список', 'PNG'],
+          tags: ['worth', 'покупка', 'деньги', 'финансы', 'бюджет', 'хотелка', 'часы', 'калькулятор'],
+          features: [
+            'Пересчитывает стоимость вещи в реальные часы работы и цену одного использования',
+            'Наглядный перевод суммы в понятные эквиваленты (кофе, шаурма, подписки)',
+            'Список охлаждения на 72 часа с таймером, чтобы отсечь импульсивные покупки',
+            'Итоговый вердикт и экспорт чек-карточки решения в PNG'
+          ],
+          exports: ['Карточка вердикта PNG', 'Список 72ч (локально)', 'Калькулятор часов'],
+          tip: 'Добавь дорогую спонтанную хотелку в 72-часовой список — в половине случаев через три дня желание купить пропадает само.'
+        },
+        {
+          id: 'gravity',
+          href: './gravity.html',
+          title: 'Космо-песочница',
+          category: 'Аркады и физика',
+          icon: 'orbit',
+          accent: 'cyan',
+          shortDesc: 'Физика гравитации N-body: запуск планет рогаткой с прогнозом орбиты, чёрные дыры и столкновения галактик.',
+          badges: ['N-body 60 FPS', 'Орбиты', 'Чёрные дыры'],
+          tags: ['gravity', 'гравитация', 'космос', 'планеты', 'орбиты', 'чёрная дыра', 'галактика', 'физика'],
+          features: [
+            'Честная N-body гравитация на 60 FPS со светящимися хвостами траекторий',
+            'Запуск планет, звёзд и чёрных дыр рогаткой с живым прогнозом будущей орбиты',
+            'Слияние тел при столкновениях, настройка массы и пауза для расстановки систем',
+            'Готовые космические пресеты: солнечные системы, двойные звёзды и галактики'
+          ],
+          exports: ['Симуляция 60 FPS', 'Пресеты систем', 'Прогноз орбиты'],
+          tip: 'Поставь паузу, расставь пару массивных звёзд и запусти вокруг них планеты по линии прогноза — получится стабильная двойная система.'
+        },
+        {
+          id: 'cloth',
+          href: './cloth.html',
+          title: 'Физика ткани',
+          category: 'Аркады и физика',
+          icon: 'grid',
+          accent: 'violet',
+          shortDesc: 'Интерактивная неоновая сетка и паутина на движке Верле — тяни, включай ветер, убирай гравитацию и режь ножницами.',
+          badges: ['Verlet', 'Антистресс', 'Ножницы'],
+          tags: ['cloth', 'ткань', 'сетка', 'паутина', 'верле', 'ножницы', 'ветер', 'антистресс'],
+          features: [
+            'Мягкая физика неоновой ткани и паутины на алгоритме интегрирования Верле',
+            'Перетаскивание полотна пальцем или мышью и режим ножниц для разрезания нитей',
+            'Переключатели ветра, невесомости, жёсткости связей и цветовых схем',
+            'Мгновенный сброс сетки в одно нажатие после любых экспериментов'
+          ],
+          exports: ['Движок Verlet 60 FPS', 'Ножницы и ветер', 'Антистресс'],
+          tip: 'Выключи гравитацию, включи лёгкий ветер и сделай пару надрезов ножницами — ткань начнёт гипнотически парить в невесомости.'
+        },
+        {
+          id: 'morse',
+          href: './morse.html',
+          title: 'Телеграф и Морзе',
+          category: 'Утилиты и фокус',
+          icon: 'radio',
+          accent: 'cyan',
+          shortDesc: 'Перевод RU/EN ↔ Морзе, живой телеграфный ключ на тап/пробел, экспорт .wav, ссылка #m=... и игра на слух.',
+          badges: ['Ключ Морзе', 'Экспорт WAV', 'Тренажёр'],
+          tags: ['morse', 'морзе', 'телеграф', 'азбука', 'ключ', 'wav', 'шифр', 'тренажёр'],
+          features: [
+            'Мгновенный двусторонний перевод русского и английского текста в код Морзе и обратно',
+            'Живой телеграфный ключ на тап или пробел с автоматическим распознаванием точек и тире',
+            'Воспроизведение пищалкой, вспышкой экрана, сохранение в .wav и шеринг по ссылке #m=...',
+            'Встроенный тренажёр-игра на распознавание букв и слов на слух'
+          ],
+          exports: ['Аудио .wav', 'Ссылка #m=...', 'Тренажёр на слух'],
+          tip: 'Зашифруй короткое слово в ссылку #m=... и отправь другу — он услышит писк телеграфа и сможет расшифровать послание прямо в браузере.'
+        },
+        {
+          id: 'sleep',
+          href: './sleep.html',
+          title: 'Циклы сна',
+          category: 'Утилиты и фокус',
+          icon: 'moon',
+          accent: 'indigo',
+          shortDesc: 'Расчёт идеальных 90-минутных фаз сна, визуальная гипнограмма, стоп-час кофеина и встроенный таймер Power Nap.',
+          badges: ['90-мин фазы', 'Power Nap', 'Гипнограмма'],
+          tags: ['sleep', 'сон', 'циклы', 'фазы', 'будильник', 'кофеин', 'power nap', 'гипнограмма'],
+          features: [
+            'Расчёт оптимального времени отхода ко сну или пробуждения по 90-минутным циклам',
+            'Наглядная визуальная гипнограмма глубокого, лёгкого и REM-сна на всю ночь',
+            'Калькулятор стоп-часа кофеина, чтобы не сбивать засыпание',
+            'Встроенный таймер короткого дневного сна Power Nap (15–20 минут) с мягким сигналом'
+          ],
+          exports: ['Расчёт 90-мин фаз', 'Гипнограмма', 'Таймер Power Nap'],
+          tip: 'Если нужно срочно перезагрузиться днём, ставь Power Nap на 20 минут — проснёшься до входа в глубокую фазу без ощущения разбитости.'
+        },
+        {
+          id: 'split',
+          href: './split.html',
+          title: 'Сплиттер счёта',
+          category: 'Утилиты и фокус',
+          icon: 'receipt',
+          accent: 'emerald',
+          shortDesc: 'Умное деление чека поровну или по блюдам с чаевыми, минимальными переводами между друзьями и копированием в чат.',
+          badges: ['По блюдам', 'Взаимозачёт', 'Чек PNG'],
+          tags: ['split', 'сплиттер', 'счёт', 'чек', 'кафе', 'чаевые', 'друзья', 'переводы'],
+          features: [
+            'Деление общего счёта поровну или точное распределение каждого блюда по участникам',
+            'Учёт процента чаевых, скидок и общих позиций (пицца, закуски, напитки на стол)',
+            'Алгоритм взаимозачёта, сводящий долги компании к минимальному числу переводов',
+            'Копирование готовой сводки текстом в Telegram-чат и экспорт красивого чека PNG'
+          ],
+          exports: ['Чек PNG', 'Текст для чата', 'Минимальные переводы'],
+          tip: 'Общие блюда вроде пиццы или сета роллов просто отметь сразу у нескольких человек — сплиттер сам разделит их стоимость ровно между ними.'
+        },
+        {
+          id: 'bracket',
+          href: './bracket.html',
+          title: 'Турнир «Что выбрать?»',
+          category: 'Компания и мистика',
+          icon: 'trophy',
+          accent: 'amber',
+          shortDesc: 'Сетка плей-офф 1 на 1 на выбывание для любых споров — от выбора фильма и еды до игр, с монеткой и экспортом итогов PNG.',
+          badges: ['1 на 1', 'Плей-офф', 'Итоги PNG'],
+          tags: ['bracket', 'турнир', 'выбор', 'плей-офф', 'споры', 'монетка', 'сетка', 'фильм'],
+          features: [
+            'Пошаговые дуэли 1 на 1 до выявления единственного победителя',
+            'Готовые стартовые списки и свободный ввод своих вариантов на любое число участников',
+            'Встроенная монетка для спорных пар и наглядная турнирная сетка плей-офф',
+            'Экспорт финального подиума и турнирной сетки в PNG'
+          ],
+          exports: ['PNG-итоги', 'Турнирная сетка', 'Быстрый жребий'],
+          tip: 'Если не можете решить, что заказать или посмотреть вечером, пусть каждый впишет по 2 варианта — через минуту сетка выдаст честного чемпиона.'
+        },
+        {
+          id: 'secret',
+          href: './secret.html',
+          title: 'Секретная записка',
+          category: 'Компания и мистика',
+          icon: 'lock-keyhole',
+          accent: 'fuchsia',
+          shortDesc: 'Шифрует послание прямо в ссылку #d=... без сервера и ставит замок: убегающая кнопка, кликер или пароль.',
+          badges: ['Ссылка #d=...', '3 замка', 'Без сервера'],
+          tags: ['secret', 'секрет', 'записка', 'шифр', 'ссылка', 'пранк', 'пароль', 'замок'],
+          features: [
+            'Весь текст шифруется прямо внутри URL-хэша #d=... — никаких баз данных и логов на сервере',
+            '3 интерактивных замка на выбор: убегающая кнопка, кликер-испытание или кодовый пароль',
+            'Копирование готовой ссылки в один клик для отправки в Telegram или любой мессенджер',
+            'Мгновенный предпросмотр того, как друг будет открывать послание'
+          ],
+          exports: ['Шифрованная ссылка #d=...', '3 типа замков', '0 серверов'],
+          tip: 'Для смешного пранка в ЛС поставь «убегающую кнопку» и интригующий заголовок — другу придётся реально поймать кнопку, чтобы прочитать текст.'
+        },
+        {
+          id: 'weeks',
+          href: './weeks.html',
+          title: 'Жизнь в неделях',
+          category: 'Утилиты и фокус',
+          icon: 'calendar-range',
+          accent: 'emerald',
+          shortDesc: 'Матрица всех недель жизни и прогресс текущего года в реальном времени с личными вехами и экспортом постера PNG.',
+          badges: ['Сетка года', 'Вехи', 'Постер PNG'],
+          tags: ['weeks', 'недели', 'жизнь', 'матрица', 'год', 'прогресс', 'постер', 'утилита'],
+          features: [
+            'Визуальная матрица всех прожитых и будущих недель жизни по дате рождения',
+            'Живой счётчик прогресса текущего года, месяца и дня с точностью до долей процента',
+            'Цветные личные вехи и короткие заметки прямо на нужных неделях (хранятся локально)',
+            'Экспорт минималистичного постера в PNG'
+          ],
+          exports: ['Постер PNG', 'Локальное сохранение вех'],
+          tip: 'Отметь 5–7 главных событий прошлого разными цветами — матрица сразу превратится из абстрактной сетки в личную карту жизни.'
+        },
+        {
+          id: 'focus',
+          href: './focus.html',
+          title: 'RPG-таймер фокуса',
+          category: 'Утилиты и фокус',
+          icon: 'timer',
+          accent: 'rose',
+          shortDesc: 'Таймер концентрации с растущим неоновым городом или варп-кораблём, уровнями, рангом, магазином тем и жёстким режимом.',
+          badges: ['XP и уровни', 'Неоновый город', 'Жёсткий режим'],
+          tags: ['focus', 'фокус', 'таймер', 'помодоро', 'rpg', 'город', 'продуктивность', 'уровни'],
+          features: [
+            'Настраиваемые сессии фокуса с живой сценой растущего неонового города или варп-корабля',
+            'Прокачка XP, уровни, ранги и внутренний магазин визуальных тем за завершённые сессии',
+            'Жёсткий режим: при переключении вкладки или свёртывании прогресс сгорает',
+            'Статистика времени фокуса и сохранение профиля прямо в браузере'
+          ],
+          exports: ['Локальный RPG-профиль', 'Статистика сессий', 'Магазин тем'],
+          tip: 'Включай жёсткий режим на 25-минутных спринтах — нежелание потерять строящийся город отлично отучает отвлекаться на другие вкладки.'
+        }
+      ];
+
+      // 15 Studio Modes (Secondary Hall — 6 hits shown by default)
+      const HIT_MODE_IDS = ['holo', 'cd', 'slowed', 'manga', 'chrome', 'retro'];
+
+      const MODES = [
+        {
+          id: 'holo',
+          title: '3D-Карта',
+          category: '3D и эстетика',
+          icon: 'sparkles',
+          accent: 'violet',
+          shortDesc: 'Голографическая коллекционная карта с наклоном, фольгой Prism/Gold/Cyber/Aurora, своими статами и экспортом в живой .html.',
+          badges: ['PNG', 'Живой .html', 'Гироскоп'],
+          tags: ['holo', 'карта', 'голография', '3d', 'prism', 'gold', 'cyber', 'aurora', 'открытка'],
+          features: [
+            '4 стиля голографического покрытия: Prism, Gold, Cyber и Aurora',
+            'Настраиваемые характеристики, бейджи, цитата и точный Pan & Zoom фото',
+            'Реакция на движение курсора и гироскоп телефона в реальном времени',
+            'Экспорт как картинки PNG, так и автономной «живой карты» .html для друзей'
+          ],
+          exports: ['PNG', 'Живой .html'],
+          tip: 'Сначала пропусти фото через «Ретро-лаб» или «Y2K Хром», а потом нажми «Передать в 3D-Карту» — перелив на обработанном кадре смотрится сочнее.'
+        },
+        {
+          id: 'cd',
+          title: '3D CD-кейс',
+          category: '3D и эстетика',
+          icon: 'disc-3',
+          accent: 'cyan',
+          shortDesc: 'Прозрачный Jewel Case с ребристым корешком, выезжающим вращающимся диском, стикером Parental Advisory и записью видео.',
+          badges: ['WebM со звуком', 'Живой .html', '1:1 / 4:5 / 9:16'],
+          tags: ['cd', 'диск', 'jewel case', 'обложка', 'альбом', 'релиз', 'сниппет', '3d'],
+          features: [
+            'Реалистичный прозрачный Jewel Case с ребристым корешком и бликами пластика',
+            'Выезжающий вращающийся компакт-диск и опциональный стикер Parental Advisory',
+            'Загрузка своего аудио-трека или запуск встроенного демо-бита',
+            'Запись видео-сниппета WebM в форматах 1:1, 4:5 и 9:16 + живой .html'
+          ],
+          exports: ['WebM со звуком (1:1 / 4:5 / 9:16)', 'PNG', 'Живой .html'],
+          tip: 'Для вертикального сниппета в сторис выбери 9:16 и загрузи 10-секундный дроп трека — диск раскрутится прямо во время записи.'
+        },
+        {
+          id: 'polaroids',
+          title: 'Полароиды и 3D-галерея',
+          category: '3D и эстетика',
+          icon: 'images',
+          accent: 'amber',
+          shortDesc: 'Доска снимков со скотчем и кнопками, подписями маркером, кропом каждого кадра и объёмной 3D-галереей со свайпами.',
+          badges: ['PNG коллаж', '3D-галерея', 'Свайпы'],
+          tags: ['polaroid', 'полароид', 'коллаж', 'доска', 'галерея', 'фото', 'маркер'],
+          features: [
+            'Свободная раскладка карточек со скотчем, канцелярскими кнопками и тенями',
+            'Индивидуальный кроп каждого кадра и рукописные подписи маркером',
+            'Мгновенное переключение в объёмную 3D-галерею с листанием свайпами',
+            'Экспорт собранной доски в аккуратный PNG-коллаж'
+          ],
+          exports: ['PNG коллаж'],
+          tip: 'Закинь сразу 4–6 кадров в общую ленту фото — они моментально разложатся на доске с разным углом наклона.'
+        },
+        {
+          id: 'moodboard',
+          title: 'Мудборд',
+          category: '3D и эстетика',
+          icon: 'layout-grid',
+          accent: 'fuchsia',
+          shortDesc: 'Паспорт вайба из 4 фото (Tokyo, Bento, Film), автопалитра, индекс вайба, штрихкод и штампы REC / PARENTAL.',
+          badges: ['PNG', '1:1 / 4:5 / 9:16', 'Автопалитра'],
+          tags: ['moodboard', 'мудборд', 'tokyo', 'bento', 'film', 'палитра', 'штрихкод', 'сетка'],
+          features: [
+            '3 дизайнерских макета для 4 фотографий: Tokyo, Bento и Film',
+            'Автоматическое извлечение цветовой палитры и расчёт индекса вайба',
+            'Декоративные штрихкоды и штампы: REC, PARENTAL, рамка видоискателя',
+            'Готовые пропорции 1:1, 4:5 и 9:16 под посты и сторис'
+          ],
+          exports: ['PNG (1:1 / 4:5 / 9:16)'],
+          tip: 'Подбери 4 кадра в близкой цветовой температуре — автопалитра соберёт цельную карточку-паспорт как из печатного лукбука.'
+        },
+        {
+          id: 'slowed',
+          title: 'Slowed + Reverb',
+          category: 'Звук и видео',
+          icon: 'audio-waveform',
+          accent: 'violet',
+          shortDesc: 'Честное замедление с понижением питча (0.65x–1.30x), процедурный реверб, бас-буст, lowpass-теплота и запись видео WebM.',
+          badges: ['WebM со звуком', '0.65x–1.30x', '9:16'],
+          tags: ['slowed', 'reverb', 'аудио', 'музыка', 'питч', 'дождь', 'винил', 'сниппет'],
+          features: [
+            'Честное изменение скорости вместе с тональностью в диапазоне 0.65x–1.30x',
+            'Процедурный реверб, бас-буст и мягкий lowpass-фильтр для тёплого звучания',
+            'Подмешивание фонового шума дождя или потрескивания винила',
+            'Запись готового видео-сниппета WebM со звуком прямо из браузера'
+          ],
+          exports: ['WebM со звуком'],
+          tip: 'Золотой стандарт для ночного вайба — скорость 0.82x, реверб около 45% и лёгкий шум дождя поверх обложки.'
+        },
+        {
+          id: 'vinyl',
+          title: 'Винил и Кассета',
+          category: 'Звук и видео',
+          icon: 'cassette-tape',
+          accent: 'rose',
+          shortDesc: 'Аудио-визуализатор в цветах обложки под свой трек или демо-бит, радиальный спектр, VU-бары и запись WebM до 15 сек.',
+          badges: ['WebM со звуком', '1:1 / 4:5 / 9:16', 'До 15 сек'],
+          tags: ['vinyl', 'винил', 'кассета', 'визуализатор', 'спектр', 'vu', 'музыка', 'клип'],
+          features: [
+            'Режимы вращающейся виниловой пластинки и ретро-аудиокассеты',
+            'Адаптивная цветовая схема, подстраивающаяся под загруженную обложку',
+            'Радиальный аудио-спектр и живые VU-бары под свой трек или встроенный бит',
+            'Запись WebM-клипа длительностью до 15 секунд в 1:1, 4:5 или 9:16'
+          ],
+          exports: ['WebM со звуком (1:1 / 4:5 / 9:16)'],
+          tip: 'Нет под рукой mp3? Включи встроенный демо-бит, чтобы сразу протестировать визуализатор и подобрать стиль обложки.'
+        },
+        {
+          id: 'kinetic',
+          title: 'Кинетика',
+          category: 'Звук и видео',
+          icon: 'type',
+          accent: 'cyan',
+          shortDesc: 'Анимированный текст поверх фото или градиента (Печатная машинка, Волна, Глитч, Караоке) с записью 5-сек WebM.',
+          badges: ['WebM 5 сек', 'Сторис / Shorts', 'Текст'],
+          tags: ['kinetic', 'кинетика', 'типографика', 'текст', 'анимация', 'караоке', 'shorts'],
+          features: [
+            '4 режима живой типографики: Печатная машинка, Волна, Глитч и Караоке',
+            'Подложка из собственного фото или настраиваемого градиента',
+            'Чистая запись 5-секундного ролика WebM для сторис, Reels и Shorts'
+          ],
+          exports: ['WebM (5 сек)'],
+          tip: 'Используй короткие строки по 3–5 слов в режиме «Глитч» или «Караоке» — на экране телефона они читаются моментально.'
+        },
+        {
+          id: 'particles',
+          title: 'Живые частицы',
+          category: 'Звук и видео',
+          icon: 'orbit',
+          accent: 'emerald',
+          shortDesc: 'Рассыпает фото или живую камеру на тысячи точек (Волна, Магнит, Вихрь), пульсирует под бас трека или микрофона.',
+          badges: ['WebM', 'Камера', 'Аудио-реакция'],
+          tags: ['particles', 'частицы', 'точки', 'камера', 'микрофон', 'бас', 'вихрь', 'магнит'],
+          features: [
+            'Превращает любое фото или поток с веб-камеры в облако из тысяч частиц',
+            '3 интерактивные физики: Волна, Магнит и Вихрь с реакцией на курсор/палец',
+            'Пульсация точек под низкие частоты загруженного трека или микрофона',
+            'Запись анимации в видео WebM'
+          ],
+          exports: ['WebM', 'PNG'],
+          tip: 'Контрастные портреты на тёмном фоне дают самый чёткий силуэт — проведи пальцем по экрану во время записи WebM для эффекта разлёта.'
+        },
+        {
+          id: 'manga',
+          title: 'Манга-страница',
+          category: 'Арт и фильтры',
+          icon: 'book-open',
+          accent: 'zinc',
+          shortDesc: 'Ч/Б тушь, скринтоны (точки / штриховка 45°), контур, 1–3 панели, спидлайны, облачка речи и SFX-стикеры (ゴゴゴ, БАМ!).',
+          badges: ['PNG', 'Скринтоны', '1–3 панели'],
+          tags: ['manga', 'манга', 'комикс', 'тушь', 'скринтон', 'облачка', 'sfx', 'япония'],
+          features: [
+            'Стилизация под японскую тушь с выделением контуров и скринтонами (точки / 45°)',
+            'Компоновка от 1 до 3 панелей и динамические спидлайны',
+            'Речевые облачка («Обычный», «Крик», «Мысли») с редактируемым текстом',
+            'Набор SFX-стикеров вроде «ゴゴゴ» и «БАМ!»'
+          ],
+          exports: ['PNG'],
+          tip: 'Готовую ч/б страницу можно одной кнопкой «Передать в Ризограф» — получится стильный двухцветный японский зин.'
+        },
+        {
+          id: 'chrome',
+          title: 'Y2K Хром',
+          category: 'Арт и фильтры',
+          icon: 'gem',
+          accent: 'fuchsia',
+          shortDesc: '3-цветная карта градиентов, жидкий металл (соляризация), тиснение Emboss, Bloom, 6 кислотных пресетов и рамка CHROME // 2000.',
+          badges: ['PNG', '6 пресетов', 'Y2K'],
+          tags: ['chrome', 'y2k', 'хром', 'металл', 'соляризация', 'кислотный', '2000', 'bloom'],
+          features: [
+            '3-цветная карта градиентов и эффект жидкого металла через соляризацию',
+            'Объёмное тиснение (Emboss) и мягкое свечение Bloom',
+            '6 готовых кислотных пресетов в эстетике 2000-х',
+            'Фирменная оверлей-рамка «CHROME // 2000»'
+          ],
+          exports: ['PNG'],
+          tip: 'Лучше всего хром раскрывается на силуэтах, шрифтах и предметах с чётким светом — попробуй подкрутить Emboss перед сохранением.'
+        },
+        {
+          id: 'retro',
+          title: 'Ретро-лаб',
+          category: 'Арт и фильтры',
+          icon: 'tv',
+          accent: 'amber',
+          shortDesc: 'Эмуляция CCD-2005 с bloom, VHS 1994, CRT-кинескопа и 4-цветного Game Boy, оранжевая дата, «До / После» и живая камера.',
+          badges: ['PNG', 'Камера', 'До / После'],
+          tags: ['retro', 'ретро', 'vhs', 'ccd', 'crt', 'game boy', 'камера', 'дата', 'плёнка'],
+          features: [
+            '4 аутентичные эмуляции: CCD-2005 с bloom, VHS 1994, CRT и 4-цветный Game Boy',
+            'Классический оранжевый штамп даты в углу кадра',
+            'Мгновенное сравнение оригинала и результата по кнопке «До / После»',
+            'Работает как с загруженными фото, так и с живой веб-камерой'
+          ],
+          exports: ['PNG'],
+          tip: 'Режим CCD-2005 идеально добавляет мягкое свечение ночным фонарям и вспышке, а VHS отлично подходит как первый шаг перед 3D-Картой.'
+        },
+        {
+          id: 'riso',
+          title: 'Ризограф',
+          category: 'Арт и фильтры',
+          icon: 'printer',
+          accent: 'rose',
+          shortDesc: 'Типографская Riso-печать растровыми точками с физическим смещением слоёв краски и живой текстурой бумаги.',
+          badges: ['PNG', 'Растр', 'Текстура бумаги'],
+          tags: ['riso', 'ризограф', 'печать', 'постер', 'зин', 'растр', 'бумага'],
+          features: [
+            'Настоящая имитация типографской Riso-печати растровыми точками',
+            'Физическое смещение цветовых слоёв краски (misregistration)',
+            'Текстура плотной дизайнерской бумаги поверх оттиска'
+          ],
+          exports: ['PNG'],
+          tip: 'Слегка сдвинь слои краски по X и Y на 3–5 пикселей — именно этот «брак печати» даёт живой эффект постера из инди-типографии.'
+        },
+        {
+          id: 'glitch',
+          title: 'Глитч-студия',
+          category: 'Арт и фильтры',
+          icon: 'zap',
+          accent: 'cyan',
+          shortDesc: 'Pixel Sorting в 4 направлениях, жидкая кисть (Смазать, Вихрь, Выпуклость), живой аудио-глитч под музыку и стек Undo.',
+          badges: ['PNG', 'Кисть', 'Аудио-глитч'],
+          tags: ['glitch', 'глитч', 'pixel sorting', 'кисть', 'искажение', 'микрофон', 'undo'],
+          features: [
+            'Pixel Sorting в 4 направлениях с контролем порога яркости',
+            'Интерактивная жидкая кисть прямо по холсту: Смазать, Вихрь и Выпуклость',
+            'Живой аудио-глитч, реагирующий на музыку или микрофон',
+            'Полноценный стек Undo, чтобы смело экспериментировать'
+          ],
+          exports: ['PNG'],
+          tip: 'Скомбинируй аккуратный Pixel Sorting по вертикали с парой мазков кисти «Вихрь» — если переборщил, Undo откатит ровно один шаг.'
+        },
+        {
+          id: 'ascii',
+          title: 'ASCII / Матрица',
+          category: 'Арт и фильтры',
+          icon: 'terminal',
+          accent: 'emerald',
+          shortDesc: 'Превращает фото и камеру в ASCII-символы, точки Брайля или падающий код Матрицы; экспорт в PNG или чистый текст.',
+          badges: ['PNG', 'Копировать текст', 'Камера'],
+          tags: ['ascii', 'матрица', 'брайль', 'символы', 'код', 'терминал', 'камера'],
+          features: [
+            '3 текстовых движка: классический ASCII, плотные точки Брайля и падающая Матрица',
+            'Поддержка как загруженных изображений, так и живой веб-камеры',
+            'Скачивание рендера в PNG или копирование результата чистым текстом в буфер'
+          ],
+          exports: ['PNG', 'Чистый текст (буфер обмена)'],
+          tip: 'Результат в точках Брайля можно скопировать текстом и отправить прямо в Telegram-сообщении или вставить в описание профиля.'
+        },
+        {
+          id: 'booth',
+          title: 'Фотобудка',
+          category: 'Арт и фильтры',
+          icon: 'camera',
+          accent: 'violet',
+          shortDesc: 'Серия из 4 кадров с отсчётом и вспышкой (или сборка из ленты фото) в классическую вертикальную полоску с фильтрами.',
+          badges: ['PNG полоска', 'Камера', '4 кадра'],
+          tags: ['booth', 'фотобудка', 'полоска', 'вспышка', 'камера', 'плёнка', '4 кадра'],
+          features: [
+            'Автоматическая съёмка серии из 4 кадров с обратным отсчётом и экранной вспышкой',
+            'Альтернативная сборка полоски из уже загруженных кадров общей ленты',
+            'Классическая вертикальная фотобудочная рамка и плёночные фильтры'
+          ],
+          exports: ['PNG полоска'],
+          tip: 'Если не хочется позировать на камеру, просто загрузи 4 любимых фото в общую ленту и собери полоску в один клик.'
+        }
+      ];
+
+      const ACCENT_STYLES = {
+        violet: {
+          iconBg: 'bg-violet-500/15 border-violet-400/30 text-violet-300',
+          badge: 'bg-violet-500/10 border-violet-400/20 text-violet-200',
+          arrow: 'text-violet-300'
+        },
+        indigo: {
+          iconBg: 'bg-indigo-500/15 border-indigo-400/30 text-indigo-300',
+          badge: 'bg-indigo-500/10 border-indigo-400/20 text-indigo-200',
+          arrow: 'text-indigo-300'
+        },
+        cyan: {
+          iconBg: 'bg-cyan-500/15 border-cyan-400/30 text-cyan-300',
+          badge: 'bg-cyan-500/10 border-cyan-400/20 text-cyan-200',
+          arrow: 'text-cyan-300'
+        },
+        fuchsia: {
+          iconBg: 'bg-fuchsia-500/15 border-fuchsia-400/30 text-fuchsia-300',
+          badge: 'bg-fuchsia-500/10 border-fuchsia-400/20 text-fuchsia-200',
+          arrow: 'text-fuchsia-300'
+        },
+        amber: {
+          iconBg: 'bg-amber-500/15 border-amber-400/30 text-amber-300',
+          badge: 'bg-amber-500/10 border-amber-400/20 text-amber-200',
+          arrow: 'text-amber-300'
+        },
+        rose: {
+          iconBg: 'bg-rose-500/15 border-rose-400/30 text-rose-300',
+          badge: 'bg-rose-500/10 border-rose-400/20 text-rose-200',
+          arrow: 'text-rose-300'
+        },
+        emerald: {
+          iconBg: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300',
+          badge: 'bg-emerald-500/10 border-emerald-400/20 text-emerald-200',
+          arrow: 'text-emerald-300'
+        },
+        zinc: {
+          iconBg: 'bg-zinc-500/20 border-zinc-300/30 text-zinc-100',
+          badge: 'bg-white/[0.08] border-white/15 text-zinc-200',
+          arrow: 'text-zinc-300'
+        }
+      };
+
+      const state = {
+        extraCategory: 'all',
+        extraQuery: '',
+        extrasExpanded: false,
+        modeCategory: 'all',
+        modeQuery: '',
+        modesExpanded: false,
+        activeModalId: null
+      };
+
+      const els = {
+        // Extras
+        extrasGrid: document.getElementById('extrasGrid'),
+        extrasCountLabel: document.getElementById('extrasCountLabel'),
+        extrasEmptyState: document.getElementById('extrasEmptyState'),
+        extrasSearchInput: document.getElementById('extrasSearchInput'),
+        clearExtrasSearchBtn: document.getElementById('clearExtrasSearchBtn'),
+        resetExtrasFiltersBtn: document.getElementById('resetExtrasFiltersBtn'),
+        extrasTabs: Array.from(document.querySelectorAll('.extras-tab')),
+        extrasToggleWrap: document.getElementById('extrasToggleWrap'),
+        toggleExtrasBtn: document.getElementById('toggleExtrasBtn'),
+        toggleExtrasLabel: document.getElementById('toggleExtrasLabel'),
+        toggleExtrasIcon: document.getElementById('toggleExtrasIcon'),
+
+        // Studio Modes
+        modesGrid: document.getElementById('modesGrid'),
+        modesCountLabel: document.getElementById('modesCountLabel'),
+        modesEmptyState: document.getElementById('modesEmptyState'),
+        modeSearchInput: document.getElementById('modeSearchInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+        filterTabs: Array.from(document.querySelectorAll('.filter-tab')),
+        modesToggleWrap: document.getElementById('modesToggleWrap'),
+        toggleModesBtn: document.getElementById('toggleModesBtn'),
+        toggleModesLabel: document.getElementById('toggleModesLabel'),
+        toggleModesIcon: document.getElementById('toggleModesIcon'),
+
+        // Global / Hero / Modal
+        randomModeBtn: document.getElementById('randomModeBtn'),
+        modal: document.getElementById('modeModal'),
+        modalCloseBtn: document.getElementById('modalCloseBtn'),
+        modalIconWrap: document.getElementById('modalIconWrap'),
+        modalCategory: document.getElementById('modalCategory'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalDesc: document.getElementById('modalDesc'),
+        modalFeatures: document.getElementById('modalFeatures'),
+        modalFormats: document.getElementById('modalFormats'),
+        modalTip: document.getElementById('modalTip'),
+        modalLaunchBtn: document.getElementById('modalLaunchBtn'),
+        modalLaunchText: document.getElementById('modalLaunchText'),
+        heroHoloCard: document.getElementById('heroHoloCard'),
+        heroCardVisual: document.getElementById('heroCardVisual'),
+        heroCardBadge: document.getElementById('heroCardBadge'),
+        heroCardTitle: document.getElementById('heroCardTitle'),
+        heroCardSub: document.getElementById('heroCardSub'),
+        heroTags: Array.from(document.querySelectorAll('.hero-tag')),
+        faqItems: Array.from(document.querySelectorAll('.faq-item'))
+      };
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // Render Primary Hall (#extras, 21 modules — first 12 shown by default when unfiltered)
+      function renderExtras() {
+        const q = state.extraQuery.trim().toLowerCase();
+        const isFiltered = state.extraCategory !== 'all' || q.length > 0;
+        const filtered = EXTRAS.filter((item) => {
+          const matchesCat = state.extraCategory === 'all' || item.category === state.extraCategory;
+          if (!matchesCat) return false;
+          if (!q) return true;
+          const haystack = [
+            item.title,
+            item.category,
+            item.shortDesc,
+            item.id,
+            ...item.badges,
+            ...item.tags
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+
+        const visible = (!isFiltered && !state.extrasExpanded)
+          ? filtered.slice(0, 12)
+          : filtered;
+
+        els.extrasCountLabel.textContent = `Показано: ${visible.length} из ${EXTRAS.length}`;
+        els.clearExtrasSearchBtn.classList.toggle('hidden', state.extraQuery.length === 0);
+
+        if (isFiltered || filtered.length <= 12) {
+          els.extrasToggleWrap.classList.add('hidden');
+        } else {
+          els.extrasToggleWrap.classList.remove('hidden');
+          els.toggleExtrasLabel.textContent = state.extrasExpanded
+            ? 'Свернуть до 12 модулей'
+            : 'Показать все 21 модуль';
+          els.toggleExtrasIcon.style.transform = state.extrasExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        if (filtered.length === 0) {
+          els.extrasGrid.innerHTML = '';
+          els.extrasEmptyState.classList.remove('hidden');
+          refreshIcons();
+          return;
+        }
+
+        els.extrasEmptyState.classList.add('hidden');
+        els.extrasGrid.innerHTML = visible.map((item) => {
+          const style = ACCENT_STYLES[item.accent] || ACCENT_STYLES.violet;
+          const badgesHtml = item.badges
+            .map((b) => `<span class="font-mono text-[10px] px-2 py-0.5 rounded-md border ${style.badge}">${b}</span>`)
+            .join('');
+
+          return `
+            <article class="glass-card glass-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-start gap-3 mb-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${style.iconBg}">
+                    <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">${item.title}</h3>
+                    <span class="font-mono text-[11px] text-zinc-400 block">${item.category}</span>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-zinc-300/90 leading-relaxed mb-3.5">${item.shortDesc}</p>
+                <div class="flex flex-wrap gap-1.5">${badgesHtml}</div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.07]">
+                <a href="${item.href}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.09] hover:bg-white/[0.16] border border-white/15 text-xs sm:text-sm font-semibold text-white transition-colors">
+                  <span>Открыть</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 ${style.arrow}"></i>
+                </a>
+                <button type="button" data-open-extra="${item.id}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+                  <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+                  <span>Подробнее</span>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        refreshIcons();
+      }
+
+      // Render Secondary Hall (#modes, 15 studio modes — compact 6 hits by default)
+      function renderModes() {
+        const q = state.modeQuery.trim().toLowerCase();
+        const isFiltered = state.modeCategory !== 'all' || q.length > 0;
+
+        const filtered = MODES.filter((mode) => {
+          const matchesCat = state.modeCategory === 'all' || mode.category === state.modeCategory;
+          if (!matchesCat) return false;
+          if (!q) return true;
+          const haystack = [
+            mode.title,
+            mode.category,
+            mode.shortDesc,
+            mode.id,
+            ...mode.badges,
+            ...mode.tags
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+
+        let visible = filtered;
+        if (!isFiltered && !state.modesExpanded) {
+          visible = HIT_MODE_IDS
+            .map((id) => filtered.find((m) => m.id === id))
+            .filter(Boolean);
+        }
+
+        els.modesCountLabel.textContent = `Показано: ${visible.length} из ${MODES.length}`;
+        els.clearSearchBtn.classList.toggle('hidden', state.modeQuery.length === 0);
+
+        // Toggle button visibility
+        if (isFiltered || filtered.length <= 6) {
+          els.modesToggleWrap.classList.add('hidden');
+        } else {
+          els.modesToggleWrap.classList.remove('hidden');
+          els.toggleModesLabel.textContent = state.modesExpanded
+            ? 'Свернуть до 6 хитов'
+            : 'Показать все 15 режимов студии';
+          els.toggleModesIcon.style.transform = state.modesExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        if (filtered.length === 0) {
+          els.modesGrid.innerHTML = '';
+          els.modesEmptyState.classList.remove('hidden');
+          refreshIcons();
+          return;
+        }
+
+        els.modesEmptyState.classList.add('hidden');
+        els.modesGrid.innerHTML = visible.map((mode) => {
+          const style = ACCENT_STYLES[mode.accent] || ACCENT_STYLES.violet;
+          const badgesHtml = mode.badges
+            .map((b) => `<span class="font-mono text-[10px] px-2 py-0.5 rounded-md border ${style.badge}">${b}</span>`)
+            .join('');
+
+          return `
+            <article class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+              <div>
+                <div class="flex items-start gap-3 mb-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${style.iconBg}">
+                    <i data-lucide="${mode.icon}" class="w-4.5 h-4.5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-display font-bold text-base text-white leading-snug line-clamp-2">${mode.title}</h3>
+                    <span class="font-mono text-[11px] text-zinc-400 block">${mode.category}</span>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-[13px] text-zinc-300/85 leading-relaxed line-clamp-2 mb-3">${mode.shortDesc}</p>
+                <div class="flex flex-wrap gap-1.5">${badgesHtml}</div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-white/[0.07]">
+                <a href="./studio.html#${mode.id}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/12 text-xs sm:text-sm font-semibold text-white transition-colors">
+                  <span>Открыть</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </a>
+                <button type="button" data-open-modal="${mode.id}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-transparent hover:bg-white/[0.07] border border-white/10 text-xs sm:text-sm font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer">
+                  <i data-lucide="info" class="w-3.5 h-3.5 text-zinc-400"></i>
+                  <span>Подробнее</span>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        refreshIcons();
+      }
+
+      // Unified Modal logic (13 standalone modules + 15 studio modes)
+      function openModal(itemId, source = 'mode') {
+        const item = source === 'extra'
+          ? EXTRAS.find((m) => m.id === itemId)
+          : MODES.find((m) => m.id === itemId);
+        if (!item) return;
+        state.activeModalId = `${source}:${itemId}`;
+
+        const style = ACCENT_STYLES[item.accent] || ACCENT_STYLES.violet;
+        els.modalIconWrap.className = `w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${style.iconBg}`;
+        els.modalIconWrap.innerHTML = `<i data-lucide="${item.icon}" class="w-5 h-5"></i>`;
+
+        els.modalCategory.textContent = item.category;
+        els.modalTitle.textContent = item.title;
+        els.modalDesc.textContent = item.shortDesc;
+
+        els.modalFeatures.innerHTML = item.features
+          .map((feat) => `
+            <li class="flex items-start gap-2.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+              <span>${feat}</span>
+            </li>
+          `)
+          .join('');
+
+        els.modalFormats.innerHTML = item.exports
+          .map((fmt) => `<span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-white/[0.07] border border-white/12 text-zinc-100">${fmt}</span>`)
+          .join('');
+
+        els.modalTip.textContent = item.tip;
+        const targetHref = source === 'extra' ? item.href : `./studio.html#${item.id}`;
+        els.modalLaunchBtn.setAttribute('href', targetHref);
+        els.modalLaunchText.textContent = source === 'extra' ? 'Открыть модуль' : 'Запустить режим';
+
+        els.modal.classList.add('is-open');
+        els.modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+
+        refreshIcons();
+        els.modalCloseBtn.focus();
+      }
+
+      function closeModal() {
+        if (!state.activeModalId) return;
+        state.activeModalId = null;
+        els.modal.classList.remove('is-open');
+        els.modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      // Extras filter tabs & search
+      els.extrasTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.extraCategory = tab.dataset.extraCategory || 'all';
+          els.extrasTabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+          renderExtras();
+        });
+      });
+
+      els.extrasSearchInput.addEventListener('input', (e) => {
+        state.extraQuery = e.target.value;
+        renderExtras();
+      });
+
+      els.clearExtrasSearchBtn.addEventListener('click', () => {
+        state.extraQuery = '';
+        els.extrasSearchInput.value = '';
+        renderExtras();
+        els.extrasSearchInput.focus();
+      });
+
+      els.resetExtrasFiltersBtn.addEventListener('click', () => {
+        state.extraCategory = 'all';
+        state.extraQuery = '';
+        els.extrasSearchInput.value = '';
+        els.extrasTabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.extraCategory === 'all')));
+        renderExtras();
+      });
+
+      els.toggleExtrasBtn.addEventListener('click', () => {
+        state.extrasExpanded = !state.extrasExpanded;
+        renderExtras();
+      });
+
+      // Studio filter tabs, search & expand toggle
+      els.filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.modeCategory = tab.dataset.category || 'all';
+          els.filterTabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+          renderModes();
+        });
+      });
+
+      els.modeSearchInput.addEventListener('input', (e) => {
+        state.modeQuery = e.target.value;
+        renderModes();
+      });
+
+      els.clearSearchBtn.addEventListener('click', () => {
+        state.modeQuery = '';
+        els.modeSearchInput.value = '';
+        renderModes();
+        els.modeSearchInput.focus();
+      });
+
+      els.resetFiltersBtn.addEventListener('click', () => {
+        state.modeCategory = 'all';
+        state.modeQuery = '';
+        els.modeSearchInput.value = '';
+        els.filterTabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.category === 'all')));
+        renderModes();
+      });
+
+      els.toggleModesBtn.addEventListener('click', () => {
+        state.modesExpanded = !state.modesExpanded;
+        renderModes();
+      });
+
+      // Event delegation for "Подробнее" buttons in both sections
+      els.extrasGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-extra]');
+        if (!btn) return;
+        openModal(btn.getAttribute('data-open-extra'), 'extra');
+      });
+
+      els.modesGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-modal]');
+        if (!btn) return;
+        openModal(btn.getAttribute('data-open-modal'), 'mode');
+      });
+
+      // Modal close triggers: X button, backdrop click, Escape key
+      els.modalCloseBtn.addEventListener('click', closeModal);
+      els.modal.addEventListener('click', (e) => {
+        if (e.target === els.modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.activeModalId) {
+          closeModal();
+        }
+      });
+
+      // Random tool launcher (all 36 tools: 21 standalone modules + 15 studio modes)
+      els.randomModeBtn.addEventListener('click', () => {
+        const allUrls = [
+          ...EXTRAS.map((item) => item.href),
+          ...MODES.map((m) => `./studio.html#${m.id}`)
+        ];
+        const randomUrl = allUrls[Math.floor(Math.random() * allUrls.length)];
+        window.location.href = randomUrl;
+      });
+
+      // Secret 7-click Easter Egg on 408/∞? badge
+      const secretBadgeBtn = document.getElementById('secretBadgeBtn');
+      const overdriveToast = document.getElementById('overdriveToast');
+      const overdriveToastText = document.getElementById('overdriveToastText');
+      let secretClickCount = 0;
+      let secretResetTimer = null;
+      let toastHideTimer = null;
+      let glitchTimer = null;
+
+      function showOverdriveToast(message) {
+        if (!overdriveToast || !overdriveToastText) return;
+        overdriveToastText.textContent = message;
+        overdriveToast.classList.add('is-visible');
+        if (toastHideTimer) clearTimeout(toastHideTimer);
+        toastHideTimer = setTimeout(() => {
+          overdriveToast.classList.remove('is-visible');
+        }, 3000);
+      }
+
+      if (secretBadgeBtn) {
+        secretBadgeBtn.addEventListener('click', () => {
+          secretClickCount += 1;
+          if (secretResetTimer) clearTimeout(secretResetTimer);
+          secretResetTimer = setTimeout(() => {
+            secretClickCount = 0;
+          }, 2800);
+
+          if (secretClickCount >= 7) {
+            secretClickCount = 0;
+            clearTimeout(secretResetTimer);
+
+            document.body.classList.remove('overdrive-glitching');
+            void document.body.offsetWidth;
+            document.body.classList.add('overdrive-glitching');
+            if (glitchTimer) clearTimeout(glitchTimer);
+            glitchTimer = setTimeout(() => {
+              document.body.classList.remove('overdrive-glitching');
+            }, 400);
+
+            const isEnabled = document.body.classList.toggle('overdrive');
+            showOverdriveToast(
+              isEnabled
+                ? '408/∞? // OVERDRIVE АКТИВИРОВАН'
+                : '408/∞? // OVERDRIVE ОТКЛЮЧЁН'
+            );
+          }
+        });
+      }
+
+      // FAQ Accordion
+      els.faqItems.forEach((item) => {
+        const trigger = item.querySelector('.faq-trigger');
+        if (!trigger) return;
+        trigger.addEventListener('click', () => {
+          const isOpen = item.getAttribute('data-open') === 'true';
+          els.faqItems.forEach((other) => {
+            other.setAttribute('data-open', 'false');
+            const otherBtn = other.querySelector('.faq-trigger');
+            if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+          });
+          if (!isOpen) {
+            item.setAttribute('data-open', 'true');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      // Interactive 3D Hero Portal Card tilt + tag presets
+      const HERO_PRESETS = {
+        tarot: {
+          badge: 'ARCANA 78',
+          title: '408 PORTAL',
+          sub: 'Наклоняй карточку курсором или пальцем',
+          visualClass: 'from-violet-600/35 via-fuchsia-500/25 to-cyan-500/35'
+        },
+        mafia: {
+          badge: 'PARTY • 4 IN 1',
+          title: 'CARDS & MAFIA',
+          sub: 'Мафия, Шпион, Бункер и 200+ карточек на одном экране',
+          visualClass: 'from-fuchsia-600/40 via-rose-500/30 to-amber-500/25'
+        },
+        fluid: {
+          badge: 'WEBGL 60 FPS',
+          title: 'NEON FLUID',
+          sub: 'Светящийся дым, мультитач и сохранение обоев PNG',
+          visualClass: 'from-cyan-500/40 via-sky-600/30 to-indigo-600/35'
+        },
+        synth: {
+          badge: '16-STEP • WAV',
+          title: 'POCKET SYNTH',
+          sub: 'Синтвейв, lo-fi, фонк, ссылка #b=... и экспорт .wav',
+          visualClass: 'from-rose-600/40 via-fuchsia-600/30 to-violet-600/35'
+        },
+        drag: {
+          badge: '6-МКПП • BAR',
+          title: 'DRAG 408',
+          sub: 'Ночной драг на 1/4 и 1 милю, турбо и сплиты до 500 км/ч',
+          visualClass: 'from-violet-600/45 via-indigo-600/35 to-fuchsia-500/30'
+        }
+      };
+
+      const visualBaseClass = 'relative z-10 rounded-2xl overflow-hidden border border-white/15 aspect-[4/3] mb-4 bg-gradient-to-br flex items-center justify-center transition-all duration-300';
+
+      els.heroTags.forEach((tagBtn) => {
+        tagBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const key = tagBtn.dataset.preset;
+          const preset = HERO_PRESETS[key];
+          if (!preset) return;
+
+          els.heroCardBadge.textContent = preset.badge;
+          els.heroCardTitle.textContent = preset.title;
+          els.heroCardSub.textContent = preset.sub;
+          els.heroCardVisual.className = `${visualBaseClass} ${preset.visualClass}`;
+
+          els.heroTags.forEach((b) => {
+            const active = b === tagBtn;
+            b.className = active
+              ? 'hero-tag font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-violet-500/25 border border-violet-300/40 text-violet-100 hover:bg-violet-500/35 transition-colors cursor-pointer'
+              : 'hero-tag font-mono text-[10px] font-semibold px-2 py-1 rounded-lg bg-white/[0.06] border border-white/12 text-zinc-200 hover:bg-white/15 transition-colors cursor-pointer';
+          });
+        });
+      });
+
+      function updateHeroTilt(clientX, clientY) {
+        const rect = els.heroHoloCard.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        const rotY = (x - 0.5) * 20;
+        const rotX = (0.5 - y) * 18;
+        const angle = Math.round(105 + x * 70 + y * 30);
+
+        els.heroHoloCard.classList.remove('is-resting');
+        els.heroHoloCard.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
+        els.heroHoloCard.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+        els.heroHoloCard.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+        els.heroHoloCard.style.setProperty('--angle', `${angle}deg`);
+      }
+
+      function resetHeroTilt() {
+        els.heroHoloCard.classList.add('is-resting');
+        els.heroHoloCard.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        els.heroHoloCard.style.setProperty('--mx', '50%');
+        els.heroHoloCard.style.setProperty('--my', '50%');
+        els.heroHoloCard.style.setProperty('--angle', '130deg');
+      }
+
+      els.heroHoloCard.addEventListener('pointermove', (e) => {
+        updateHeroTilt(e.clientX, e.clientY);
+      });
+      els.heroHoloCard.addEventListener('pointerleave', resetHeroTilt);
+      els.heroHoloCard.addEventListener('pointercancel', resetHeroTilt);
+
+      // Initial render
+      renderExtras();
+      renderModes();
+      refreshIcons();
+    })();
+  </script>
+</body>
+</html>

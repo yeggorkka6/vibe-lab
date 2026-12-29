@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DEVICE CHECK — Диагностика железа 3-в-1 | VIBE LAB × 408/∞?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07080d',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #07080d;
+      --panel-bg: rgba(17, 19, 28, 0.84);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #34d399;
+      --accent-violet: #a78bfa;
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: #e2e8f0;
+      overflow-x: clip;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      background-image:
+        radial-gradient(circle at 14% 8%, rgba(34, 211, 238, 0.11), transparent 36%),
+        radial-gradient(circle at 86% 12%, rgba(167, 139, 250, 0.11), transparent 38%),
+        radial-gradient(circle at 50% 94%, rgba(52, 211, 153, 0.08), transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: all 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ctrl-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(34, 211, 238, 0.42);
+      transform: translateY(-1px);
+    }
+    .ctrl-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .tab-btn {
+      transition: all 160ms ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(167, 139, 250, 0.14));
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #ffffff;
+      box-shadow: 0 0 22px -8px rgba(34, 211, 238, 0.65);
+    }
+
+    .active-channel {
+      background: rgba(34, 211, 238, 0.16) !important;
+      border-color: rgba(34, 211, 238, 0.65) !important;
+      box-shadow: 0 0 24px -6px rgba(34, 211, 238, 0.65);
+      color: #ffffff !important;
+    }
+    .active-channel-emerald {
+      background: rgba(52, 211, 153, 0.16) !important;
+      border-color: rgba(52, 211, 153, 0.65) !important;
+      box-shadow: 0 0 24px -6px rgba(52, 211, 153, 0.65);
+      color: #ffffff !important;
+    }
+    .active-channel-violet {
+      background: rgba(167, 139, 250, 0.18) !important;
+      border-color: rgba(167, 139, 250, 0.65) !important;
+      box-shadow: 0 0 24px -6px rgba(167, 139, 250, 0.65);
+      color: #ffffff !important;
+    }
+
+    .stat-num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom range sliders */
+    input[type="range"].vibe-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.09);
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].vibe-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #22d3ee;
+      border: 2px solid #07080d;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.75);
+      cursor: pointer;
+      transition: transform 120ms ease;
+    }
+    input[type="range"].vibe-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].vibe-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #22d3ee;
+      border: 2px solid #07080d;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.75);
+      cursor: pointer;
+    }
+
+    .toast-enter {
+      animation: toastIn 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-200 selection:bg-cyan-400/30 selection:text-cyan-100">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#07080d]/82 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+        <a
+          href="./index.html"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-300 transition hover:border-cyan-400/40 hover:bg-white/[0.07] hover:text-white shrink-0"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Главная</span>
+        </a>
+
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-400/35 bg-emerald-400/10 text-emerald-300 shadow-[0_0_20px_-6px_rgba(52,211,153,0.65)]">
+            <i data-lucide="cpu" class="h-4 w-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-display text-base sm:text-lg font-bold tracking-wider text-white truncate">
+              DEVICE CHECK
+            </h1>
+            <p class="hidden sm:block text-[11px] text-slate-400 leading-none">
+              Диагностика железа 3-в-1
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1 font-mono text-[11px] text-cyan-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          VIBE LAB
+        </span>
+        <span class="inline-flex items-center rounded-full border border-violet-400/35 bg-violet-500/15 px-3 py-1 font-mono text-xs font-semibold tracking-wide text-violet-200 shadow-[0_0_18px_-6px_rgba(167,139,250,0.75)]">
+          408/∞?
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
+    <!-- 3-Tab Navigation -->
+    <nav
+      role="tablist"
+      aria-label="Режимы диагностики"
+      class="glass-panel mb-5 grid grid-cols-3 gap-2 rounded-2xl p-1.5"
+    >
+      <button
+        type="button"
+        role="tab"
+        id="tabBtnScreen"
+        data-tab="screen"
+        aria-selected="true"
+        aria-controls="panelScreen"
+        class="tab-btn flex items-center justify-center gap-2 rounded-xl border border-transparent px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white"
+      >
+        <i data-lucide="monitor" class="h-4 w-4 text-cyan-300 shrink-0"></i>
+        <span class="truncate">Экран</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="tabBtnAudio"
+        data-tab="audio"
+        aria-selected="false"
+        aria-controls="panelAudio"
+        class="tab-btn flex items-center justify-center gap-2 rounded-xl border border-transparent px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white"
+      >
+        <i data-lucide="headphones" class="h-4 w-4 text-violet-300 shrink-0"></i>
+        <span class="truncate">Наушники / Звук</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="tabBtnMic"
+        data-tab="mic"
+        aria-selected="false"
+        aria-controls="panelMic"
+        class="tab-btn flex items-center justify-center gap-2 rounded-xl border border-transparent px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white"
+      >
+        <i data-lucide="mic" class="h-4 w-4 text-emerald-300 shrink-0"></i>
+        <span class="truncate">Микрофон</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: SCREEN DIAGNOSTICS                                 -->
+    <!-- ========================================================= -->
+    <section id="panelScreen" role="tabpanel" aria-labelledby="tabBtnScreen" class="space-y-5">
+      <!-- Display Telemetry Grid -->
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Разрешение экрана</span>
+            <i data-lucide="maximize-2" class="h-3.5 w-3.5 text-cyan-400"></i>
+          </div>
+          <div id="infoResolution" class="stat-num mt-1.5 font-display text-xl sm:text-2xl font-bold text-white">—</div>
+          <div id="infoViewport" class="stat-num mt-0.5 font-mono text-[11px] text-slate-400">Окно: —</div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Плотность (DPR)</span>
+            <i data-lucide="grid-2x2" class="h-3.5 w-3.5 text-violet-400"></i>
+          </div>
+          <div id="infoDpr" class="stat-num mt-1.5 font-display text-xl sm:text-2xl font-bold text-violet-300">—</div>
+          <div id="infoPhysical" class="stat-num mt-0.5 font-mono text-[11px] text-slate-400">Физ.: —</div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Глубина цвета</span>
+            <i data-lucide="palette" class="h-3.5 w-3.5 text-emerald-400"></i>
+          </div>
+          <div id="infoColorDepth" class="stat-num mt-1.5 font-display text-xl sm:text-2xl font-bold text-emerald-300">—</div>
+          <div id="infoColorGamut" class="mt-0.5 font-mono text-[11px] text-slate-400">sRGB / P3</div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Герцовка / FPS</span>
+            <span class="inline-flex h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          </div>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span id="infoHz" class="stat-num font-display text-xl sm:text-2xl font-bold text-cyan-300">~60 Hz</span>
+            <span id="infoFps" class="stat-num font-mono text-xs text-slate-400">60.0 fps</span>
+          </div>
+          <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+            <div id="fpsBar" class="h-full w-1/2 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fullscreen Launch & Test Modes -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/[0.07] pb-4">
+          <div>
+            <h2 class="font-display text-base sm:text-lg font-bold text-white">
+              Полноэкранный тест матрицы
+            </h2>
+            <p class="mt-1 text-xs sm:text-sm text-slate-400">
+              Проверка на битые и горящие пиксели, засветы IPS/OLED, бандинг градиентов и геометрию. Переключение: тап/клик или стрелки <kbd class="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-slate-200">←</kbd> <kbd class="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-slate-200">→</kbd>, выход — <kbd class="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-slate-200">Esc</kbd>.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="btnStartScreenTest"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-5 py-3 text-sm font-bold text-[#07080d] shadow-[0_0_28px_-6px_rgba(34,211,238,0.85)] transition hover:brightness-110 active:scale-[0.99] shrink-0"
+          >
+            <i data-lucide="fullscreen" class="h-4 w-4"></i>
+            <span>Запустить тест экрана</span>
+          </button>
+        </div>
+
+        <!-- Direct Pattern Launch Grid -->
+        <div class="mt-4">
+          <div class="mb-2.5 flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+              Или выберите конкретный режим (8 тестов)
+            </span>
+          </div>
+          <div id="screenPatternsGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: HEADPHONES / AUDIO DIAGNOSTICS                     -->
+    <!-- ========================================================= -->
+    <section id="panelAudio" role="tabpanel" aria-labelledby="tabBtnAudio" class="hidden space-y-5">
+      <!-- Top Bar: Safe Volume + Global Stop + Live Wave -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div class="flex-1 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="volumeSlider" class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+                <i data-lucide="volume-2" class="h-4 w-4 text-cyan-400"></i>
+                <span>Безопасная громкость</span>
+              </label>
+              <span id="volumeLabel" class="stat-num font-mono text-xs font-semibold text-emerald-300">35% (комфортно)</span>
+            </div>
+            <input
+              type="range"
+              id="volumeSlider"
+              min="0"
+              max="100"
+              value="35"
+              class="vibe-slider w-full"
+            />
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="audioStatusPill" class="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 font-mono text-xs text-slate-400">
+              <span id="audioStatusDot" class="h-2 w-2 rounded-full bg-slate-500"></span>
+              <span id="audioStatusText">Тишина</span>
+            </span>
+            <button
+              type="button"
+              id="btnStopAudio"
+              class="ctrl-btn inline-flex items-center gap-1.5 rounded-xl border-rose-400/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 hover:border-rose-400/60 hover:bg-rose-500/20"
+            >
+              <i data-lucide="square" class="h-3.5 w-3.5 fill-current"></i>
+              <span>Стоп звук</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Audio Wave Canvas -->
+        <div class="mt-4 overflow-hidden rounded-xl border border-white/[0.07] bg-[#05060b] p-2">
+          <div class="relative h-28 w-full">
+            <canvas id="audioWaveCanvas" class="h-full w-full block"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stereo Test + Phase & Bass -->
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <!-- Stereo Channel Test -->
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 lg:col-span-7">
+          <div class="mb-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="ear" class="h-4 w-4 text-cyan-400"></i>
+              <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+                Стерео-тест каналов
+              </h2>
+            </div>
+            <span class="font-mono text-[11px] text-slate-400">StereoPannerNode</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              id="btnStereoLeft"
+              data-stereo="left"
+              class="ctrl-btn flex flex-col items-center justify-center gap-1.5 rounded-2xl px-3 py-5 text-center"
+            >
+              <span class="font-display text-2xl font-bold text-cyan-300">L</span>
+              <span class="text-xs font-semibold text-slate-200">Левый канал</span>
+              <span class="font-mono text-[10px] text-slate-400">pan -1.0</span>
+            </button>
+
+            <button
+              type="button"
+              id="btnStereoCenter"
+              data-stereo="center"
+              class="ctrl-btn flex flex-col items-center justify-center gap-1.5 rounded-2xl px-3 py-5 text-center"
+            >
+              <span class="font-display text-2xl font-bold text-emerald-300">L+R</span>
+              <span class="text-xs font-semibold text-slate-200">Центр</span>
+              <span class="font-mono text-[10px] text-slate-400">pan 0.0</span>
+            </button>
+
+            <button
+              type="button"
+              id="btnStereoRight"
+              data-stereo="right"
+              class="ctrl-btn flex flex-col items-center justify-center gap-1.5 rounded-2xl px-3 py-5 text-center"
+            >
+              <span class="font-display text-2xl font-bold text-violet-300">R</span>
+              <span class="text-xs font-semibold text-slate-200">Правый канал</span>
+              <span class="font-mono text-[10px] text-slate-400">pan +1.0</span>
+            </button>
+          </div>
+          <p class="mt-3 text-xs text-slate-400">
+            Нажмите на канал, чтобы подать мягкий пульсирующий сигнал. Повторный клик останавливает тест.
+          </p>
+        </div>
+
+        <!-- Phase & Bass Test -->
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 lg:col-span-5 flex flex-col justify-between">
+          <div>
+            <div class="mb-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="waves" class="h-4 w-4 text-violet-400"></i>
+                <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+                  Фаза и бас
+                </h2>
+              </div>
+              <span class="font-mono text-[11px] text-slate-400">180° / Sub</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                id="btnPhaseIn"
+                class="ctrl-btn flex flex-col items-start gap-1 rounded-xl p-3 text-left"
+              >
+                <span class="text-xs font-semibold text-emerald-300">В фазе (0°)</span>
+                <span class="text-[11px] text-slate-400">Звук строго в центре</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnPhaseOut"
+                class="ctrl-btn flex flex-col items-start gap-1 rounded-xl p-3 text-left"
+              >
+                <span class="text-xs font-semibold text-violet-300">Противофаза (180°)</span>
+                <span class="text-[11px] text-slate-400">Звук «размыт» по бокам</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="btnBassPulse"
+              class="ctrl-btn mt-2.5 flex w-full items-center justify-between rounded-xl px-3.5 py-3 text-left"
+            >
+              <div>
+                <div class="text-xs font-semibold text-cyan-200">Тест саб-баса (35 → 80 Гц)</div>
+                <div class="text-[11px] text-slate-400">Проверка хрипов и резонанса динамиков</div>
+              </div>
+              <i data-lucide="disc-3" class="h-4 w-4 text-cyan-300 shrink-0"></i>
+            </button>
+          </div>
+          <p class="mt-3 text-[11px] text-slate-500">
+            Если при «В фазе» звук кажется рассеянным, а в «Противофазе» собирается в центре — каналы перепутаны по полярности.
+          </p>
+        </div>
+      </div>
+
+      <!-- Frequency Generator (Log Scale 20 Hz - 20 kHz) -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="audio-waveform" class="h-4 w-4 text-emerald-400"></i>
+            <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+              Генератор частот (логарифмическая шкала)
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="freqReadout" class="stat-num rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3.5 py-1.5 font-mono text-base font-bold text-cyan-200">
+              440 Гц
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <input
+            type="range"
+            id="freqSlider"
+            min="0"
+            max="1000"
+            value="447"
+            class="vibe-slider w-full"
+          />
+          <div class="mt-1.5 flex justify-between font-mono text-[10px] text-slate-500">
+            <span>20 Гц</span>
+            <span>100 Гц</span>
+            <span>500 Гц</span>
+            <span>2 кГц</span>
+            <span>10 кГц</span>
+            <span>20 кГц</span>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btnToggleTone"
+            class="inline-flex items-center gap-2 rounded-xl bg-cyan-400/20 border border-cyan-400/45 px-4 py-2 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-400/30"
+          >
+            <i data-lucide="play" class="h-3.5 w-3.5"></i>
+            <span>Включить тон</span>
+          </button>
+
+          <button
+            type="button"
+            id="btnSweep"
+            class="inline-flex items-center gap-2 rounded-xl bg-violet-500/20 border border-violet-400/45 px-4 py-2 text-xs font-semibold text-violet-100 transition hover:bg-violet-500/30"
+          >
+            <i data-lucide="trending-up" class="h-3.5 w-3.5"></i>
+            <span>Свип 20 → 20 000 Гц</span>
+          </button>
+
+          <div class="h-5 w-px bg-white/10 hidden sm:block mx-1"></div>
+
+          <button type="button" data-preset="60" class="ctrl-btn rounded-xl px-3 py-2 text-xs font-medium text-slate-200">
+            Бас 60 Гц
+          </button>
+          <button type="button" data-preset="1000" class="ctrl-btn rounded-xl px-3 py-2 text-xs font-medium text-slate-200">
+            Голос 1 кГц
+          </button>
+          <button type="button" data-preset="12000" class="ctrl-btn rounded-xl px-3 py-2 text-xs font-medium text-slate-200">
+            Высокие 12 кГц
+          </button>
+          <button type="button" data-preset="16000" class="ctrl-btn rounded-xl px-3 py-2 text-xs font-medium text-slate-200">
+            16 кГц
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: MICROPHONE DIAGNOSTICS                             -->
+    <!-- ========================================================= -->
+    <section id="panelMic" role="tabpanel" aria-labelledby="tabBtnMic" class="hidden space-y-5">
+      <!-- Mic Control Header -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="font-display text-base sm:text-lg font-bold text-white">
+              Тест микрофона и прослушка записи
+            </h2>
+            <p class="mt-1 text-xs sm:text-sm text-slate-400">
+              Проверка уровня сигнала без эха и акустической завязки. Запишите 5-секундную пробу, чтобы услышать свой реальный голос как в Discord или Telegram.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            id="btnToggleMic"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-5 py-3 text-sm font-bold text-[#07080d] shadow-[0_0_26px_-6px_rgba(52,211,153,0.8)] transition hover:brightness-110 shrink-0"
+          >
+            <i data-lucide="mic" class="h-4 w-4"></i>
+            <span>Включить микрофон</span>
+          </button>
+        </div>
+
+        <!-- Mic Error / Info Banner -->
+        <div id="micAlert" class="hidden mt-4 rounded-xl border border-rose-400/35 bg-rose-500/10 p-3.5 text-xs text-rose-200"></div>
+
+        <!-- Device Label + Peak Status -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 font-mono text-slate-400">
+            <span id="micDot" class="h-2 w-2 rounded-full bg-slate-500"></span>
+            <span id="micDeviceName">Микрофон выключен</span>
+          </div>
+          <div class="flex items-center gap-3 font-mono">
+            <span id="micDbText" class="stat-num text-slate-400">-∞ dB</span>
+            <span id="micLevelBadge" class="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-slate-400">
+              Ожидание
+            </span>
+          </div>
+        </div>
+
+        <!-- Live Oscilloscope Canvas -->
+        <div class="mt-3 overflow-hidden rounded-xl border border-white/[0.08] bg-[#05060b] p-2">
+          <div class="relative h-44 sm:h-52 w-full">
+            <canvas id="micOscCanvas" class="h-full w-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- VU Peak Meter Canvas -->
+        <div class="mt-3 space-y-1.5">
+          <div class="flex items-center justify-between font-mono text-[11px] text-slate-400">
+            <span>VU-метр (пиковый уровень)</span>
+            <span id="micPeakText" class="stat-num text-emerald-300">Пик: 0%</span>
+          </div>
+          <div class="overflow-hidden rounded-lg border border-white/[0.08] bg-[#05060b] p-1">
+            <div class="relative h-5 w-full">
+              <canvas id="micVuCanvas" class="h-full w-full block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Second Sample Recording & Playback -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="disc" class="h-4 w-4 text-violet-400"></i>
+              <h3 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+                5-секундная проба и прослушка
+              </h3>
+            </div>
+            <p class="mt-1 text-xs text-slate-400">
+              Запись хранится только в оперативной памяти браузера и никуда не отправляется.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            id="btnRecordSample"
+            disabled
+            class="ctrl-btn inline-flex items-center justify-center gap-2 rounded-xl border-violet-400/40 bg-violet-500/15 px-4 py-2.5 text-xs font-semibold text-violet-100 hover:border-violet-400/70 hover:bg-violet-500/25 shrink-0"
+          >
+            <span id="recIndicator" class="h-2.5 w-2.5 rounded-full bg-rose-400"></span>
+            <span id="recBtnText">Записать пробу (5 сек)</span>
+          </button>
+        </div>
+
+        <!-- Recording Progress Bar -->
+        <div id="recProgressWrap" class="hidden mt-4 space-y-1.5">
+          <div class="flex items-center justify-between font-mono text-xs text-rose-300">
+            <span>Идёт запись...</span>
+            <span id="recTimer" class="stat-num">5.0 сек</span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-white/[0.07]">
+            <div id="recProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-rose-400 via-violet-400 to-cyan-400 transition-all duration-75"></div>
+          </div>
+        </div>
+
+        <!-- Recorded Playback Area -->
+        <div id="playbackWrap" class="hidden mt-4 rounded-xl border border-emerald-400/25 bg-emerald-500/[0.05] p-3.5">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="flex items-center gap-2 text-xs font-semibold text-emerald-200">
+              <i data-lucide="volume-2" class="h-4 w-4"></i>
+              <span>Проба готова — прослушайте запись</span>
+            </span>
+            <button
+              type="button"
+              id="btnReplaySample"
+              class="rounded-lg border border-emerald-400/40 bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-100 transition hover:bg-emerald-400/25"
+            >
+              Воспроизвести
+            </button>
+          </div>
+          <audio id="sampleAudio" controls class="w-full h-10"></audio>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- FULLSCREEN DISPLAY TEST OVERLAY (iOS Safari fallback too) -->
+  <!-- ========================================================= -->
+  <div
+    id="screenOverlay"
+    class="hidden fixed inset-0 z-50 select-none cursor-pointer"
+    style="touch-action: manipulation;"
+  >
+    <canvas id="overlayPatternCanvas" class="hidden absolute inset-0 h-full w-full"></canvas>
+
+    <!-- Minimal Floating Top HUD -->
+    <div
+      id="overlayHud"
+      class="absolute left-1/2 top-4 z-10 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-white/15 bg-black/75 px-3 py-2 text-xs text-white shadow-2xl backdrop-blur-md transition-opacity duration-200"
+      style="top: calc(1rem + env(safe-area-inset-top));"
+    >
+      <button
+        type="button"
+        id="btnOverlayPrev"
+        class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono hover:bg-white/20"
+        title="Предыдущий режим (←)"
+      >
+        ←
+      </button>
+      <span id="overlayModeLabel" class="px-2 font-mono text-xs font-semibold whitespace-nowrap">
+        1/8 · Чёрный
+      </span>
+      <button
+        type="button"
+        id="btnOverlayNext"
+        class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-mono hover:bg-white/20"
+        title="Следующий режим (→)"
+      >
+        →
+      </button>
+      <button
+        type="button"
+        id="btnOverlayToggleHud"
+        class="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] hover:bg-white/20"
+        title="Скрыть панель (H)"
+      >
+        Скрыть
+      </button>
+      <button
+        type="button"
+        id="btnOverlayExit"
+        class="rounded-lg border border-rose-400/40 bg-rose-500/30 px-2.5 py-1 font-semibold text-rose-100 hover:bg-rose-500/50"
+        title="Выйти (Esc)"
+      >
+        Выход
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div
+    id="toastContainer"
+    class="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2"
+    style="bottom: calc(1rem + env(safe-area-inset-bottom)); right: calc(1rem + env(safe-area-inset-right));"
+  ></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // TOAST HELPER
+      // ============================================================
+      const toastContainer = document.getElementById('toastContainer');
+      function showToast(message, tone = 'cyan') {
+        const tones = {
+          cyan: 'border-cyan-400/35 bg-[#0c131d]/95 text-cyan-100',
+          emerald: 'border-emerald-400/35 bg-[#0b1815]/95 text-emerald-100',
+          violet: 'border-violet-400/35 bg-[#120f1e]/95 text-violet-100',
+          rose: 'border-rose-400/35 bg-[#1d0e14]/95 text-rose-100',
+        };
+        const el = document.createElement('div');
+        el.className = `toast-enter pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-2xl backdrop-blur-xl ${tones[tone] || tones.cyan}`;
+        el.textContent = message;
+        toastContainer.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 180ms ease, transform 180ms ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 200);
+        }, 2500);
+      }
+
+      // ============================================================
+      // TAB SWITCHING
+      // ============================================================
+      const tabButtons = document.querySelectorAll('[role="tab"]');
+      const tabPanels = {
+        screen: document.getElementById('panelScreen'),
+        audio: document.getElementById('panelAudio'),
+        mic: document.getElementById('panelMic'),
+      };
+      let activeTab = 'screen';
+
+      function switchTab(tabName) {
+        if (!tabPanels[tabName]) return;
+        activeTab = tabName;
+
+        tabButtons.forEach((btn) => {
+          const isTarget = btn.dataset.tab === tabName;
+          btn.setAttribute('aria-selected', String(isTarget));
+        });
+
+        Object.entries(tabPanels).forEach(([key, panel]) => {
+          panel.classList.toggle('hidden', key !== tabName);
+        });
+
+        // Cleanly stop audio when leaving audio tab
+        if (tabName !== 'audio') {
+          stopAllAudio();
+        } else {
+          resizeAudioCanvas();
+          drawIdleAudioWave();
+        }
+
+        if (tabName === 'mic') {
+          resizeMicCanvases();
+          if (!micStream) {
+            drawIdleMicCanvas();
+            drawVuBar(0, 0);
+          }
+        }
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // ============================================================
+      // TAB 1: SCREEN DIAGNOSTICS & LIVE FPS/HZ
+      // ============================================================
+      const infoResolution = document.getElementById('infoResolution');
+      const infoViewport = document.getElementById('infoViewport');
+      const infoDpr = document.getElementById('infoDpr');
+      const infoPhysical = document.getElementById('infoPhysical');
+      const infoColorDepth = document.getElementById('infoColorDepth');
+      const infoColorGamut = document.getElementById('infoColorGamut');
+      const infoHz = document.getElementById('infoHz');
+      const infoFps = document.getElementById('infoFps');
+      const fpsBar = document.getElementById('fpsBar');
+      const screenPatternsGrid = document.getElementById('screenPatternsGrid');
+      const btnStartScreenTest = document.getElementById('btnStartScreenTest');
+
+      const screenOverlay = document.getElementById('screenOverlay');
+      const overlayPatternCanvas = document.getElementById('overlayPatternCanvas');
+      const overlayHud = document.getElementById('overlayHud');
+      const overlayModeLabel = document.getElementById('overlayModeLabel');
+      const btnOverlayPrev = document.getElementById('btnOverlayPrev');
+      const btnOverlayNext = document.getElementById('btnOverlayNext');
+      const btnOverlayToggleHud = document.getElementById('btnOverlayToggleHud');
+      const btnOverlayExit = document.getElementById('btnOverlayExit');
+
+      const SCREEN_MODES = [
+        { id: 'black', name: 'Чёрный', desc: 'Засветы IPS / OLED', bg: '#000000', swatch: '#050505' },
+        { id: 'white', name: 'Белый', desc: 'Битые пиксели / тинт', bg: '#ffffff', swatch: '#ffffff' },
+        { id: 'red', name: 'Красный', desc: 'Субпиксель R', bg: '#ff0000', swatch: '#ef4444' },
+        { id: 'green', name: 'Зелёный', desc: 'Субпиксель G', bg: '#00ff00', swatch: '#22c55e' },
+        { id: 'blue', name: 'Синий', desc: 'Субпиксель B', bg: '#0000ff', swatch: '#3b82f6' },
+        { id: 'gray', name: 'Серый 50%', desc: 'Равномерность подсветки', bg: '#808080', swatch: '#808080' },
+        { id: 'gradient', name: 'Градиент', desc: 'Проверка бандинга', type: 'canvas', swatch: 'linear-gradient(90deg, #000, #fff)' },
+        { id: 'grid', name: 'Контраст и сетка', desc: 'Геометрия и чёткость', type: 'canvas', swatch: 'repeating-linear-gradient(45deg, #111 0 6px, #334155 6px 12px)' },
+      ];
+
+      let currentScreenMode = 0;
+      let overlayActive = false;
+      let hudHidden = false;
+
+      function updateDisplayInfo() {
+        const sw = window.screen.width || window.innerWidth;
+        const sh = window.screen.height || window.innerHeight;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const dpr = window.devicePixelRatio || 1;
+        const depth = window.screen.colorDepth || 24;
+
+        infoResolution.textContent = `${sw} × ${sh}`;
+        infoViewport.textContent = `Окно: ${vw} × ${vh}`;
+        infoDpr.textContent = `${Number.isInteger(dpr) ? dpr : dpr.toFixed(2)}×`;
+        infoPhysical.textContent = `Физ.: ${Math.round(sw * dpr)} × ${Math.round(sh * dpr)}`;
+        infoColorDepth.textContent = `${depth}-bit`;
+
+        const p3 = window.matchMedia && window.matchMedia('(color-gamut: p3)').matches;
+        infoColorGamut.textContent = p3 ? 'Display-P3 / Wide' : 'Стандарт sRGB';
+      }
+
+      // Render pattern buttons
+      function buildScreenPatternCards() {
+        screenPatternsGrid.innerHTML = '';
+        SCREEN_MODES.forEach((mode, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ctrl-btn group flex items-center gap-3 rounded-xl p-2.5 text-left';
+          btn.innerHTML = `
+            <span class="h-9 w-9 shrink-0 rounded-lg border border-white/20 shadow-inner" style="background: ${mode.swatch};"></span>
+            <span class="min-w-0">
+              <span class="block text-xs font-semibold text-slate-100 truncate">${mode.name}</span>
+              <span class="block text-[10px] text-slate-400 truncate">${mode.desc}</span>
+            </span>
+          `;
+          btn.addEventListener('click', () => openScreenOverlay(idx));
+          screenPatternsGrid.appendChild(btn);
+        });
+      }
+
+      function drawOverlayPattern(modeId) {
+        const canvas = overlayPatternCanvas;
+        const dpr = window.devicePixelRatio || 1;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (modeId === 'gradient') {
+          const bands = [
+            ['#000000', '#ffffff'],
+            ['#000000', '#ff0000'],
+            ['#000000', '#00ff00'],
+            ['#000000', '#0000ff'],
+          ];
+          const bandH = h / bands.length;
+          bands.forEach(([start, end], i) => {
+            const grad = ctx.createLinearGradient(0, 0, w, 0);
+            grad.addColorStop(0, start);
+            grad.addColorStop(1, end);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, i * bandH, w, Math.ceil(bandH) + 1);
+          });
+          // Subtle thin divider lines between bands
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.lineWidth = 1;
+          for (let i = 1; i < bands.length; i++) {
+            ctx.beginPath();
+            ctx.moveTo(0, i * bandH);
+            ctx.lineTo(w, i * bandH);
+            ctx.stroke();
+          }
+        } else if (modeId === 'grid') {
+          ctx.fillStyle = '#090b10';
+          ctx.fillRect(0, 0, w, h);
+
+          // Crisp geometry grid
+          const step = 40;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let x = 0.5; x < w; x += step) {
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+          }
+          for (let y = 0.5; y < h; y += step) {
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+
+          // Center crosshair & circles
+          const cx = w / 2;
+          const cy = h / 2;
+          const maxR = Math.min(w, h) * 0.36;
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 1.5;
+          [maxR, maxR * 0.66, maxR * 0.33].forEach((r) => {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+          ctx.beginPath();
+          ctx.moveTo(cx - maxR - 20, cy);
+          ctx.lineTo(cx + maxR + 20, cy);
+          ctx.moveTo(cx, cy - maxR - 20);
+          ctx.lineTo(cx, cy + maxR + 20);
+          ctx.stroke();
+
+          // 16-step grayscale contrast strip at bottom
+          const stripW = Math.min(w - 48, 640);
+          const stripH = 34;
+          const sx = (w - stripW) / 2;
+          const sy = h - stripH - 28;
+          const steps = 16;
+          const cellW = stripW / steps;
+          for (let i = 0; i < steps; i++) {
+            const v = Math.round((i / (steps - 1)) * 255);
+            ctx.fillStyle = `rgb(${v},${v},${v})`;
+            ctx.fillRect(sx + i * cellW, sy, Math.ceil(cellW), stripH);
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+          ctx.strokeRect(sx, sy, stripW, stripH);
+        }
+      }
+
+      function renderOverlayMode() {
+        const mode = SCREEN_MODES[currentScreenMode];
+        overlayModeLabel.textContent = `${currentScreenMode + 1}/${SCREEN_MODES.length} · ${mode.name}`;
+
+        if (mode.type === 'canvas') {
+          screenOverlay.style.background = '#000000';
+          overlayPatternCanvas.classList.remove('hidden');
+          drawOverlayPattern(mode.id);
+        } else {
+          overlayPatternCanvas.classList.add('hidden');
+          screenOverlay.style.background = mode.bg;
+        }
+      }
+
+      function openScreenOverlay(startIndex = 0) {
+        currentScreenMode = startIndex;
+        overlayActive = true;
+        hudHidden = false;
+        overlayHud.classList.remove('opacity-0', 'pointer-events-none');
+        screenOverlay.classList.remove('hidden');
+        renderOverlayMode();
+
+        // Try native Fullscreen API with graceful fallback to fixed inset-0 overlay (iOS Safari)
+        try {
+          if (screenOverlay.requestFullscreen) {
+            screenOverlay.requestFullscreen().catch(() => {});
+          } else if (screenOverlay.webkitRequestFullscreen) {
+            screenOverlay.webkitRequestFullscreen();
+          }
+        } catch (err) {
+          // Fallback overlay already active
+        }
+      }
+
+      function closeScreenOverlay() {
+        if (!overlayActive) return;
+        overlayActive = false;
+        screenOverlay.classList.add('hidden');
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        } catch (err) {
+          // Ignore
+        }
+      }
+
+      function stepScreenMode(delta) {
+        currentScreenMode = (currentScreenMode + delta + SCREEN_MODES.length) % SCREEN_MODES.length;
+        renderOverlayMode();
+      }
+
+      btnStartScreenTest.addEventListener('click', () => openScreenOverlay(0));
+
+      screenOverlay.addEventListener('click', (e) => {
+        if (e.target.closest('#overlayHud')) return;
+        if (hudHidden) {
+          hudHidden = false;
+          overlayHud.classList.remove('opacity-0', 'pointer-events-none');
+        }
+        stepScreenMode(1);
+      });
+
+      btnOverlayPrev.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepScreenMode(-1);
+      });
+
+      btnOverlayNext.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepScreenMode(1);
+      });
+
+      btnOverlayToggleHud.addEventListener('click', (e) => {
+        e.stopPropagation();
+        hudHidden = !hudHidden;
+        overlayHud.classList.toggle('opacity-0', hudHidden);
+        overlayHud.classList.toggle('pointer-events-none', hudHidden);
+      });
+
+      btnOverlayExit.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeScreenOverlay();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!overlayActive) return;
+        if (e.key === 'Escape') {
+          closeScreenOverlay();
+        } else if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          stepScreenMode(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepScreenMode(-1);
+        } else if (e.key.toLowerCase() === 'h') {
+          hudHidden = !hudHidden;
+          overlayHud.classList.toggle('opacity-0', hudHidden);
+          overlayHud.classList.toggle('pointer-events-none', hudHidden);
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && overlayActive) {
+          // Keep overlay closed when user exits fullscreen via Esc
+          overlayActive = false;
+          screenOverlay.classList.add('hidden');
+        } else if (overlayActive) {
+          renderOverlayMode();
+        }
+      });
+
+      // Live FPS / Refresh Rate Measurement via requestAnimationFrame
+      const STANDARD_HZ = [30, 50, 60, 75, 90, 100, 120, 144, 165, 180, 240, 360];
+      let fpsFrames = 0;
+      let fpsLastTime = performance.now();
+      let fpsSamples = [];
+
+      function snapHz(fps) {
+        let best = STANDARD_HZ[0];
+        let minDiff = Math.abs(fps - best);
+        for (const hz of STANDARD_HZ) {
+          const diff = Math.abs(fps - hz);
+          if (diff < minDiff) {
+            minDiff = diff;
+            best = hz;
+          }
+        }
+        return minDiff <= 8 ? best : Math.round(fps);
+      }
+
+      function measureFpsLoop(now) {
+        fpsFrames++;
+        const elapsed = now - fpsLastTime;
+        if (elapsed >= 500) {
+          const currentFps = (fpsFrames * 1000) / elapsed;
+          fpsSamples.push(currentFps);
+          if (fpsSamples.length > 6) fpsSamples.shift();
+          const avgFps = fpsSamples.reduce((a, b) => a + b, 0) / fpsSamples.length;
+          const estHz = snapHz(avgFps);
+
+          infoHz.textContent = `~${estHz} Hz`;
+          infoFps.textContent = `${avgFps.toFixed(1)} fps`;
+          const pct = Math.min(100, Math.max(12, Math.round((avgFps / 165) * 100)));
+          fpsBar.style.width = `${pct}%`;
+
+          fpsFrames = 0;
+          fpsLastTime = now;
+        }
+        requestAnimationFrame(measureFpsLoop);
+      }
+
+      // ============================================================
+      // TAB 2: HEADPHONES / WEB AUDIO DIAGNOSTICS
+      // ============================================================
+      const volumeSlider = document.getElementById('volumeSlider');
+      const volumeLabel = document.getElementById('volumeLabel');
+      const audioStatusDot = document.getElementById('audioStatusDot');
+      const audioStatusText = document.getElementById('audioStatusText');
+      const btnStopAudio = document.getElementById('btnStopAudio');
+      const audioWaveCanvas = document.getElementById('audioWaveCanvas');
+
+      const btnStereoLeft = document.getElementById('btnStereoLeft');
+      const btnStereoCenter = document.getElementById('btnStereoCenter');
+      const btnStereoRight = document.getElementById('btnStereoRight');
+
+      const btnPhaseIn = document.getElementById('btnPhaseIn');
+      const btnPhaseOut = document.getElementById('btnPhaseOut');
+      const btnBassPulse = document.getElementById('btnBassPulse');
+
+      const freqSlider = document.getElementById('freqSlider');
+      const freqReadout = document.getElementById('freqReadout');
+      const btnToggleTone = document.getElementById('btnToggleTone');
+      const btnSweep = document.getElementById('btnSweep');
+      const presetButtons = document.querySelectorAll('[data-preset]');
+
+      let audioCtx = null;
+      let masterGain = null;
+      let audioAnalyser = null;
+      let activeNodes = [];
+      let activeAudioMode = null; // 'left' | 'center' | 'right' | 'tone' | 'sweep' | 'phase-in' | 'phase-out' | 'bass'
+      let audioWaveRaf = null;
+      let sweepRaf = null;
+      let sweepTimer = null;
+      let pulseInterval = null;
+      let toneOsc = null;
+      let activeWaveColor = '#22d3ee';
+
+      // Logarithmic conversion: slider 0..1000 <-> 20..20000 Hz
+      function sliderToFreq(pos) {
+        return Math.round(20 * Math.pow(1000, pos / 1000));
+      }
+      function freqToSlider(freq) {
+        const clamped = Math.min(20000, Math.max(20, freq));
+        return Math.round((Math.log(clamped / 20) / Math.log(1000)) * 1000);
+      }
+      function formatFreq(freq) {
+        if (freq >= 1000) {
+          const khz = freq / 1000;
+          return `${khz >= 10 ? khz.toFixed(1) : khz.toFixed(2)} кГц`;
+        }
+        return `${freq} Гц`;
+      }
+
+      function ensureAudioContext() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) {
+          showToast('Web Audio API не поддерживается в этом браузере', 'rose');
+          return null;
+        }
+        if (!audioCtx) {
+          audioCtx = new Ctx();
+          masterGain = audioCtx.createGain();
+          audioAnalyser = audioCtx.createAnalyser();
+          audioAnalyser.fftSize = 2048;
+          masterGain.gain.value = getSafeGainValue();
+          masterGain.connect(audioAnalyser);
+          audioAnalyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function getSafeGainValue() {
+        const pct = Number(volumeSlider.value) / 100;
+        // Exponential taper & 0.45 cap so 100% is loud but not ear-shattering
+        return Math.pow(pct, 1.6) * 0.45;
+      }
+
+      function updateVolumeDisplay() {
+        const val = Number(volumeSlider.value);
+        if (val === 0) {
+          volumeLabel.textContent = '0% (без звука)';
+          volumeLabel.className = 'stat-num font-mono text-xs font-semibold text-slate-400';
+        } else if (val <= 50) {
+          volumeLabel.textContent = `${val}% (комфортно)`;
+          volumeLabel.className = 'stat-num font-mono text-xs font-semibold text-emerald-300';
+        } else if (val <= 75) {
+          volumeLabel.textContent = `${val}% (громко)`;
+          volumeLabel.className = 'stat-num font-mono text-xs font-semibold text-cyan-300';
+        } else {
+          volumeLabel.textContent = `${val}% (осторожно!)`;
+          volumeLabel.className = 'stat-num font-mono text-xs font-semibold text-rose-300';
+        }
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(getSafeGainValue(), audioCtx.currentTime, 0.02);
+        }
+      }
+
+      function clearActiveButtons() {
+        [btnStereoLeft, btnStereoCenter, btnStereoRight, btnPhaseIn, btnPhaseOut, btnBassPulse].forEach((b) => {
+          b.classList.remove('active-channel', 'active-channel-emerald', 'active-channel-violet');
+        });
+        btnToggleTone.innerHTML = '<i data-lucide="play" class="h-3.5 w-3.5"></i><span>Включить тон</span>';
+        btnSweep.innerHTML = '<i data-lucide="trending-up" class="h-3.5 w-3.5"></i><span>Свип 20 → 20 000 Гц</span>';
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function setAudioStatus(label, colorClass = 'bg-slate-500') {
+        audioStatusText.textContent = label;
+        audioStatusDot.className = `h-2 w-2 rounded-full ${colorClass}`;
+      }
+
+      function stopAllAudio() {
+        if (pulseInterval) {
+          clearInterval(pulseInterval);
+          pulseInterval = null;
+        }
+        if (sweepTimer) {
+          clearTimeout(sweepTimer);
+          sweepTimer = null;
+        }
+        if (sweepRaf) {
+          cancelAnimationFrame(sweepRaf);
+          sweepRaf = null;
+        }
+        if (audioWaveRaf) {
+          cancelAnimationFrame(audioWaveRaf);
+          audioWaveRaf = null;
+        }
+
+        activeNodes.forEach((node) => {
+          try {
+            if (typeof node.stop === 'function') node.stop();
+          } catch (e) {}
+          try {
+            if (typeof node.disconnect === 'function') node.disconnect();
+          } catch (e) {}
+        });
+        activeNodes = [];
+        toneOsc = null;
+        activeAudioMode = null;
+
+        clearActiveButtons();
+        setAudioStatus('Тишина', 'bg-slate-500');
+        drawIdleAudioWave();
+      }
+
+      function resizeAudioCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = audioWaveCanvas.parentElement.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        audioWaveCanvas.width = Math.floor(rect.width * dpr);
+        audioWaveCanvas.height = Math.floor(rect.height * dpr);
+      }
+
+      function drawIdleAudioWave() {
+        resizeAudioCanvas();
+        const ctx = audioWaveCanvas.getContext('2d');
+        const w = audioWaveCanvas.width;
+        const h = audioWaveCanvas.height;
+        if (!w || !h) return;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = Math.max(1, window.devicePixelRatio || 1);
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.stroke();
+      }
+
+      function startAudioWaveAnimation() {
+        if (audioWaveRaf) cancelAnimationFrame(audioWaveRaf);
+        const bufferLength = audioAnalyser.fftSize;
+        const dataArray = new Uint8Array(bufferLength);
+
+        function render() {
+          if (!activeAudioMode || !audioAnalyser) return;
+          audioWaveRaf = requestAnimationFrame(render);
+          const ctx = audioWaveCanvas.getContext('2d');
+          const w = audioWaveCanvas.width;
+          const h = audioWaveCanvas.height;
+          if (!w || !h) return;
+
+          audioAnalyser.getByteTimeDomainData(dataArray);
+          ctx.clearRect(0, 0, w, h);
+
+          // Center reference line
+          ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, h / 2);
+          ctx.lineTo(w, h / 2);
+          ctx.stroke();
+
+          ctx.lineWidth = 2.2 * (window.devicePixelRatio || 1);
+          ctx.strokeStyle = activeWaveColor;
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = activeWaveColor;
+          ctx.beginPath();
+
+          const sliceWidth = w / bufferLength;
+          let x = 0;
+          for (let i = 0; i < bufferLength; i++) {
+            const v = dataArray[i] / 128.0;
+            const y = (v * h) / 2;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+            x += sliceWidth;
+          }
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+        render();
+      }
+
+      // Stereo Channel Test (L / L+R / R)
+      function startStereoTest(channel) {
+        if (activeAudioMode === channel) {
+          stopAllAudio();
+          return;
+        }
+        stopAllAudio();
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        activeAudioMode = channel;
+        const panVal = channel === 'left' ? -1 : channel === 'right' ? 1 : 0;
+        const baseFreq = channel === 'left' ? 392 : channel === 'right' ? 523.25 : 440;
+        activeWaveColor = channel === 'left' ? '#22d3ee' : channel === 'right' ? '#a78bfa' : '#34d399';
+
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = baseFreq;
+
+        let panner = null;
+        if (typeof ctx.createStereoPanner === 'function') {
+          panner = ctx.createStereoPanner();
+          panner.pan.value = panVal;
+          osc.connect(env);
+          env.connect(panner);
+          panner.connect(masterGain);
+          activeNodes.push(osc, env, panner);
+        } else {
+          osc.connect(env);
+          env.connect(masterGain);
+          activeNodes.push(osc, env);
+        }
+
+        // Smooth pulsing envelope
+        const triggerPulse = () => {
+          if (!audioCtx || activeAudioMode !== channel) return;
+          const t = audioCtx.currentTime;
+          env.gain.cancelScheduledValues(t);
+          env.gain.setValueAtTime(0.001, t);
+          env.gain.linearRampToValueAtTime(1.0, t + 0.06);
+          env.gain.exponentialRampToValueAtTime(0.18, t + 0.45);
+          env.gain.linearRampToValueAtTime(0.001, t + 0.65);
+        };
+
+        osc.start();
+        triggerPulse();
+        pulseInterval = setInterval(triggerPulse, 780);
+
+        if (channel === 'left') {
+          btnStereoLeft.classList.add('active-channel');
+          setAudioStatus('Левый канал (L)', 'bg-cyan-400 animate-pulse');
+        } else if (channel === 'right') {
+          btnStereoRight.classList.add('active-channel-violet');
+          setAudioStatus('Правый канал (R)', 'bg-violet-400 animate-pulse');
+        } else {
+          btnStereoCenter.classList.add('active-channel-emerald');
+          setAudioStatus('Центр (L+R)', 'bg-emerald-400 animate-pulse');
+        }
+
+        resizeAudioCanvas();
+        startAudioWaveAnimation();
+      }
+
+      // Phase Test (0° in-phase vs 180° out-of-phase)
+      function startPhaseTest(inPhase) {
+        const mode = inPhase ? 'phase-in' : 'phase-out';
+        if (activeAudioMode === mode) {
+          stopAllAudio();
+          return;
+        }
+        stopAllAudio();
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        activeAudioMode = mode;
+        activeWaveColor = inPhase ? '#34d399' : '#a78bfa';
+
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.value = 140;
+
+        const gainL = ctx.createGain();
+        const gainR = ctx.createGain();
+        gainL.gain.value = 0.8;
+        gainR.gain.value = inPhase ? 0.8 : -0.8;
+
+        const merger = ctx.createChannelMerger(2);
+        osc.connect(gainL);
+        osc.connect(gainR);
+        gainL.connect(merger, 0, 0);
+        gainR.connect(merger, 0, 1);
+        merger.connect(masterGain);
+
+        osc.start();
+        activeNodes.push(osc, gainL, gainR, merger);
+
+        if (inPhase) {
+          btnPhaseIn.classList.add('active-channel-emerald');
+          setAudioStatus('В фазе (0°)', 'bg-emerald-400 animate-pulse');
+        } else {
+          btnPhaseOut.classList.add('active-channel-violet');
+          setAudioStatus('Противофаза (180°)', 'bg-violet-400 animate-pulse');
+        }
+
+        resizeAudioCanvas();
+        startAudioWaveAnimation();
+      }
+
+      // Sub-Bass Pulse Test (35 -> 80 Hz)
+      function startBassPulseTest() {
+        if (activeAudioMode === 'bass') {
+          stopAllAudio();
+          return;
+        }
+        stopAllAudio();
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        activeAudioMode = 'bass';
+        activeWaveColor = '#22d3ee';
+
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 35;
+
+        osc.connect(env);
+        env.connect(masterGain);
+        osc.start();
+        activeNodes.push(osc, env);
+
+        const runBassCycle = () => {
+          if (!audioCtx || activeAudioMode !== 'bass') return;
+          const t = audioCtx.currentTime;
+          osc.frequency.cancelScheduledValues(t);
+          osc.frequency.setValueAtTime(35, t);
+          osc.frequency.exponentialRampToValueAtTime(80, t + 1.4);
+          osc.frequency.exponentialRampToValueAtTime(35, t + 2.4);
+
+          env.gain.cancelScheduledValues(t);
+          env.gain.setValueAtTime(0.05, t);
+          env.gain.linearRampToValueAtTime(1.0, t + 0.25);
+          env.gain.setValueAtTime(1.0, t + 2.1);
+          env.gain.linearRampToValueAtTime(0.05, t + 2.45);
+        };
+
+        runBassCycle();
+        pulseInterval = setInterval(runBassCycle, 2500);
+
+        btnBassPulse.classList.add('active-channel');
+        setAudioStatus('Саб-бас 35–80 Гц', 'bg-cyan-400 animate-pulse');
+        resizeAudioCanvas();
+        startAudioWaveAnimation();
+      }
+
+      // Frequency Generator (Continuous Tone)
+      function startContinuousTone(freq) {
+        stopAllAudio();
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        activeAudioMode = 'tone';
+        activeWaveColor = '#22d3ee';
+
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        env.gain.setValueAtTime(0.001, ctx.currentTime);
+        env.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 0.04);
+
+        osc.connect(env);
+        env.connect(masterGain);
+        osc.start();
+
+        toneOsc = osc;
+        activeNodes.push(osc, env);
+
+        btnToggleTone.innerHTML = '<i data-lucide="square" class="h-3.5 w-3.5 fill-current"></i><span>Остановить тон</span>';
+        if (window.lucide) window.lucide.createIcons();
+        setAudioStatus(`Тон ${formatFreq(freq)}`, 'bg-cyan-400 animate-pulse');
+        resizeAudioCanvas();
+        startAudioWaveAnimation();
+      }
+
+      // Smooth Sweep 20 -> 20,000 Hz over 10 seconds
+      function startFrequencySweep() {
+        if (activeAudioMode === 'sweep') {
+          stopAllAudio();
+          return;
+        }
+        stopAllAudio();
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        activeAudioMode = 'sweep';
+        activeWaveColor = '#a78bfa';
+
+        const durationSec = 10;
+        const startTime = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(20, startTime);
+        osc.frequency.exponentialRampToValueAtTime(20000, startTime + durationSec);
+
+        env.gain.setValueAtTime(0.001, startTime);
+        env.gain.linearRampToValueAtTime(0.95, startTime + 0.15);
+        env.gain.setValueAtTime(0.95, startTime + durationSec - 0.3);
+        env.gain.linearRampToValueAtTime(0.001, startTime + durationSec);
+
+        osc.connect(env);
+        env.connect(masterGain);
+        osc.start(startTime);
+        osc.stop(startTime + durationSec + 0.05);
+        activeNodes.push(osc, env);
+
+        btnSweep.innerHTML = '<i data-lucide="square" class="h-3.5 w-3.5 fill-current"></i><span>Остановить свип</span>';
+        if (window.lucide) window.lucide.createIcons();
+        setAudioStatus('Свип 20 → 20 кГц', 'bg-violet-400 animate-pulse');
+
+        resizeAudioCanvas();
+        startAudioWaveAnimation();
+
+        const animStart = performance.now();
+        function updateSweepUI(now) {
+          if (activeAudioMode !== 'sweep') return;
+          const progress = Math.min(1, (now - animStart) / (durationSec * 1000));
+          const pos = Math.round(progress * 1000);
+          const curFreq = sliderToFreq(pos);
+          freqSlider.value = String(pos);
+          freqReadout.textContent = formatFreq(curFreq);
+          if (progress < 1) {
+            sweepRaf = requestAnimationFrame(updateSweepUI);
+          }
+        }
+        sweepRaf = requestAnimationFrame(updateSweepUI);
+
+        sweepTimer = setTimeout(() => {
+          stopAllAudio();
+          showToast('Свип 20 → 20 000 Гц завершён', 'violet');
+        }, durationSec * 1000 + 80);
+      }
+
+      volumeSlider.addEventListener('input', updateVolumeDisplay);
+      btnStopAudio.addEventListener('click', stopAllAudio);
+
+      btnStereoLeft.addEventListener('click', () => startStereoTest('left'));
+      btnStereoCenter.addEventListener('click', () => startStereoTest('center'));
+      btnStereoRight.addEventListener('click', () => startStereoTest('right'));
+
+      btnPhaseIn.addEventListener('click', () => startPhaseTest(true));
+      btnPhaseOut.addEventListener('click', () => startPhaseTest(false));
+      btnBassPulse.addEventListener('click', startBassPulseTest);
+
+      freqSlider.addEventListener('input', () => {
+        const freq = sliderToFreq(Number(freqSlider.value));
+        freqReadout.textContent = formatFreq(freq);
+        if (activeAudioMode === 'tone' && toneOsc && audioCtx) {
+          toneOsc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.015);
+          setAudioStatus(`Тон ${formatFreq(freq)}`, 'bg-cyan-400 animate-pulse');
+        }
+      });
+
+      btnToggleTone.addEventListener('click', () => {
+        if (activeAudioMode === 'tone') {
+          stopAllAudio();
+        } else {
+          startContinuousTone(sliderToFreq(Number(freqSlider.value)));
+        }
+      });
+
+      btnSweep.addEventListener('click', startFrequencySweep);
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const freq = Number(btn.dataset.preset);
+          freqSlider.value = String(freqToSlider(freq));
+          freqReadout.textContent = formatFreq(freq);
+          startContinuousTone(freq);
+        });
+      });
+
+      // ============================================================
+      // TAB 3: MICROPHONE OSCILLOSCOPE, VU METER & 5s RECORDER
+      // ============================================================
+      const btnToggleMic = document.getElementById('btnToggleMic');
+      const micAlert = document.getElementById('micAlert');
+      const micDot = document.getElementById('micDot');
+      const micDeviceName = document.getElementById('micDeviceName');
+      const micDbText = document.getElementById('micDbText');
+      const micLevelBadge = document.getElementById('micLevelBadge');
+      const micPeakText = document.getElementById('micPeakText');
+      const micOscCanvas = document.getElementById('micOscCanvas');
+      const micVuCanvas = document.getElementById('micVuCanvas');
+
+      const btnRecordSample = document.getElementById('btnRecordSample');
+      const recBtnText = document.getElementById('recBtnText');
+      const recProgressWrap = document.getElementById('recProgressWrap');
+      const recTimer = document.getElementById('recTimer');
+      const recProgressBar = document.getElementById('recProgressBar');
+      const playbackWrap = document.getElementById('playbackWrap');
+      const sampleAudio = document.getElementById('sampleAudio');
+      const btnReplaySample = document.getElementById('btnReplaySample');
+
+      let micStream = null;
+      let micAudioCtx = null;
+      let micAnalyser = null;
+      let micRaf = null;
+      let micPeakHold = 0;
+      let micPeakHoldTime = 0;
+
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let recordedUrl = null;
+      let recInterval = null;
+      let recStopTimeout = null;
+      let isRecording = false;
+
+      function showMicAlert(msg) {
+        if (!msg) {
+          micAlert.classList.add('hidden');
+          micAlert.textContent = '';
+          return;
+        }
+        micAlert.textContent = msg;
+        micAlert.classList.remove('hidden');
+      }
+
+      function resizeMicCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        [micOscCanvas, micVuCanvas].forEach((canvas) => {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            canvas.width = Math.floor(rect.width * dpr);
+            canvas.height = Math.floor(rect.height * dpr);
+          }
+        });
+      }
+
+      function drawIdleMicCanvas() {
+        resizeMicCanvases();
+        const ctx = micOscCanvas.getContext('2d');
+        const w = micOscCanvas.width;
+        const h = micOscCanvas.height;
+        if (!w || !h) return;
+        ctx.clearRect(0, 0, w, h);
+
+        // Faint oscilloscope grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(0, (h * i) / 4);
+          ctx.lineTo(w, (h * i) / 4);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+        ctx.lineWidth = 1.5 * (window.devicePixelRatio || 1);
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.stroke();
+      }
+
+      function drawVuBar(level01, peak01) {
+        const ctx = micVuCanvas.getContext('2d');
+        const w = micVuCanvas.width;
+        const h = micVuCanvas.height;
+        if (!w || !h) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const segments = 40;
+        const gap = Math.max(2, Math.floor(w * 0.004));
+        const segW = (w - gap * (segments - 1)) / segments;
+        const activeSegs = Math.round(level01 * segments);
+        const peakSeg = Math.round(peak01 * segments) - 1;
+
+        for (let i = 0; i < segments; i++) {
+          const x = i * (segW + gap);
+          const ratio = i / segments;
+          let color = '#34d399';
+          if (ratio > 0.82) color = '#fb7185';
+          else if (ratio > 0.62) color = '#fbbf24';
+          else if (ratio > 0.35) color = '#22d3ee';
+
+          if (i < activeSegs) {
+            ctx.fillStyle = color;
+          } else if (i === peakSeg && peak01 > 0.02) {
+            ctx.fillStyle = '#ffffff';
+          } else {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+          }
+          ctx.fillRect(x, 0, Math.max(1, segW), h);
+        }
+      }
+
+      function startMicVisualizer() {
+        if (micRaf) cancelAnimationFrame(micRaf);
+        const bufferLen = micAnalyser.fftSize;
+        const timeData = new Uint8Array(bufferLen);
+
+        function loop(now) {
+          if (!micStream || !micAnalyser) return;
+          micRaf = requestAnimationFrame(loop);
+
+          micAnalyser.getByteTimeDomainData(timeData);
+
+          // Compute RMS and Peak
+          let sumSq = 0;
+          let maxAmp = 0;
+          for (let i = 0; i < bufferLen; i++) {
+            const norm = (timeData[i] - 128) / 128;
+            sumSq += norm * norm;
+            const abs = Math.abs(norm);
+            if (abs > maxAmp) maxAmp = abs;
+          }
+          const rms = Math.sqrt(sumSq / bufferLen);
+          const db = rms > 0.0001 ? 20 * Math.log10(rms) : -100;
+          // Visual boost for comfortable voice levels
+          const visualLevel = Math.min(1, maxAmp * 1.45);
+
+          if (visualLevel >= micPeakHold || now - micPeakHoldTime > 1200) {
+            micPeakHold = visualLevel;
+            micPeakHoldTime = now;
+          } else {
+            micPeakHold = Math.max(visualLevel, micPeakHold - 0.008);
+          }
+
+          micDbText.textContent = db <= -90 ? '-∞ dB' : `${db.toFixed(1)} dB`;
+          micPeakText.textContent = `Пик: ${Math.round(micPeakHold * 100)}%`;
+
+          if (maxAmp > 0.92) {
+            micLevelBadge.textContent = 'Клиппинг!';
+            micLevelBadge.className = 'rounded-md border border-rose-400/40 bg-rose-500/20 px-2 py-0.5 text-[11px] text-rose-200';
+          } else if (rms > 0.02) {
+            micLevelBadge.textContent = 'Сигнал в норме';
+            micLevelBadge.className = 'rounded-md border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[11px] text-emerald-200';
+          } else {
+            micLevelBadge.textContent = 'Тишина';
+            micLevelBadge.className = 'rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-slate-400';
+          }
+
+          // Draw Oscilloscope
+          const ctx = micOscCanvas.getContext('2d');
+          const w = micOscCanvas.width;
+          const h = micOscCanvas.height;
+          if (w && h) {
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i < 4; i++) {
+              ctx.beginPath();
+              ctx.moveTo(0, (h * i) / 4);
+              ctx.lineTo(w, (h * i) / 4);
+              ctx.stroke();
+            }
+
+            const waveColor = maxAmp > 0.92 ? '#fb7185' : '#34d399';
+            ctx.strokeStyle = waveColor;
+            ctx.lineWidth = 2.2 * (window.devicePixelRatio || 1);
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = waveColor;
+            ctx.beginPath();
+
+            const sliceW = w / bufferLen;
+            let x = 0;
+            for (let i = 0; i < bufferLen; i++) {
+              const v = timeData[i] / 128.0;
+              const y = (v * h) / 2;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+              x += sliceW;
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
+
+          drawVuBar(visualLevel, micPeakHold);
+        }
+        micRaf = requestAnimationFrame(loop);
+      }
+
+      async function enableMicrophone() {
+        showMicAlert('');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showMicAlert(
+            'Браузер не предоставляет доступ к микрофону (требуется HTTPS или локальный запуск).'
+          );
+          return;
+        }
+
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: false,
+              autoGainControl: false,
+            },
+          });
+
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          micAudioCtx = new Ctx();
+          const source = micAudioCtx.createMediaStreamSource(micStream);
+          micAnalyser = micAudioCtx.createAnalyser();
+          micAnalyser.fftSize = 2048;
+          micAnalyser.smoothingTimeConstant = 0.8;
+          // Intentionally NOT connected to destination to avoid acoustic feedback!
+          source.connect(micAnalyser);
+
+          const track = micStream.getAudioTracks()[0];
+          micDeviceName.textContent = track && track.label ? track.label : 'Микрофон активен';
+          micDot.className = 'h-2 w-2 rounded-full bg-emerald-400 animate-pulse';
+
+          btnToggleMic.innerHTML = '<i data-lucide="mic-off" class="h-4 w-4"></i><span>Выключить микрофон</span>';
+          btnToggleMic.className =
+            'inline-flex items-center justify-center gap-2 rounded-xl border border-rose-400/45 bg-rose-500/20 px-5 py-3 text-sm font-bold text-rose-100 transition hover:bg-rose-500/30 shrink-0';
+          if (window.lucide) window.lucide.createIcons();
+
+          btnRecordSample.disabled = false;
+          resizeMicCanvases();
+          startMicVisualizer();
+          showToast('Микрофон включён (прослушка без эха)', 'emerald');
+        } catch (err) {
+          let msg = 'Не удалось подключить микрофон.';
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            msg = 'Доступ к микрофону запрещён. Разрешите использование микрофона в настройках браузера и повторите попытку.';
+          } else if (err && err.name === 'NotFoundError') {
+            msg = 'Микрофон не найден. Проверьте подключение гарнитуры или устройства ввода.';
+          } else if (err && err.name === 'NotReadableError') {
+            msg = 'Микрофон занят другим приложением (например, Discord или Zoom).';
+          }
+          showMicAlert(msg);
+          showToast('Нет доступа к микрофону', 'rose');
+        }
+      }
+
+      function disableMicrophone() {
+        stopRecordingSample(true);
+        if (micRaf) {
+          cancelAnimationFrame(micRaf);
+          micRaf = null;
+        }
+        if (micStream) {
+          micStream.getTracks().forEach((t) => t.stop());
+          micStream = null;
+        }
+        if (micAudioCtx) {
+          micAudioCtx.close().catch(() => {});
+          micAudioCtx = null;
+        }
+        micAnalyser = null;
+        micPeakHold = 0;
+
+        micDeviceName.textContent = 'Микрофон выключен';
+        micDot.className = 'h-2 w-2 rounded-full bg-slate-500';
+        micDbText.textContent = '-∞ dB';
+        micPeakText.textContent = 'Пик: 0%';
+        micLevelBadge.textContent = 'Ожидание';
+        micLevelBadge.className = 'rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-slate-400';
+
+        btnToggleMic.innerHTML = '<i data-lucide="mic" class="h-4 w-4"></i><span>Включить микрофон</span>';
+        btnToggleMic.className =
+          'inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-5 py-3 text-sm font-bold text-[#07080d] shadow-[0_0_26px_-6px_rgba(52,211,153,0.8)] transition hover:brightness-110 shrink-0';
+        if (window.lucide) window.lucide.createIcons();
+
+        btnRecordSample.disabled = true;
+        drawIdleMicCanvas();
+        drawVuBar(0, 0);
+      }
+
+      function startRecordingSample() {
+        if (!micStream) {
+          showToast('Сначала включите микрофон', 'rose');
+          return;
+        }
+        if (typeof MediaRecorder === 'undefined') {
+          showMicAlert('Запись через MediaRecorder не поддерживается в этом браузере.');
+          return;
+        }
+
+        if (isRecording) {
+          stopRecordingSample(false);
+          return;
+        }
+
+        recordedChunks = [];
+        let options = {};
+        if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+          options.mimeType = 'audio/webm;codecs=opus';
+        } else if (MediaRecorder.isTypeSupported('audio/webm')) {
+          options.mimeType = 'audio/webm';
+        } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+          options.mimeType = 'audio/mp4';
+        }
+
+        try {
+          mediaRecorder = new MediaRecorder(micStream, options);
+        } catch (e) {
+          mediaRecorder = new MediaRecorder(micStream);
+        }
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          isRecording = false;
+          clearInterval(recInterval);
+          clearTimeout(recStopTimeout);
+          recProgressWrap.classList.add('hidden');
+          recBtnText.textContent = 'Записать пробу (5 сек)';
+
+          if (recordedChunks.length > 0) {
+            const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+            recordedUrl = URL.createObjectURL(blob);
+            sampleAudio.src = recordedUrl;
+            playbackWrap.classList.remove('hidden');
+            showToast('5-секундная проба записана — можно слушать!', 'emerald');
+          }
+        };
+
+        isRecording = true;
+        mediaRecorder.start();
+        recBtnText.textContent = 'Остановить запись';
+        recProgressWrap.classList.remove('hidden');
+
+        const durationMs = 5000;
+        const startTs = performance.now();
+        recProgressBar.style.width = '0%';
+        recTimer.textContent = '5.0 сек';
+
+        recInterval = setInterval(() => {
+          const elapsed = performance.now() - startTs;
+          const remaining = Math.max(0, (durationMs - elapsed) / 1000);
+          const pct = Math.min(100, (elapsed / durationMs) * 100);
+          recTimer.textContent = `${remaining.toFixed(1)} сек`;
+          recProgressBar.style.width = `${pct}%`;
+        }, 60);
+
+        recStopTimeout = setTimeout(() => {
+          stopRecordingSample(false);
+        }, durationMs);
+      }
+
+      function stopRecordingSample(silent) {
+        clearInterval(recInterval);
+        clearTimeout(recStopTimeout);
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          if (silent) {
+            mediaRecorder.onstop = null;
+          }
+          mediaRecorder.stop();
+        }
+        isRecording = false;
+        recProgressWrap.classList.add('hidden');
+        recBtnText.textContent = 'Записать пробу (5 сек)';
+      }
+
+      btnToggleMic.addEventListener('click', () => {
+        if (micStream) disableMicrophone();
+        else enableMicrophone();
+      });
+
+      btnRecordSample.addEventListener('click', startRecordingSample);
+
+      btnReplaySample.addEventListener('click', () => {
+        if (!sampleAudio.src) return;
+        sampleAudio.currentTime = 0;
+        sampleAudio.play().catch(() => {});
+      });
+
+      // ============================================================
+      // RESIZE & INIT
+      // ============================================================
+      window.addEventListener('resize', () => {
+        updateDisplayInfo();
+        if (overlayActive) renderOverlayMode();
+        if (activeTab === 'audio') {
+          resizeAudioCanvas();
+          if (!activeAudioMode) drawIdleAudioWave();
+        }
+        if (activeTab === 'mic') {
+          resizeMicCanvases();
+          if (!micStream) {
+            drawIdleMicCanvas();
+            drawVuBar(0, 0);
+          }
+        }
+      });
+
+      updateDisplayInfo();
+      buildScreenPatternCards();
+      updateVolumeDisplay();
+      freqSlider.value = String(freqToSlider(440));
+      freqReadout.textContent = formatFreq(440);
+      requestAnimationFrame(measureFpsLoop);
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>

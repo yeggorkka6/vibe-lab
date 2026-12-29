@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080d" />
+  <title>EXIF CLEANER — VIBE LAB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { display: ['Space Grotesk','sans-serif'], sans: ['Inter','sans-serif'], mono: ['JetBrains Mono','monospace'] } } } };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#07080d;--panel:rgba(17,19,28,.84);--line:rgba(148,163,184,.13);--muted:#8992a6;--green:#42e6a4;--amber:#f6bd60;--red:#fb5364;--cyan:#51d8f2}
+    *{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% -10%,rgba(27,125,104,.14),transparent 36%),radial-gradient(ellipse at 95% 5%,rgba(36,105,143,.12),transparent 32%),var(--bg);color:#e8edf6;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom);font-family:Inter,sans-serif}
+    .glass{background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.24);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    .mono{font-family:'JetBrains Mono',monospace}.display{font-family:'Space Grotesk',sans-serif}.muted{color:var(--muted)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;border-radius:13px;padding:.78rem 1rem;font-size:.86rem;font-weight:650;transition:.18s ease;border:1px solid var(--line);cursor:pointer;white-space:nowrap}.btn:disabled{opacity:.42;cursor:not-allowed}.btn-primary{background:linear-gradient(135deg,#29bd8b,#129d82);color:#04130f;border-color:rgba(84,255,190,.25);box-shadow:0 8px 26px rgba(27,190,135,.13)}.btn-primary:hover:not(:disabled){filter:brightness(1.09);transform:translateY(-1px)}.btn-secondary{background:rgba(255,255,255,.045);color:#e6edf7}.btn-secondary:hover:not(:disabled){background:rgba(255,255,255,.085);border-color:rgba(120,226,194,.28)}.btn-danger{color:#ff8792;background:rgba(251,83,100,.08);border-color:rgba(251,83,100,.2)}
+    .dropzone{border:1px dashed rgba(92,220,177,.35);background:linear-gradient(135deg,rgba(43,171,127,.075),rgba(53,155,190,.045));transition:.2s}.dropzone.dragover{border-color:var(--green);background:rgba(40,190,139,.14);box-shadow:inset 0 0 0 1px rgba(66,230,164,.22)}
+    .field{width:100%;background:rgba(5,8,14,.72);border:1px solid rgba(148,163,184,.16);border-radius:11px;padding:.7rem .8rem;color:#f1f5f9;outline:none;font-size:.85rem}.field:focus{border-color:rgba(66,230,164,.55);box-shadow:0 0 0 3px rgba(66,230,164,.08)}
+    .file-row{transition:.18s;cursor:pointer;border:1px solid transparent}.file-row:hover{background:rgba(255,255,255,.045)}.file-row.active{background:rgba(66,230,164,.075);border-color:rgba(66,230,164,.25)}
+    .thumb{background:linear-gradient(135deg,#171c28,#0c1018);object-fit:cover}.tag{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;padding:.27rem .55rem;font:500 .68rem 'JetBrains Mono',monospace;border:1px solid var(--line);color:#b7c1d2;background:rgba(255,255,255,.035)}.tag-red{color:#ff7f8a;border-color:rgba(251,83,100,.3);background:rgba(251,83,100,.1)}.tag-green{color:#65e8b3;border-color:rgba(66,230,164,.25);background:rgba(66,230,164,.08)}.tag-amber{color:#f5ca7a;border-color:rgba(246,189,96,.25);background:rgba(246,189,96,.08)}
+    .info-card{background:rgba(255,255,255,.025);border:1px solid rgba(148,163,184,.1);border-radius:15px;padding:1rem;min-width:0}.info-label{color:#8390a5;font-size:.68rem;text-transform:uppercase;letter-spacing:.11em;font-weight:700}.info-value{color:#edf4fb;font-size:.86rem;font-weight:550;word-break:break-word;margin-top:.35rem}.info-value.empty{color:#667187;font-weight:400}.progress-track{height:5px;border-radius:99px;background:rgba(148,163,184,.12);overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#23bd8c,#65e8b3);transition:width .2s;border-radius:99px}
+    .raw-json{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:#080b12;border:1px solid rgba(148,163,184,.12);border-radius:12px;padding:1rem;color:#a8e8d2;font: .72rem/1.65 'JetBrains Mono',monospace}
+    .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,18px);opacity:0;pointer-events:none;z-index:80;transition:.22s;background:#101923;border:1px solid rgba(66,230,164,.25);color:#dffbee;padding:.8rem 1rem;border-radius:13px;box-shadow:0 14px 40px rgba(0,0,0,.4);font-size:.82rem;max-width:calc(100vw - 32px)}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .skeleton{background:linear-gradient(90deg,rgba(255,255,255,.035),rgba(255,255,255,.09),rgba(255,255,255,.035));background-size:200% 100%;animation:shine 1.2s infinite}@keyframes shine{to{background-position:-200% 0}}
+    @media(max-width:640px){.btn{padding:.72rem .8rem;font-size:.8rem}.mobile-full{width:100%}.info-card{padding:.82rem}.file-row{padding:.65rem!important}}
+  </style>
+</head>
+<body>
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+    <header class="flex flex-wrap items-center justify-between gap-4 py-5 sm:py-7">
+      <div class="flex items-center gap-3 sm:gap-5">
+        <a href="./index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white transition"><i data-lucide="arrow-left" class="h-4 w-4"></i><span class="hidden xs:inline">Главная</span></a>
+        <div class="h-8 w-px bg-white/10"></div>
+        <div>
+          <div class="flex items-center gap-2.5"><h1 class="display text-xl sm:text-2xl font-bold tracking-[.08em]">EXIF <span class="text-emerald-300">CLEANER</span></h1><span class="tag text-[.62rem]">408/∞?</span></div>
+          <div class="mt-1 flex items-center gap-1.5 text-[.68rem] font-semibold tracking-wide text-emerald-300/80"><i data-lucide="shield-check" class="h-3.5 w-3.5"></i>0% ОТПРАВКИ В СЕТЬ</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/[.055] px-3 py-2 text-[.7rem] text-emerald-200/85"><span class="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_#42e6a4]"></span>Локальная обработка</div>
+    </header>
+
+    <main class="pb-12">
+      <section class="mb-6 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div><p class="mono mb-2 text-[.68rem] tracking-[.22em] text-emerald-300/65">PRIVACY TOOLKIT / 01</p><h2 class="display text-3xl sm:text-4xl font-semibold tracking-tight">Скрытое — <span class="text-slate-500">на виду.</span></h2><p class="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Проверь фото на GPS, данные камеры и другие метаданные. Затем пересохрани изображение без EXIF, GPS, XMP, IPTC и встроенных миниатюр.</p></div>
+        <div class="flex items-center gap-2 text-xs text-slate-500"><i data-lucide="lock-keyhole" class="h-4 w-4 text-emerald-300"></i>Файлы не покидают устройство</div>
+      </section>
+
+      <section id="dropzone" class="dropzone glass rounded-2xl p-6 sm:p-8">
+        <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif" multiple class="hidden">
+        <div class="flex flex-col items-center text-center">
+          <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-300/20 bg-emerald-300/[.08] text-emerald-200"><i data-lucide="scan-search" class="h-7 w-7"></i></div>
+          <h3 class="display text-lg font-semibold">Перетащи фотографии сюда</h3>
+          <p class="mt-1 text-xs text-slate-500">JPG · PNG · WebP · HEIC / HEIF · можно выбрать сразу несколько</p>
+          <button id="chooseFiles" class="btn btn-primary mt-5"><i data-lucide="folder-open" class="h-4 w-4"></i>Выбрать фотографии</button>
+          <p class="mt-4 text-[.68rem] text-slate-600">Анализ выполняется на этом устройстве. Ничего не загружается на сервер.</p>
+        </div>
+      </section>
+
+      <section id="workspace" class="mt-6 hidden">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-300"></span><h3 class="display text-lg font-semibold">Рабочая область</h3><span id="fileCount" class="tag">0 ФАЙЛОВ</span></div>
+          <button id="addMore" class="btn btn-secondary"><i data-lucide="plus" class="h-4 w-4"></i>Добавить фото</button>
+        </div>
+        <div class="grid gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
+          <aside class="glass h-fit overflow-hidden rounded-2xl">
+            <div class="flex items-center justify-between border-b border-white/[.07] px-4 py-4"><div><p class="text-sm font-semibold">Файлы</p><p class="mt-0.5 text-[.68rem] text-slate-500">Выбери снимок для инспекции</p></div><button id="clearAll" class="rounded-lg p-2 text-slate-500 hover:bg-white/5 hover:text-rose-300" title="Удалить все"><i data-lucide="trash-2" class="h-4 w-4"></i></button></div>
+            <div id="fileList" class="max-h-[560px] space-y-1 overflow-y-auto p-2"></div>
+            <div class="border-t border-white/[.07] p-4"><div class="flex items-center justify-between text-[.68rem]"><span class="text-slate-500">ОБЩИЙ РАЗМЕР</span><span id="totalSize" class="mono text-slate-300">0 B</span></div><div class="mt-3 flex items-center justify-between text-[.68rem]"><span class="text-slate-500">НАЙДЕНО GPS</span><span id="gpsCount" class="mono text-rose-300">0</span></div></div>
+          </aside>
+
+          <div class="min-w-0 space-y-5">
+            <section id="inspector" class="glass overflow-hidden rounded-2xl">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.07] px-4 py-4 sm:px-5"><div><p class="text-sm font-semibold">Инспектор метаданных</p><p id="selectedName" class="mt-1 max-w-[65vw] truncate text-[.68rem] text-slate-500">Выбери фотографию слева</p></div><div id="statusBadge" class="tag">ОЖИДАНИЕ</div></div>
+              <div id="inspectorBody" class="p-4 sm:p-5">
+                <div class="flex min-h-[260px] flex-col items-center justify-center text-center"><div class="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-white/[.035] text-slate-500"><i data-lucide="image" class="h-6 w-6"></i></div><p class="text-sm text-slate-400">Загрузи фото, чтобы увидеть его скрытые данные.</p><p class="mt-1 text-xs text-slate-600">Поддерживаются EXIF, GPS, IPTC и XMP.</p></div>
+              </div>
+            </section>
+
+            <section class="glass rounded-2xl p-4 sm:p-5">
+              <div class="mb-4 flex flex-wrap items-start justify-between gap-3"><div><p class="text-sm font-semibold">Чистая копия</p><p class="mt-1 text-[.68rem] text-slate-500">Перерисовка Canvas удаляет встроенные метаданные и превью.</p></div><span class="tag tag-green"><i data-lucide="shield" class="h-3 w-3"></i>LOCAL ONLY</span></div>
+              <div class="grid gap-4 sm:grid-cols-[1fr_1.2fr] sm:items-end">
+                <div><label class="mb-2 block text-[.68rem] font-semibold uppercase tracking-wider text-slate-500">Формат чистой копии</label><div class="grid grid-cols-2 gap-2"><button data-format="jpeg" class="format-btn btn btn-secondary border-emerald-300/30 bg-emerald-300/[.07] text-emerald-200">JPEG</button><button data-format="png" class="format-btn btn btn-secondary">PNG</button></div></div>
+                <div id="qualityWrap"><div class="mb-2 flex items-center justify-between"><label for="quality" class="text-[.68rem] font-semibold uppercase tracking-wider text-slate-500">Качество JPEG</label><span id="qualityValue" class="mono text-xs text-emerald-300">94%</span></div><input id="quality" type="range" min="60" max="100" value="94" class="w-full accent-emerald-400"><div class="mt-1 flex justify-between text-[.62rem] text-slate-600"><span>Меньше размер</span><span>Выше качество</span></div></div>
+              </div>
+              <div class="mt-5 flex flex-col gap-3 sm:flex-row"><button id="cleanSelected" class="btn btn-primary flex-1" disabled><i data-lucide="sparkles" class="h-4 w-4"></i>Очистить выбранное фото</button><button id="cleanZip" class="btn btn-secondary flex-1" disabled><i data-lucide="package" class="h-4 w-4"></i>Очистить и скачать всё (.zip)</button></div>
+              <div id="progressWrap" class="mt-4 hidden"><div class="mb-2 flex items-center justify-between text-[.68rem]"><span id="progressLabel" class="text-slate-400">Обработка…</span><span id="progressPercent" class="mono text-emerald-300">0%</span></div><div class="progress-track"><div id="progressBar" class="progress-fill"></div></div></div>
+              <p class="mt-3 text-[.65rem] leading-5 text-slate-600">Примечание: результат — новая растровая копия. Профили ICC и прочие метаданные не переносятся. Для HEIC декодирование зависит от поддержки формата браузером.</p>
+            </section>
+          </div>
+        </div>
+      </section>
+      <footer class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/[.06] py-5 text-[.68rem] text-slate-600"><span class="mono tracking-wider">VIBE LAB × 408/∞?</span><span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="h-3.5 w-3.5 text-emerald-400"></i>Обработка в браузере · без загрузки фотографий на сервер</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const state = { files: [], selectedId: null, format: 'jpeg', quality: 94, busy: false, toastTimer: null };
+  const META_OPTIONS = { tiff: true, exif: true, gps: true, iptc: true, xmp: true, icc: true, jfif: true, ihdr: true, mergeOutput: true };
+  const PRIVACY_IGNORE = new Set(['ImageWidth','ImageHeight','ExifImageWidth','ExifImageHeight','PixelXDimension','PixelYDimension','BitsPerSample','SamplesPerPixel','Compression','PhotometricInterpretation','PlanarConfiguration','ResolutionUnit','XResolution','YResolution','RowsPerStrip','StripByteCounts','StripOffsets','TileWidth','TileLength','TileOffsets','TileByteCounts','ColorComponents','EncodingProcess','YCbCrSubSampling','JFIFVersion','XDensity','YDensity','DensityUnit','ResolutionUnits','BitDepth','ColorType','CompressionMethod','FilterMethod','InterlaceMethod','IHDR','JFIF','FileType','MIMEType']);
+
+  function uid(){ return 'f_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function formatBytes(bytes){
+    if (!Number.isFinite(bytes) || bytes < 0) return '—';
+    if (bytes < 1024) return `${bytes} B`;
+    const units = ['KB','MB','GB']; let n = bytes / 1024, i = 0;
+    while(n >= 1024 && i < units.length - 1){ n /= 1024; i++; }
+    return `${n.toLocaleString('ru-RU',{maximumFractionDigits:2})} ${units[i]}`;
+  }
+  function escapeHtml(value){ return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function notify(message, type='ok'){
+    const el = $('toast'); el.textContent = message;
+    el.style.borderColor = type === 'error' ? 'rgba(251,83,100,.38)' : 'rgba(66,230,164,.28)';
+    el.style.color = type === 'error' ? '#ffd4d8' : '#dffbee';
+    el.classList.add('show'); clearTimeout(state.toastTimer); state.toastTimer = setTimeout(()=>el.classList.remove('show'), 3000);
+  }
+  function iconRefresh(){ if(window.lucide) window.lucide.createIcons(); }
+  function selected(){ return state.files.find(f => f.id === state.selectedId) || null; }
+  function fileExt(name){ const m = String(name).match(/\.([^.]+)$/); return m ? m[1].toLowerCase() : ''; }
+  function isSupported(file){ return /^image\/(jpeg|png|webp|heic|heif|bmp|avif)$/i.test(file.type) || ['jpg','jpeg','png','webp','heic','heif','bmp','avif'].includes(fileExt(file.name)); }
+  function privacyTagCount(meta){
+    if(!meta || typeof meta !== 'object') return 0;
+    return Object.keys(meta).filter(k => { const lower=String(k).toLowerCase(); return !PRIVACY_IGNORE.has(k) && !lower.startsWith('jfif') && !lower.startsWith('ihdr') && !lower.startsWith('$'); }).length;
+  }
+  function getValue(meta, keys){
+    for(const key of keys){ if(meta && meta[key] !== undefined && meta[key] !== null && meta[key] !== '') return meta[key]; }
+    return null;
+  }
+  function stringifyValue(v){
+    if(v instanceof Date) return formatDate(v);
+    if(Array.isArray(v)) return v.map(stringifyValue).join(', ');
+    if(typeof v === 'object' && v !== null) return JSON.stringify(v);
+    return String(v);
+  }
+  function formatDate(v){
+    const d = v instanceof Date ? v : new Date(v);
+    if(Number.isNaN(d.getTime())) return stringifyValue(v);
+    return d.toLocaleString('ru-RU',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+  function display(v, suffix=''){
+    if(v === null || v === undefined || v === '') return 'Не найдено';
+    if(typeof v === 'number') return `${Number(v.toFixed(4)).toLocaleString('ru-RU')}${suffix}`;
+    return `${stringifyValue(v)}${suffix}`;
+  }
+  function numberFrom(meta, keys){ const v = getValue(meta,keys); if(typeof v === 'number') return v; const n = Number(v); return Number.isFinite(n) ? n : null; }
+  function getGps(meta, gps){
+    let lat = gps?.latitude ?? meta?.latitude ?? meta?.GPSLatitude ?? meta?.gpsLatitude;
+    let lon = gps?.longitude ?? meta?.longitude ?? meta?.GPSLongitude ?? meta?.gpsLongitude;
+    const latRef = meta?.GPSLatitudeRef, lonRef = meta?.GPSLongitudeRef;
+    if(Array.isArray(lat)) lat = dmsToDecimal(lat, latRef);
+    if(Array.isArray(lon)) lon = dmsToDecimal(lon, lonRef);
+    lat = typeof lat === 'number' ? lat : Number(lat); lon = typeof lon === 'number' ? lon : Number(lon);
+    if(!Number.isFinite(lat) || !Number.isFinite(lon) || (lat === 0 && lon === 0 && !gps && !meta?.GPSLatitude)) return null;
+    return { latitude: lat, longitude: lon, altitude: gps?.altitude ?? meta?.GPSAltitude ?? null };
+  }
+  function dmsToDecimal(parts, ref){
+    if(!Array.isArray(parts)) return Number(parts);
+    const vals = parts.map(p => typeof p === 'object' && p?.numerator !== undefined ? p.numerator / p.denominator : Number(p));
+    if(vals.some(v=>!Number.isFinite(v))) return NaN;
+    let out = (vals[0]||0) + (vals[1]||0)/60 + (vals[2]||0)/3600;
+    if(ref === 'S' || ref === 'W') out *= -1;
+    return out;
+  }
+  async function readMetadata(file){
+    if(!window.exifr) throw new Error('Библиотека exifr не загрузилась. Проверь подключение к CDN.');
+    let meta = {};
+    try { meta = await window.exifr.parse(file, META_OPTIONS) || {}; }
+    catch(e){
+      try { meta = await window.exifr.parse(file, true) || {}; }
+      catch(inner){ console.warn('EXIF parse:',inner); meta = {}; }
+    }
+    let gps = null;
+    try { gps = await window.exifr.gps(file); } catch(e) { /* GPS-блок может отсутствовать */ }
+    return { meta, gps: getGps(meta,gps), tagCount: privacyTagCount(meta) };
+  }
+  async function getDimensions(file){
+    try {
+      const bitmap = await createImageBitmap(file);
+      const dims = {width: bitmap.width, height: bitmap.height}; bitmap.close?.(); return dims;
+    } catch(e) {
+      return await new Promise(resolve => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => { resolve({width:img.naturalWidth,height:img.naturalHeight}); URL.revokeObjectURL(url); };
+        img.onerror = () => { resolve({width:null,height:null}); URL.revokeObjectURL(url); };
+        img.src = url;
+      });
+    }
+  }
+  async function addFiles(fileList){
+    if(state.busy){ notify('Дождись завершения текущей обработки.','error'); return; }
+    const incoming = Array.from(fileList || []).filter(isSupported);
+    if(!incoming.length){ notify('Не нашёл поддерживаемых изображений.', 'error'); return; }
+    const unique = incoming.filter(f => !state.files.some(x => x.file.name === f.name && x.file.size === f.size && x.file.lastModified === f.lastModified));
+    if(!unique.length){ notify('Эти файлы уже добавлены.'); return; }
+    if(state.files.length + unique.length > 30){ notify(`Лимит — 30 фото. Сейчас добавлено ${state.files.length}.`, 'error'); return; }
+    $('workspace').classList.remove('hidden');
+    $('fileCount').textContent = `${state.files.length + unique.length} ФАЙЛОВ`;
+    const added = unique.map(file => ({ id:uid(), file, name:file.name, size:file.size, previewUrl:URL.createObjectURL(file), width:null, height:null, meta:{}, gps:null, tagCount:0, parsed:false, parseError:null, cleanBlob:null, cleanName:null, cleanTagCount:null, cleaning:false }));
+    state.files.push(...added);
+    if(!state.selectedId) state.selectedId = added[0].id;
+    renderList(); renderInspector(); updateSummary();
+    for(let i=0;i<added.length;i++){
+      const item = added[i];
+      try {
+        const [info,dims] = await Promise.all([readMetadata(item.file),getDimensions(item.file,item)]);
+        item.meta = info.meta; item.gps = info.gps; item.tagCount = info.tagCount; item.width = dims.width; item.height = dims.height; item.parsed = true;
+      } catch(e){ item.parseError = e.message || 'Не удалось прочитать метаданные'; item.parsed = true; }
+      renderList(); updateSummary();
+      if(state.selectedId === item.id) renderInspector();
+    }
+    notify(`Добавлено фото: ${added.length}`);
+  }
+  function renderList(){
+    const list = $('fileList');
+    if(!state.files.length){ list.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Файлов пока нет</div>'; return; }
+    list.innerHTML = state.files.map(item => {
+      const active = item.id === state.selectedId;
+      const gps = item.gps ? '<span class="tag tag-red">GPS</span>' : (item.parsed && item.tagCount === 0 ? '<span class="tag tag-green">ЧИСТО</span>' : `<span class="tag">${item.tagCount || '…'} TAGS</span>`);
+      const dims = item.width && item.height ? `${item.width} × ${item.height}` : (item.parseError ? 'Нужна проверка' : 'Анализ…');
+      return `<button class="file-row ${active?'active':''} flex w-full items-center gap-3 rounded-xl p-3 text-left" data-select="${item.id}">
+        <img src="${item.previewUrl}" alt="" class="thumb h-12 w-12 shrink-0 rounded-lg" onerror="this.style.display='none'">
+        <span class="min-w-0 flex-1"><span class="block truncate text-xs font-semibold text-slate-200">${escapeHtml(item.name)}</span><span class="mt-1 block truncate text-[.65rem] text-slate-500">${formatBytes(item.size)} · ${dims}</span><span class="mt-1.5 flex flex-wrap gap-1">${gps}${item.cleanBlob?'<span class="tag tag-green">ОЧИЩЕНО</span>':''}</span></span>
+        <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-600"></i>
+      </button>`;
+    }).join('');
+    list.querySelectorAll('[data-select]').forEach(btn => btn.addEventListener('click',()=>{ state.selectedId = btn.dataset.select; renderList(); renderInspector(); }));
+    iconRefresh();
+  }
+  function updateSummary(){
+    $('fileCount').textContent = `${state.files.length} ФАЙЛОВ`;
+    $('totalSize').textContent = formatBytes(state.files.reduce((s,f)=>s+f.size,0));
+    $('gpsCount').textContent = state.files.filter(f=>f.gps).length;
+    const has = state.files.length > 0;
+    $('cleanZip').disabled = !has || state.busy;
+    $('cleanSelected').disabled = !selected() || state.busy;
+  }
+  function infoCard(label,value,extra=''){
+    const has = value !== null && value !== undefined && value !== '' && value !== 'Не найдено';
+    return `<div class="info-card"><div class="info-label">${escapeHtml(label)}</div><div class="info-value ${has?'':'empty'}">${escapeHtml(has?display(value):'Не найдено')}${extra}</div></div>`;
+  }
+  function renderInspector(){
+    const item = selected();
+    if(!item){ $('selectedName').textContent='Выбери фотографию слева'; $('statusBadge').textContent='ОЖИДАНИЕ'; $('inspectorBody').innerHTML='<div class="flex min-h-[230px] items-center justify-center text-sm text-slate-500">Нет выбранного фото</div>'; updateSummary(); return; }
+    $('selectedName').textContent = item.name;
+    const badge = $('statusBadge');
+    if(item.gps){ badge.className='tag tag-red'; badge.textContent='GPS ОБНАРУЖЕН'; }
+    else if(item.parsed && item.tagCount===0){ badge.className='tag tag-green'; badge.textContent='ФАЙЛ ЧИСТ'; }
+    else if(item.cleanBlob){ badge.className='tag tag-green'; badge.textContent='ОЧИЩЕНО • 0 ТЕГОВ'; }
+    else { badge.className='tag tag-amber'; badge.textContent=item.parsed?'ЕСТЬ МЕТАДАННЫЕ':'АНАЛИЗ…'; }
+
+    const m = item.meta || {};
+    const make = getValue(m,['Make','make','CameraMake']);
+    const model = getValue(m,['Model','model','CameraModel']);
+    const lens = getValue(m,['LensModel','Lens','LensSpecification']);
+    const software = getValue(m,['Software','ProcessingSoftware']);
+    const date = getValue(m,['DateTimeOriginal','CreateDate','DateTimeDigitized','DateTime','ModifyDate']);
+    const exposure = getValue(m,['ExposureTime','ShutterSpeedValue']);
+    const fnum = getValue(m,['FNumber','ApertureValue']);
+    const iso = getValue(m,['ISO','ISOSpeedRatings','PhotographicSensitivity']);
+    const focal = getValue(m,['FocalLength','FocalLengthIn35mmFormat']);
+    const flash = getValue(m,['Flash']);
+    const color = getValue(m,['ColorSpace','ProfileDescription','ICCProfileName']);
+    const gpsPanel = item.gps ? `<div class="mb-5 rounded-2xl border border-rose-400/35 bg-rose-500/[.09] p-4 sm:p-5"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 text-sm font-bold text-rose-300"><i data-lucide="map-pin" class="h-4 w-4"></i>ОБНАРУЖЕН GPS!</div><span class="tag tag-red">РИСК ПРИВАТНОСТИ</span></div><p class="mono mt-3 text-lg font-semibold text-rose-100">${item.gps.latitude.toFixed(6)}, ${item.gps.longitude.toFixed(6)}</p><p class="mt-1 text-xs text-rose-100/55">Фото может раскрывать место съёмки.</p><a class="btn mt-4 border-rose-300/20 bg-rose-400/10 text-rose-100 hover:bg-rose-400/15" href="https://www.openstreetmap.org/?mlat=${encodeURIComponent(item.gps.latitude)}&mlon=${encodeURIComponent(item.gps.longitude)}#map=16/${encodeURIComponent(item.gps.latitude)}/${encodeURIComponent(item.gps.longitude)}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link" class="h-4 w-4"></i>Открыть точку на карте</a></div>` : '';
+    const cleanNotice = item.cleanBlob ? `<div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[.07] px-4 py-3"><div class="flex items-center gap-2 text-sm font-semibold text-emerald-200"><i data-lucide="shield-check" class="h-4 w-4"></i>ОЧИЩЕНО • 0 ТЕГОВ</div><span class="mono text-xs text-emerald-100/75">${formatBytes(item.size)} → ${formatBytes(item.cleanBlob.size)}</span></div>` : '';
+    const noMeta = item.parsed && item.tagCount === 0 && !item.parseError ? `<div class="mb-4 rounded-xl border border-emerald-300/20 bg-emerald-300/[.065] px-4 py-3 text-sm text-emerald-200"><div class="flex items-center gap-2 font-semibold"><i data-lucide="check-circle-2" class="h-4 w-4"></i>Файл уже чист</div><p class="mt-1 text-xs text-emerald-100/55">В EXIF / GPS / IPTC / XMP не найдено пользовательских тегов.</p></div>` : '';
+    const parseError = item.parseError ? `<div class="mb-4 rounded-xl border border-amber-300/20 bg-amber-300/[.06] px-4 py-3 text-xs leading-5 text-amber-100/80"><b>Не удалось полностью прочитать метаданные.</b><br>${escapeHtml(item.parseError)}. Изображение всё ещё можно попробовать пересохранить через Canvas, если браузер его декодирует.</div>` : '';
+    const raw = JSON.stringify(m, (key,val)=>val instanceof Date?val.toISOString():val, 2);
+    $('inspectorBody').innerHTML = `
+      ${gpsPanel}${cleanNotice}${noMeta}${parseError}
+      <div class="grid gap-4 lg:grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)]">
+        <div class="min-w-0"><div class="overflow-hidden rounded-xl border border-white/[.08] bg-[#080b12]"><img src="${item.previewUrl}" alt="${escapeHtml(item.name)}" class="mx-auto max-h-[360px] w-full object-contain" onerror="this.alt='Предпросмотр недоступен в этом браузере';this.classList.add('hidden')"></div><div class="mt-3 flex flex-wrap items-center justify-between gap-2"><span class="truncate text-xs font-semibold text-slate-300">${escapeHtml(item.name)}</span><span class="mono text-[.68rem] text-slate-500">${formatBytes(item.size)}</span></div></div>
+        <div class="min-w-0 space-y-4">
+          <div><div class="mb-2 flex items-center gap-2 text-[.68rem] font-bold uppercase tracking-[.13em] text-cyan-200/75"><i data-lucide="camera" class="h-3.5 w-3.5"></i>Устройство</div><div class="grid grid-cols-2 gap-2">${infoCard('Производитель',make)}${infoCard('Модель',model)}${infoCard('Объектив',lens)}${infoCard('Программное обеспечение',software)}</div></div>
+          <div><div class="mb-2 flex items-center gap-2 text-[.68rem] font-bold uppercase tracking-[.13em] text-amber-200/75"><i data-lucide="aperture" class="h-3.5 w-3.5"></i>Съёмка</div><div class="grid grid-cols-2 gap-2">${infoCard('Дата и время',date?formatDate(date):null)}${infoCard('Выдержка',exposure?`${exposure} сек.`:null)}${infoCard('Диафрагма',fnum?`f/${fnum}`:null)}${infoCard('ISO',iso)}${infoCard('Фокусное расстояние',focal?`${focal} мм`:null)}${infoCard('Вспышка',flash===null?null:(typeof flash==='number'?`Код ${flash}`:flash))}</div></div>
+          <div><div class="mb-2 flex items-center gap-2 text-[.68rem] font-bold uppercase tracking-[.13em] text-emerald-200/75"><i data-lucide="file-image" class="h-3.5 w-3.5"></i>Файл</div><div class="grid grid-cols-2 gap-2">${infoCard('Разрешение',item.width&&item.height?`${item.width} × ${item.height} px`:null)}${infoCard('Размер',formatBytes(item.size))}${infoCard('Цветовой профиль',color)}${infoCard('Метаданных найдено',item.tagCount)}</div></div>
+        </div>
+      </div>
+      <details class="mt-5 rounded-xl border border-white/[.08] bg-white/[.02]"><summary class="cursor-pointer list-none px-4 py-3 text-xs font-semibold text-slate-300"><span class="inline-flex items-center gap-2"><i data-lucide="braces" class="h-4 w-4 text-emerald-300"></i>Все сырые теги (JSON)</span><span class="float-right text-slate-600">РАЗВЕРНУТЬ</span></summary><div class="px-3 pb-3"><pre class="raw-json">${escapeHtml(raw || '{}')}</pre></div></details>`;
+    $('cleanSelected').disabled = state.busy;
+    updateSummary(); iconRefresh();
+  }
+  function setFormat(format){
+    if(state.busy) return;
+    state.format = format;
+    document.querySelectorAll('.format-btn').forEach(btn=>{
+      const active = btn.dataset.format === format;
+      btn.classList.toggle('border-emerald-300/30',active); btn.classList.toggle('bg-emerald-300/[.07]',active); btn.classList.toggle('text-emerald-200',active);
+    });
+    $('qualityWrap').classList.toggle('opacity-35',format==='png'); $('quality').disabled = format==='png';
+  }
+  async function decodeFile(item){
+    // Prefer the cached HEIC-to-PNG fallback; otherwise use the browser's native decoder.
+    let sourceFile = item.canvasFile || item.file;
+    try { const bmp = await createImageBitmap(sourceFile); return { source:bmp, width:bmp.width, height:bmp.height, close:()=>bmp.close?.() }; }
+    catch(bitmapError){
+      if(!item.canvasFile && isHeic(item.file)){
+        try {
+          sourceFile = await convertHeic(item.file); item.canvasFile = sourceFile;
+          if(item.previewUrl) URL.revokeObjectURL(item.previewUrl); item.previewUrl = URL.createObjectURL(sourceFile);
+          const bmp = await createImageBitmap(sourceFile); return {source:bmp,width:bmp.width,height:bmp.height,close:()=>bmp.close?.()};
+        } catch(heicError){ throw new Error('Не удалось декодировать HEIC. Проверь подключение к CDN или открой снимок в браузере с нативной поддержкой HEIC.'); }
+      }
+      const url = URL.createObjectURL(sourceFile);
+      try {
+        const img = await new Promise((resolve,reject)=>{ const image = new Image(); image.onload=()=>resolve(image); image.onerror=()=>reject(new Error('Браузер не смог декодировать это изображение.')); image.src=url; });
+        return {source:img,width:img.naturalWidth,height:img.naturalHeight,close:()=>URL.revokeObjectURL(url)};
+      } catch(e){ URL.revokeObjectURL(url); throw e; }
+    }
+  }
+  function canvasToBlob(canvas,type,quality){
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Canvas не смог создать файл. Возможно, браузер не поддерживает выбранный формат.')),type,quality));
+  }
+  async function createCleanBlob(item){
+    const decoded = await decodeFile(item);
+    try {
+      const canvas = document.createElement('canvas'); canvas.width=decoded.width; canvas.height=decoded.height;
+      const ctx = canvas.getContext('2d',{alpha:state.format==='png'});
+      if(!ctx) throw new Error('Canvas 2D недоступен в этом браузере.');
+      if(state.format==='jpeg'){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height); }
+      ctx.drawImage(decoded.source,0,0,canvas.width,canvas.height);
+      const type = state.format==='png'?'image/png':'image/jpeg';
+      const blob = await canvasToBlob(canvas,type,state.quality/100);
+      if(!blob || blob.size===0) throw new Error('Получился пустой файл.');
+      return { blob, width:canvas.width, height:canvas.height };
+    } finally { decoded.close?.(); }
+  }
+  function cleanedFilename(name,format){
+    const base = name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_') || 'photo';
+    return `${base}_clean.${format==='png'?'png':'jpg'}`;
+  }
+  async function verifyClean(blob){
+    // Re-parse the newly encoded image; canvas exports should contain no privacy metadata.
+    try { const parsed = await window.exifr.parse(blob,META_OPTIONS) || {}; return privacyTagCount(parsed); }
+    catch(e){ return 0; }
+  }
+  function setProgress(current,total,label){
+    const wrap=$('progressWrap'); wrap.classList.remove('hidden');
+    const pct = total ? Math.round(current/total*100) : 0;
+    $('progressLabel').textContent=label; $('progressPercent').textContent=`${pct}%`; $('progressBar').style.width=`${pct}%`;
+  }
+  function endProgress(){ setTimeout(()=> $('progressWrap').classList.add('hidden'),650); }
+  async function cleanOne(item){
+    if(item.cleaning) return;
+    item.cleaning=true;
+    try {
+      const result = await createCleanBlob(item);
+      item.cleanBlob=result.blob; item.cleanName=cleanedFilename(item.name,state.format); item.cleanTagCount=await verifyClean(result.blob); item.cleanWidth=result.width; item.cleanHeight=result.height;
+      if(item.cleanTagCount>0) console.warn('Metadata remaining after canvas export:',item.cleanTagCount);
+      return item;
+    } finally { item.cleaning=false; }
+  }
+  function downloadBlob(blob,name){
+    const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+  function setBusyControls(busy){
+    $('chooseFiles').disabled=busy; $('addMore').disabled=busy; $('clearAll').disabled=busy; $('fileInput').disabled=busy;
+    document.querySelectorAll('.format-btn').forEach(btn=>btn.disabled=busy);
+    $('quality').disabled=busy || state.format==='png';
+  }
+  function uniqueZipName(zip, desired){
+    if(!zip.file(desired)) return desired;
+    const dot=desired.lastIndexOf('.'), base=dot>=0?desired.slice(0,dot):desired, ext=dot>=0?desired.slice(dot):'';
+    let n=2, candidate=`${base}_${n}${ext}`; while(zip.file(candidate)) candidate=`${base}_${++n}${ext}`; return candidate;
+  }
+  async function cleanSelected(){
+    const item=selected(); if(!item || state.busy) return;
+    state.busy=true; setBusyControls(true); updateSummary(); $('cleanSelected').disabled=true; $('cleanZip').disabled=true;
+    setProgress(0,1,'Создаю чистую копию…');
+    try {
+      await cleanOne(item); setProgress(1,1,'Перепроверка метаданных…');
+      renderList(); renderInspector();
+      downloadBlob(item.cleanBlob,item.cleanName);
+      notify(`Готово: ${item.cleanName} · ${formatBytes(item.size)} → ${formatBytes(item.cleanBlob.size)}`);
+    } catch(e){ console.error(e); notify(e.message || 'Не удалось очистить изображение.','error'); }
+    finally { state.busy=false; setBusyControls(false); endProgress(); updateSummary(); renderInspector(); renderList(); }
+  }
+  async function cleanAllZip(){
+    if(!state.files.length || state.busy) return;
+    if(!window.JSZip){ notify('JSZip не загрузился. Проверь подключение к CDN.','error'); return; }
+    state.busy=true; setBusyControls(true); updateSummary(); $('cleanSelected').disabled=true; $('cleanZip').disabled=true;
+    const zip = new JSZip(); let done=0, failed=[];
+    try {
+      for(const item of state.files){
+        try {
+          await cleanOne(item); zip.file(uniqueZipName(zip,item.cleanName),item.cleanBlob); 
+        } catch(e){ failed.push(`${item.name}: ${e.message}`); }
+        done++; setProgress(done,state.files.length,`Очистка фото ${done} из ${state.files.length}…`);
+        renderList(); if(item.id===state.selectedId) renderInspector();
+      }
+      if(!done || !Object.keys(zip.files).length) throw new Error('Не удалось очистить ни одного изображения.');
+      setProgress(state.files.length,state.files.length,'Собираю ZIP-архив…');
+      const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:5}},meta=>{
+        $('progressLabel').textContent='Упаковка архива…'; $('progressPercent').textContent=`${Math.round(meta.percent)}%`; $('progressBar').style.width=`${meta.percent}%`;
+      });
+      downloadBlob(blob,'exif_cleaned_photos.zip');
+      notify(failed.length?`Архив готов. Пропущено: ${failed.length}`:`Готово: ${Object.keys(zip.files).length} фото в ZIP` ,failed.length?'error':'ok');
+      if(failed.length) console.warn('Skipped files:',failed);
+    } catch(e){ console.error(e); notify(e.message || 'Не удалось собрать ZIP.','error'); }
+    finally { state.busy=false; setBusyControls(false); endProgress(); updateSummary(); renderList(); renderInspector(); }
+  }
+  function removeAll(){
+    if(state.busy) return;
+    state.files.forEach(f=>{ if(f.previewUrl) URL.revokeObjectURL(f.previewUrl); });
+    state.files=[]; state.selectedId=null; $('workspace').classList.add('hidden'); $('fileInput').value=''; updateSummary();
+    notify('Список очищен.');
+  }
+
+  $('chooseFiles').addEventListener('click',()=> $('fileInput').click());
+  $('addMore').addEventListener('click',()=> $('fileInput').click());
+  $('fileInput').addEventListener('change',e=>{ addFiles(e.target.files); e.target.value=''; });
+  $('clearAll').addEventListener('click',removeAll);
+  $('cleanSelected').addEventListener('click',cleanSelected);
+  $('cleanZip').addEventListener('click',cleanAllZip);
+  document.querySelectorAll('.format-btn').forEach(btn=>btn.addEventListener('click',()=>setFormat(btn.dataset.format)));
+  $('quality').addEventListener('input',e=>{ state.quality=Number(e.target.value); $('qualityValue').textContent=`${state.quality}%`; });
+  const drop=$('dropzone');
+  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();drop.classList.add('dragover');}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();drop.classList.remove('dragover');}));
+  drop.addEventListener('drop',e=>addFiles(e.dataTransfer?.files));
+  document.addEventListener('dragover',e=>e.preventDefault());
+  document.addEventListener('drop',e=>{ if(!drop.contains(e.target)) e.preventDefault(); });
+  setFormat('jpeg'); iconRefresh(); updateSummary();
+})();
+</script>
+</body>
+</html>

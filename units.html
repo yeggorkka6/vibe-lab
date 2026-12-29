@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LIFE UNITS — Бытовой супер-конвертер | VIBE LAB × 408/∞?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07080d',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #07080d;
+      --panel-bg: rgba(17, 19, 28, 0.84);
+      --panel-border: rgba(255, 255, 255, 0.08);
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: #e2e8f0;
+      overflow-x: clip;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(34, 211, 238, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 10%, rgba(167, 139, 250, 0.11), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.08), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 150ms ease;
+      white-space: nowrap;
+    }
+    .cat-pill:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+    .cat-pill[aria-selected="true"] {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(167, 139, 250, 0.16));
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #ffffff;
+      box-shadow: 0 0 20px -6px rgba(34, 211, 238, 0.6);
+    }
+
+    .chip-btn {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: all 140ms ease;
+    }
+    .chip-btn:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .chip-btn.active {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #cffafe;
+    }
+
+    .unit-field {
+      background: rgba(8, 10, 17, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .unit-field:focus-within {
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+    }
+
+    .copy-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 140ms ease;
+      cursor: pointer;
+    }
+    .copy-card:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.06);
+      transform: translateY(-1px);
+    }
+    .copy-card:active {
+      transform: scale(0.99);
+    }
+
+    .stat-num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    input[type="range"].vibe-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.1);
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].vibe-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #22d3ee;
+      border: 2px solid #07080d;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.8);
+      cursor: pointer;
+    }
+    input[type="range"].vibe-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #22d3ee;
+      border: 2px solid #07080d;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.8);
+      cursor: pointer;
+    }
+
+    .toast-enter {
+      animation: toastSlide 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-200 selection:bg-cyan-400/30 selection:text-cyan-100">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#07080d]/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-2.5 px-3.5 py-3 sm:px-6">
+      <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+        <a
+          href="./index.html"
+          class="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-300 transition hover:border-cyan-400/40 hover:bg-white/[0.07] hover:text-white shrink-0"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Главная</span>
+        </a>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-400/35 bg-cyan-400/10 text-cyan-300 shadow-[0_0_20px_-6px_rgba(34,211,238,0.65)]">
+            <i data-lucide="sliders-horizontal" class="h-4 w-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-display text-base sm:text-lg font-bold tracking-wider text-white truncate">
+              LIFE UNITS
+            </h1>
+            <p class="hidden sm:block text-[11px] text-slate-400 leading-none">
+              Бытовой супер-конвертер
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          VIBE LAB
+        </span>
+        <span class="inline-flex items-center rounded-full border border-violet-400/35 bg-violet-500/15 px-2.5 py-1 font-mono text-xs font-semibold tracking-wide text-violet-200 shadow-[0_0_18px_-6px_rgba(167,139,250,0.75)]">
+          408/∞?
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="mx-auto max-w-5xl px-3.5 py-4 sm:px-6 sm:py-6">
+    <!-- 6-Category Scrollable Ribbon -->
+    <nav
+      role="tablist"
+      aria-label="Категории конвертера"
+      class="no-scrollbar -mx-3.5 mb-5 flex items-center gap-2 overflow-x-auto px-3.5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+    >
+      <button type="button" role="tab" data-cat="clothes" aria-selected="true" class="cat-pill inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-300">
+        <i data-lucide="shirt" class="h-4 w-4 text-cyan-300"></i>
+        <span>Одежда и обувь</span>
+      </button>
+      <button type="button" role="tab" data-cat="kitchen" aria-selected="false" class="cat-pill inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-300">
+        <i data-lucide="utensils" class="h-4 w-4 text-emerald-300"></i>
+        <span>Кухня</span>
+      </button>
+      <button type="button" role="tab" data-cat="auto" aria-selected="false" class="cat-pill inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-300">
+        <i data-lucide="gauge" class="h-4 w-4 text-violet-300"></i>
+        <span>Авто и шины</span>
+      </button>
+      <button type="button" role="tab" data-cat="temp" aria-selected="false" class="cat-pill inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-300">
+        <i data-lucide="thermometer" class="h-4 w-4 text-cyan-300"></i>
+        <span>Температура и длина</span>
+      </button>
+      <button type="button" role="tab" data-cat="data" aria-selected="false" class="cat-pill inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-300">
+        <i data-lucide="hard-drive" class="h-4 w-4 text-emerald-300"></i>
+        <span>Данные и сеть</span>
+      </button>
+      <button type="button" role="tab" data-cat="time" aria-selected="false" class="cat-pill inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-300">
+        <i data-lucide="globe" class="h-4 w-4 text-violet-300"></i>
+        <span>Часовые пояса</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- 1. CLOTHES & SHOES                                        -->
+    <!-- ========================================================= -->
+    <section id="cat-clothes" class="cat-panel space-y-4">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <!-- Sub-mode selector -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-size-mode="men" class="chip-btn active rounded-xl px-2.5 py-2.5 text-xs sm:text-sm font-semibold text-center">
+            Муж. обувь
+          </button>
+          <button type="button" data-size-mode="women" class="chip-btn rounded-xl px-2.5 py-2.5 text-xs sm:text-sm font-semibold text-center">
+            Жен. обувь
+          </button>
+          <button type="button" data-size-mode="apparel" class="chip-btn rounded-xl px-2.5 py-2.5 text-xs sm:text-sm font-semibold text-center">
+            Одежда XS–3XL
+          </button>
+        </div>
+
+        <!-- System & Size Pickers -->
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="sizeSystemSelect" class="mb-1.5 block text-[11px] font-mono uppercase tracking-wider text-slate-400">
+              Система размеров
+            </label>
+            <select
+              id="sizeSystemSelect"
+              class="w-full rounded-xl border border-white/10 bg-[#0b0d16] px-3.5 py-3 text-sm font-medium text-white outline-none focus:border-cyan-400/60"
+            ></select>
+          </div>
+          <div>
+            <label for="sizeValueSelect" class="mb-1.5 block text-[11px] font-mono uppercase tracking-wider text-slate-400">
+              Ваш размер
+            </label>
+            <select
+              id="sizeValueSelect"
+              class="w-full rounded-xl border border-white/10 bg-[#0b0d16] px-3.5 py-3 font-mono text-sm font-bold text-cyan-200 outline-none focus:border-cyan-400/60"
+            ></select>
+          </div>
+        </div>
+
+        <!-- Highlighted Equivalent Cards (Click to Copy) -->
+        <div>
+          <div class="mb-2 flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <span>Эквиваленты (нажмите, чтобы скопировать)</span>
+            <i data-lucide="copy" class="h-3.5 w-3.5 text-cyan-400"></i>
+          </div>
+          <div id="sizeCards" class="grid grid-cols-2 gap-2.5 sm:grid-cols-5"></div>
+        </div>
+      </div>
+
+      <!-- Full Size Reference Table -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="font-display text-xs font-bold uppercase tracking-widest text-slate-300">
+            Полная таблица соответствия
+          </h2>
+          <span class="font-mono text-[10px] text-slate-400">Нажмите на строку</span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-white/[0.07]">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead id="sizeTableHead" class="bg-white/[0.04] font-mono text-[11px] uppercase text-slate-400"></thead>
+            <tbody id="sizeTableBody" class="divide-y divide-white/[0.06] font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. KITCHEN                                                -->
+    <!-- ========================================================= -->
+    <section id="cat-kitchen" class="cat-panel hidden space-y-4">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div>
+          <div class="mb-2.5 flex items-center justify-between">
+            <h2 class="font-display text-xs font-bold uppercase tracking-widest text-slate-300">
+              Выберите продукт
+            </h2>
+            <span id="kitchenDensityBadge" class="font-mono text-[11px] text-emerald-300">1 стакан = 250 г</span>
+          </div>
+          <div id="kitchenProducts" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="unit-field rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="kGrams" class="font-medium">Граммы (г)</label>
+              <button type="button" data-copy-from="kGrams" data-copy-suffix=" г" class="text-slate-400 hover:text-cyan-300" title="Копировать">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+            <input type="number" step="any" id="kGrams" value="100" class="stat-num mt-1.5 w-full bg-transparent font-display text-2xl font-bold text-white outline-none" />
+          </div>
+
+          <div class="unit-field rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="kTsp" class="font-medium">Чайные ложки (5 мл)</label>
+              <button type="button" data-copy-from="kTsp" data-copy-suffix=" ч.л." class="text-slate-400 hover:text-cyan-300" title="Копировать">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+            <input type="number" step="any" id="kTsp" class="stat-num mt-1.5 w-full bg-transparent font-display text-2xl font-bold text-cyan-300 outline-none" />
+          </div>
+
+          <div class="unit-field rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="kTbsp" class="font-medium">Столовые ложки (15 мл)</label>
+              <button type="button" data-copy-from="kTbsp" data-copy-suffix=" ст.л." class="text-slate-400 hover:text-cyan-300" title="Копировать">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+            <input type="number" step="any" id="kTbsp" class="stat-num mt-1.5 w-full bg-transparent font-display text-2xl font-bold text-emerald-300 outline-none" />
+          </div>
+
+          <div class="unit-field rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="kCups" class="font-medium">Стаканы (250 мл)</label>
+              <button type="button" data-copy-from="kCups" data-copy-suffix=" стак." class="text-slate-400 hover:text-cyan-300" title="Копировать">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+            <input type="number" step="any" id="kCups" class="stat-num mt-1.5 w-full bg-transparent font-display text-2xl font-bold text-violet-300 outline-none" />
+          </div>
+
+          <div class="unit-field rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="kMl" class="font-medium">Миллилитры (мл)</label>
+              <button type="button" data-copy-from="kMl" data-copy-suffix=" мл" class="text-slate-400 hover:text-cyan-300" title="Копировать">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+            <input type="number" step="any" id="kMl" class="stat-num mt-1.5 w-full bg-transparent font-display text-2xl font-bold text-slate-100 outline-none" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. AUTO & TIRES                                           -->
+    <!-- ========================================================= -->
+    <section id="cat-auto" class="cat-panel hidden space-y-4">
+      <!-- Tire Pressure -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="gauge" class="h-4 w-4 text-cyan-400"></i>
+            <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+              Давление в шинах
+            </h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-bar="2.0" class="chip-btn rounded-lg px-2.5 py-1 font-mono text-xs text-cyan-200">2.0 BAR</button>
+            <button type="button" data-bar="2.2" class="chip-btn rounded-lg px-2.5 py-1 font-mono text-xs text-emerald-200">2.2 BAR</button>
+            <button type="button" data-bar="2.4" class="chip-btn rounded-lg px-2.5 py-1 font-mono text-xs text-violet-200">2.4 BAR</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="unit-field rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="pBar">BAR</label>
+              <button type="button" data-copy-from="pBar" data-copy-suffix=" BAR" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="pBar" value="2.2" class="stat-num mt-1 w-full bg-transparent font-display text-xl font-bold text-white outline-none" />
+          </div>
+          <div class="unit-field rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="pPsi">PSI</label>
+              <button type="button" data-copy-from="pPsi" data-copy-suffix=" PSI" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="pPsi" class="stat-num mt-1 w-full bg-transparent font-display text-xl font-bold text-cyan-300 outline-none" />
+          </div>
+          <div class="unit-field rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="pAtm">Атм (atm)</label>
+              <button type="button" data-copy-from="pAtm" data-copy-suffix=" atm" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="pAtm" class="stat-num mt-1 w-full bg-transparent font-display text-xl font-bold text-emerald-300 outline-none" />
+          </div>
+          <div class="unit-field rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="pKpa">кПа (kPa)</label>
+              <button type="button" data-copy-from="pKpa" data-copy-suffix=" кПа" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="pKpa" class="stat-num mt-1 w-full bg-transparent font-display text-xl font-bold text-violet-300 outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Fuel Consumption & Power -->
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="fuel" class="h-4 w-4 text-emerald-400"></i>
+            <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+              Расход топлива
+            </h2>
+          </div>
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div class="unit-field rounded-xl p-3">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <label for="fL100">л / 100 км</label>
+                <button type="button" data-copy-from="fL100" data-copy-suffix=" л/100км" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+              </div>
+              <input type="number" step="any" id="fL100" value="8.5" class="stat-num mt-1 w-full bg-transparent font-display text-xl font-bold text-white outline-none" />
+            </div>
+            <div class="unit-field rounded-xl p-3">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <label for="fMpg">MPG (US)</label>
+                <button type="button" data-copy-from="fMpg" data-copy-suffix=" MPG" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+              </div>
+              <input type="number" step="any" id="fMpg" class="stat-num mt-1 w-full bg-transparent font-display text-xl font-bold text-emerald-300 outline-none" />
+            </div>
+            <div class="unit-field rounded-xl p-3">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <label for="fKml">км / л</label>
+                <button type="button" data-copy-from="fKml" data-copy-suffix=" км/л" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+              </div>
+              <input type="number" step="any" id="fKml" class="stat-num mt-1 w-full bg-transparent font-display text-xl font-bold text-cyan-300 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="zap" class="h-4 w-4 text-violet-400"></i>
+            <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+              Мощность двигателя
+            </h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="unit-field rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <label for="pwHp">л.с. (HP)</label>
+                <button type="button" data-copy-from="pwHp" data-copy-suffix=" л.с." class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+              </div>
+              <input type="number" step="any" id="pwHp" value="150" class="stat-num mt-1 w-full bg-transparent font-display text-xl font-bold text-white outline-none" />
+            </div>
+            <div class="unit-field rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <label for="pwKw">кВт (kW)</label>
+                <button type="button" data-copy-from="pwKw" data-copy-suffix=" кВт" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+              </div>
+              <input type="number" step="any" id="pwKw" class="stat-num mt-1 w-full bg-transparent font-display text-xl font-bold text-violet-300 outline-none" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. TEMPERATURE & LENGTH                                   -->
+    <!-- ========================================================= -->
+    <section id="cat-temp" class="cat-panel hidden space-y-4">
+      <!-- Temperature -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="thermometer" class="h-4 w-4 text-cyan-400"></i>
+            <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+              Температура
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-temp-c="36.6" class="chip-btn rounded-lg px-2.5 py-1 font-mono text-[11px] text-emerald-200">Тело 36.6°C</button>
+            <button type="button" data-temp-c="180" class="chip-btn rounded-lg px-2.5 py-1 font-mono text-[11px] text-cyan-200">Духовка 180°C</button>
+            <button type="button" data-temp-c="200" class="chip-btn rounded-lg px-2.5 py-1 font-mono text-[11px] text-violet-200">200°C</button>
+            <button type="button" data-temp-c="0" class="chip-btn rounded-lg px-2.5 py-1 font-mono text-[11px] text-slate-300">0°C</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="unit-field rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="tC">Цельсий (°C)</label>
+              <button type="button" data-copy-from="tC" data-copy-suffix=" °C" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="tC" value="180" class="stat-num mt-1 w-full bg-transparent font-display text-2xl font-bold text-white outline-none" />
+          </div>
+          <div class="unit-field rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="tF">Фаренгейт (°F)</label>
+              <button type="button" data-copy-from="tF" data-copy-suffix=" °F" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="tF" class="stat-num mt-1 w-full bg-transparent font-display text-2xl font-bold text-cyan-300 outline-none" />
+          </div>
+          <div class="unit-field rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="tK">Кельвин (K)</label>
+              <button type="button" data-copy-from="tK" data-copy-suffix=" K" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="tK" class="stat-num mt-1 w-full bg-transparent font-display text-2xl font-bold text-violet-300 outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Length Pairs -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="ruler" class="h-4 w-4 text-emerald-400"></i>
+            <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+              Длина и диагонали
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-inch="6.7" class="chip-btn rounded-lg px-2 py-1 font-mono text-[11px] text-slate-300">6.7″</button>
+            <button type="button" data-inch="15.6" class="chip-btn rounded-lg px-2 py-1 font-mono text-[11px] text-slate-300">15.6″</button>
+            <button type="button" data-inch="27" class="chip-btn rounded-lg px-2 py-1 font-mono text-[11px] text-cyan-200">27″</button>
+            <button type="button" data-inch="55" class="chip-btn rounded-lg px-2 py-1 font-mono text-[11px] text-violet-200">55″</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <!-- cm <-> in -->
+          <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 space-y-2.5">
+            <div class="font-mono text-[11px] uppercase text-cyan-300">Сантиметры ↔ Дюймы</div>
+            <div class="unit-field rounded-lg px-3 py-2">
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <label for="lCm">см</label>
+                <button type="button" data-copy-from="lCm" data-copy-suffix=" см" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3 w-3"></i></button>
+              </div>
+              <input type="number" step="any" id="lCm" class="stat-num w-full bg-transparent font-display text-lg font-bold text-white outline-none" />
+            </div>
+            <div class="unit-field rounded-lg px-3 py-2">
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <label for="lIn">дюймы (in)</label>
+                <button type="button" data-copy-from="lIn" data-copy-suffix="″" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3 w-3"></i></button>
+              </div>
+              <input type="number" step="any" id="lIn" value="27" class="stat-num w-full bg-transparent font-display text-lg font-bold text-cyan-300 outline-none" />
+            </div>
+          </div>
+
+          <!-- m <-> ft -->
+          <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 space-y-2.5">
+            <div class="font-mono text-[11px] uppercase text-emerald-300">Метры ↔ Футы</div>
+            <div class="unit-field rounded-lg px-3 py-2">
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <label for="lM">метры (м)</label>
+                <button type="button" data-copy-from="lM" data-copy-suffix=" м" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3 w-3"></i></button>
+              </div>
+              <input type="number" step="any" id="lM" value="10" class="stat-num w-full bg-transparent font-display text-lg font-bold text-white outline-none" />
+            </div>
+            <div class="unit-field rounded-lg px-3 py-2">
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <label for="lFt">футы (ft)</label>
+                <button type="button" data-copy-from="lFt" data-copy-suffix=" ft" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3 w-3"></i></button>
+              </div>
+              <input type="number" step="any" id="lFt" class="stat-num w-full bg-transparent font-display text-lg font-bold text-emerald-300 outline-none" />
+            </div>
+          </div>
+
+          <!-- km <-> mi -->
+          <div class="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 space-y-2.5">
+            <div class="font-mono text-[11px] uppercase text-violet-300">Километры ↔ Мили</div>
+            <div class="unit-field rounded-lg px-3 py-2">
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <label for="lKm">километры (км)</label>
+                <button type="button" data-copy-from="lKm" data-copy-suffix=" км" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3 w-3"></i></button>
+              </div>
+              <input type="number" step="any" id="lKm" value="100" class="stat-num w-full bg-transparent font-display text-lg font-bold text-white outline-none" />
+            </div>
+            <div class="unit-field rounded-lg px-3 py-2">
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <label for="lMi">мили (mi)</label>
+                <button type="button" data-copy-from="lMi" data-copy-suffix=" mi" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3 w-3"></i></button>
+              </div>
+              <input type="number" step="any" id="lMi" class="stat-num w-full bg-transparent font-display text-lg font-bold text-violet-300 outline-none" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. DATA & NETWORK SPEED                                   -->
+    <!-- ========================================================= -->
+    <section id="cat-data" class="cat-panel hidden space-y-4">
+      <!-- Speed & Download Time -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="wifi" class="h-4 w-4 text-cyan-400"></i>
+            <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+              Скорость сети и время скачивания
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-mbps="100" class="chip-btn rounded-lg px-2 py-1 font-mono text-[11px] text-cyan-200">100 Мбит/с</button>
+            <button type="button" data-mbps="300" class="chip-btn rounded-lg px-2 py-1 font-mono text-[11px] text-emerald-200">300 Мбит/с</button>
+            <button type="button" data-mbps="500" class="chip-btn rounded-lg px-2 py-1 font-mono text-[11px] text-violet-200">500 Мбит/с</button>
+            <button type="button" data-mbps="1000" class="chip-btn rounded-lg px-2 py-1 font-mono text-[11px] text-slate-200">1 Гбит/с</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="unit-field rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="netMbps">Тариф провайдера (Мбит/с)</label>
+              <button type="button" data-copy-from="netMbps" data-copy-suffix=" Мбит/с" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="netMbps" value="100" class="stat-num mt-1 w-full bg-transparent font-display text-2xl font-bold text-white outline-none" />
+          </div>
+
+          <div class="unit-field rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <label for="netMBs">Реальная загрузка (МБ/с)</label>
+              <button type="button" data-copy-from="netMBs" data-copy-suffix=" МБ/с" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="netMBs" class="stat-num mt-1 w-full bg-transparent font-display text-2xl font-bold text-emerald-300 outline-none" />
+          </div>
+        </div>
+
+        <!-- Download Calculator -->
+        <div class="rounded-xl border border-cyan-400/20 bg-cyan-400/[0.04] p-3.5 sm:p-4">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex-1 space-y-2">
+              <label for="dlFileGb" class="block text-xs font-medium text-slate-300">
+                Размер файла для скачивания (ГБ)
+              </label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  type="number"
+                  step="any"
+                  id="dlFileGb"
+                  value="50"
+                  class="stat-num w-28 rounded-lg border border-white/15 bg-[#0a0c14] px-3 py-2 font-mono text-base font-bold text-white outline-none focus:border-cyan-400/60"
+                />
+                <button type="button" data-file-gb="1" class="chip-btn rounded-lg px-2.5 py-1.5 font-mono text-xs">1 ГБ</button>
+                <button type="button" data-file-gb="10" class="chip-btn rounded-lg px-2.5 py-1.5 font-mono text-xs">10 ГБ</button>
+                <button type="button" data-file-gb="50" class="chip-btn rounded-lg px-2.5 py-1.5 font-mono text-xs">50 ГБ</button>
+                <button type="button" data-file-gb="100" class="chip-btn rounded-lg px-2.5 py-1.5 font-mono text-xs">100 ГБ</button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="dlResultCard"
+              class="copy-card rounded-xl px-4 py-3 text-left sm:text-right shrink-0"
+              title="Нажмите, чтобы скопировать расчёт"
+            >
+              <div class="text-[11px] font-mono uppercase text-slate-400">Время загрузки</div>
+              <div id="dlTimeOut" class="stat-num mt-0.5 font-display text-2xl font-bold text-cyan-300">—</div>
+              <div id="dlSubOut" class="stat-num font-mono text-[11px] text-slate-400">—</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Storage Sizes -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="hard-drive" class="h-4 w-4 text-violet-400"></i>
+            <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+              Объём данных (шаг 1024)
+            </h2>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="unit-field rounded-xl p-3">
+            <div class="flex justify-between text-xs text-slate-400">
+              <label for="dKb">КБ (KB)</label>
+              <button type="button" data-copy-from="dKb" data-copy-suffix=" КБ" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="dKb" class="stat-num mt-1 w-full bg-transparent font-display text-lg font-bold text-slate-200 outline-none" />
+          </div>
+          <div class="unit-field rounded-xl p-3">
+            <div class="flex justify-between text-xs text-slate-400">
+              <label for="dMb">МБ (MB)</label>
+              <button type="button" data-copy-from="dMb" data-copy-suffix=" МБ" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="dMb" class="stat-num mt-1 w-full bg-transparent font-display text-lg font-bold text-cyan-300 outline-none" />
+          </div>
+          <div class="unit-field rounded-xl p-3">
+            <div class="flex justify-between text-xs text-slate-400">
+              <label for="dGb">ГБ (GB)</label>
+              <button type="button" data-copy-from="dGb" data-copy-suffix=" ГБ" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="dGb" value="1" class="stat-num mt-1 w-full bg-transparent font-display text-lg font-bold text-emerald-300 outline-none" />
+          </div>
+          <div class="unit-field rounded-xl p-3">
+            <div class="flex justify-between text-xs text-slate-400">
+              <label for="dTb">ТБ (TB)</label>
+              <button type="button" data-copy-from="dTb" data-copy-suffix=" ТБ" class="hover:text-cyan-300"><i data-lucide="copy" class="h-3.5 w-3.5"></i></button>
+            </div>
+            <input type="number" step="any" id="dTb" class="stat-num mt-1 w-full bg-transparent font-display text-lg font-bold text-violet-300 outline-none" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 6. TIME ZONES                                             -->
+    <!-- ========================================================= -->
+    <section id="cat-time" class="cat-panel hidden space-y-4">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="clock" class="h-4 w-4 text-violet-400"></i>
+              <h2 class="font-display text-sm font-bold uppercase tracking-wider text-white">
+                Ползунок времени суток
+              </h2>
+            </div>
+            <p id="tzModeSubtitle" class="mt-0.5 text-xs text-slate-400">
+              Живое время (обновляется автоматически)
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="tzLocalDisplay" class="stat-num rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 font-mono text-base font-bold text-cyan-200">
+              --:--
+            </span>
+            <button
+              type="button"
+              id="btnTzResetLive"
+              class="hidden rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25"
+            >
+              Сейчас
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <input
+            type="range"
+            id="tzSlider"
+            min="0"
+            max="1425"
+            step="15"
+            value="720"
+            class="vibe-slider w-full"
+          />
+          <div class="mt-1.5 flex justify-between font-mono text-[10px] text-slate-500">
+            <span>00:00</span>
+            <span>06:00</span>
+            <span>12:00</span>
+            <span>18:00</span>
+            <span>23:45</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 Cities Grid -->
+      <div id="tzCitiesGrid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-2"></div>
+    </section>
+  </main>
+
+  <!-- Floating Toast Container -->
+  <div
+    id="toastContainer"
+    class="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2"
+    style="bottom: calc(1rem + env(safe-area-inset-bottom)); right: calc(1rem + env(safe-area-inset-right));"
+  ></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // TOAST & CLIPBOARD HELPERS
+      // ============================================================
+      const toastContainer = document.getElementById('toastContainer');
+      function showToast(msg, tone = 'cyan') {
+        const tones = {
+          cyan: 'border-cyan-400/35 bg-[#0c131d]/95 text-cyan-100',
+          emerald: 'border-emerald-400/35 bg-[#0b1815]/95 text-emerald-100',
+          violet: 'border-violet-400/35 bg-[#120f1e]/95 text-violet-100',
+        };
+        const el = document.createElement('div');
+        el.className = `toast-enter pointer-events-auto rounded-xl border px-3.5 py-2 text-xs font-medium shadow-2xl backdrop-blur-xl ${tones[tone] || tones.cyan}`;
+        el.textContent = msg;
+        toastContainer.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 180ms ease, transform 180ms ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 200);
+        }, 2000);
+      }
+
+      async function copyToClipboard(text) {
+        const val = String(text || '').trim();
+        if (!val) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(val);
+            showToast(`Скопировано: ${val}`, 'emerald');
+            return;
+          }
+        } catch (err) {}
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Скопировано: ${val}`, 'emerald');
+        } catch (err) {}
+        ta.remove();
+      }
+
+      // Wire all [data-copy-from] buttons
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-copy-from]');
+        if (!btn) return;
+        const input = document.getElementById(btn.dataset.copyFrom);
+        if (!input || input.value === '') return;
+        const suffix = btn.dataset.copySuffix || '';
+        copyToClipboard(`${input.value}${suffix}`);
+      });
+
+      function fmt(num, digits = 2) {
+        if (!Number.isFinite(num)) return '';
+        const rounded = Number(num.toFixed(digits));
+        return String(rounded);
+      }
+
+      // ============================================================
+      // CATEGORY RIBBON SWITCHER
+      // ============================================================
+      const catButtons = document.querySelectorAll('[data-cat]');
+      const catPanels = document.querySelectorAll('.cat-panel');
+
+      catButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.cat;
+          catButtons.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+          catPanels.forEach((p) => p.classList.toggle('hidden', p.id !== `cat-${target}`));
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
+      });
+
+      // ============================================================
+      // 1. CLOTHES & SHOES
+      // ============================================================
+      const SIZE_DATA = {
+        men: {
+          systems: [
+            { key: 'ru', label: 'RU' },
+            { key: 'eu', label: 'EU' },
+            { key: 'us', label: 'US' },
+            { key: 'uk', label: 'UK' },
+            { key: 'cm', label: 'Стопа (см)' },
+          ],
+          rows: [
+            { ru: '38', eu: '39', us: '6.5', uk: '5.5', cm: '24.5' },
+            { ru: '39', eu: '40', us: '7', uk: '6', cm: '25.0' },
+            { ru: '40', eu: '41', us: '8', uk: '7', cm: '26.0' },
+            { ru: '41', eu: '42', us: '8.5', uk: '7.5', cm: '26.5' },
+            { ru: '42', eu: '43', us: '9.5', uk: '8.5', cm: '27.5' },
+            { ru: '43', eu: '44', us: '10', uk: '9', cm: '28.0' },
+            { ru: '44', eu: '45', us: '11', uk: '10', cm: '29.0' },
+            { ru: '45', eu: '46', us: '12', uk: '11', cm: '30.0' },
+            { ru: '46', eu: '47', us: '13', uk: '12', cm: '30.5' },
+          ],
+          defaultIndex: 4,
+        },
+        women: {
+          systems: [
+            { key: 'ru', label: 'RU' },
+            { key: 'eu', label: 'EU' },
+            { key: 'us', label: 'US' },
+            { key: 'uk', label: 'UK' },
+            { key: 'cm', label: 'Стопа (см)' },
+          ],
+          rows: [
+            { ru: '34', eu: '35', us: '5', uk: '2.5', cm: '22.0' },
+            { ru: '35', eu: '36', us: '5.5', uk: '3', cm: '22.5' },
+            { ru: '36', eu: '37', us: '6.5', uk: '4', cm: '23.5' },
+            { ru: '37', eu: '38', us: '7', uk: '4.5', cm: '24.0' },
+            { ru: '38', eu: '39', us: '8', uk: '5.5', cm: '24.8' },
+            { ru: '39', eu: '40', us: '8.5', uk: '6', cm: '25.5' },
+            { ru: '40', eu: '41', us: '9.5', uk: '7', cm: '26.2' },
+            { ru: '41', eu: '42', us: '10.5', uk: '8', cm: '26.8' },
+          ],
+          defaultIndex: 3,
+        },
+        apparel: {
+          systems: [
+            { key: 'intl', label: 'INT' },
+            { key: 'ru', label: 'RU' },
+            { key: 'eu', label: 'EU' },
+            { key: 'us', label: 'US' },
+            { key: 'chest', label: 'Грудь (см)' },
+          ],
+          rows: [
+            { intl: 'XS', ru: '42', eu: '36', us: '2–4', chest: '82–86' },
+            { intl: 'S', ru: '44–46', eu: '38–40', us: '6', chest: '88–92' },
+            { intl: 'M', ru: '48', eu: '42', us: '8–10', chest: '94–98' },
+            { intl: 'L', ru: '50', eu: '44', us: '12', chest: '100–104' },
+            { intl: 'XL', ru: '52', eu: '46', us: '14', chest: '106–110' },
+            { intl: '2XL', ru: '54', eu: '48', us: '16', chest: '112–116' },
+            { intl: '3XL', ru: '56', eu: '50', us: '18', chest: '118–124' },
+          ],
+          defaultIndex: 2,
+        },
+      };
+
+      const sizeModeBtns = document.querySelectorAll('[data-size-mode]');
+      const sizeSystemSelect = document.getElementById('sizeSystemSelect');
+      const sizeValueSelect = document.getElementById('sizeValueSelect');
+      const sizeCards = document.getElementById('sizeCards');
+      const sizeTableHead = document.getElementById('sizeTableHead');
+      const sizeTableBody = document.getElementById('sizeTableBody');
+
+      let currentSizeMode = 'men';
+      let currentSizeSystem = 'ru';
+      let currentSizeIndex = 4;
+
+      function renderSizeUI() {
+        const cfg = SIZE_DATA[currentSizeMode];
+        const systems = cfg.systems;
+        if (!systems.some((s) => s.key === currentSizeSystem)) {
+          currentSizeSystem = systems[0].key;
+        }
+        if (currentSizeIndex >= cfg.rows.length) {
+          currentSizeIndex = cfg.defaultIndex;
+        }
+
+        // System dropdown
+        sizeSystemSelect.innerHTML = systems
+          .map((s) => `<option value="${s.key}" ${s.key === currentSizeSystem ? 'selected' : ''}>${s.label}</option>`)
+          .join('');
+
+        // Value dropdown
+        sizeValueSelect.innerHTML = cfg.rows
+          .map((r, idx) => `<option value="${idx}" ${idx === currentSizeIndex ? 'selected' : ''}>${r[currentSizeSystem]}</option>`)
+          .join('');
+
+        // Equivalent copy cards
+        const activeRow = cfg.rows[currentSizeIndex];
+        const accentColors = ['text-white', 'text-cyan-300', 'text-emerald-300', 'text-violet-300', 'text-amber-300'];
+        sizeCards.innerHTML = '';
+        systems.forEach((sys, idx) => {
+          const val = activeRow[sys.key];
+          const copyText = sys.key === 'cm' || sys.key === 'chest' ? `${val} см` : `${sys.label} ${val}`;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `copy-card rounded-xl p-3 text-left ${sys.key === currentSizeSystem ? 'border-cyan-400/50 bg-cyan-400/10' : ''}`;
+          card.innerHTML = `
+            <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">${sys.label}</div>
+            <div class="stat-num mt-1 font-display text-xl font-bold ${accentColors[idx % accentColors.length]}">${val}</div>
+          `;
+          card.addEventListener('click', () => copyToClipboard(copyText));
+          sizeCards.appendChild(card);
+        });
+
+        // Full reference table
+        sizeTableHead.innerHTML = `<tr>${systems.map((s) => `<th class="px-3 py-2.5">${s.label}</th>`).join('')}</tr>`;
+        sizeTableBody.innerHTML = '';
+        cfg.rows.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          const isSelected = idx === currentSizeIndex;
+          tr.className = `cursor-pointer transition ${
+            isSelected
+              ? 'bg-cyan-400/15 text-cyan-100 font-semibold'
+              : 'text-slate-300 hover:bg-white/[0.04]'
+          }`;
+          tr.innerHTML = systems.map((s) => `<td class="px-3 py-2.5">${row[s.key]}</td>`).join('');
+          tr.addEventListener('click', () => {
+            currentSizeIndex = idx;
+            renderSizeUI();
+          });
+          sizeTableBody.appendChild(tr);
+        });
+      }
+
+      sizeModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentSizeMode = btn.dataset.sizeMode;
+          currentSizeIndex = SIZE_DATA[currentSizeMode].defaultIndex;
+          sizeModeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          renderSizeUI();
+        });
+      });
+
+      sizeSystemSelect.addEventListener('change', () => {
+        currentSizeSystem = sizeSystemSelect.value;
+        renderSizeUI();
+      });
+
+      sizeValueSelect.addEventListener('change', () => {
+        currentSizeIndex = Number(sizeValueSelect.value);
+        renderSizeUI();
+      });
+
+      // ============================================================
+      // 2. KITCHEN CONVERTER
+      // ============================================================
+      const KITCHEN_PRODUCTS = [
+        { id: 'water', name: 'Вода / Молоко', density: 1.0 },
+        { id: 'flour', name: 'Мука', density: 0.64 },
+        { id: 'sugar', name: 'Сахар', density: 0.8 },
+        { id: 'salt', name: 'Соль', density: 1.2 },
+        { id: 'rice', name: 'Рис', density: 0.88 },
+        { id: 'buckwheat', name: 'Гречка', density: 0.82 },
+        { id: 'oil', name: 'Раст. масло', density: 0.92 },
+        { id: 'honey', name: 'Мёд', density: 1.42 },
+        { id: 'butter', name: 'Слив. масло', density: 0.96 },
+      ];
+
+      const kitchenProductsWrap = document.getElementById('kitchenProducts');
+      const kitchenDensityBadge = document.getElementById('kitchenDensityBadge');
+      const kGrams = document.getElementById('kGrams');
+      const kTsp = document.getElementById('kTsp');
+      const kTbsp = document.getElementById('kTbsp');
+      const kCups = document.getElementById('kCups');
+      const kMl = document.getElementById('kMl');
+
+      let activeKitchenProd = KITCHEN_PRODUCTS[0];
+
+      function renderKitchenProducts() {
+        kitchenProductsWrap.innerHTML = '';
+        KITCHEN_PRODUCTS.forEach((prod) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `chip-btn rounded-xl px-3 py-2 text-xs font-semibold ${
+            prod.id === activeKitchenProd.id ? 'active' : 'text-slate-300'
+          }`;
+          btn.textContent = prod.name;
+          btn.addEventListener('click', () => {
+            activeKitchenProd = prod;
+            renderKitchenProducts();
+            updateKitchenFrom('grams');
+          });
+          kitchenProductsWrap.appendChild(btn);
+        });
+        kitchenDensityBadge.textContent = `1 стакан (250 мл) ≈ ${Math.round(activeKitchenProd.density * 250)} г`;
+      }
+
+      function updateKitchenFrom(source) {
+        const d = activeKitchenProd.density;
+        let ml = 0;
+
+        if (source === 'grams') {
+          const g = parseFloat(kGrams.value);
+          if (!Number.isFinite(g)) return clearKitchenExcept(kGrams);
+          ml = g / d;
+        } else if (source === 'tsp') {
+          const tsp = parseFloat(kTsp.value);
+          if (!Number.isFinite(tsp)) return clearKitchenExcept(kTsp);
+          ml = tsp * 5;
+        } else if (source === 'tbsp') {
+          const tbsp = parseFloat(kTbsp.value);
+          if (!Number.isFinite(tbsp)) return clearKitchenExcept(kTbsp);
+          ml = tbsp * 15;
+        } else if (source === 'cups') {
+          const cups = parseFloat(kCups.value);
+          if (!Number.isFinite(cups)) return clearKitchenExcept(kCups);
+          ml = cups * 250;
+        } else if (source === 'ml') {
+          const m = parseFloat(kMl.value);
+          if (!Number.isFinite(m)) return clearKitchenExcept(kMl);
+          ml = m;
+        }
+
+        if (source !== 'grams') kGrams.value = fmt(ml * d, 1);
+        if (source !== 'tsp') kTsp.value = fmt(ml / 5, 2);
+        if (source !== 'tbsp') kTbsp.value = fmt(ml / 15, 2);
+        if (source !== 'cups') kCups.value = fmt(ml / 250, 2);
+        if (source !== 'ml') kMl.value = fmt(ml, 1);
+      }
+
+      function clearKitchenExcept(el) {
+        [kGrams, kTsp, kTbsp, kCups, kMl].forEach((inp) => {
+          if (inp !== el) inp.value = '';
+        });
+      }
+
+      kGrams.addEventListener('input', () => updateKitchenFrom('grams'));
+      kTsp.addEventListener('input', () => updateKitchenFrom('tsp'));
+      kTbsp.addEventListener('input', () => updateKitchenFrom('tbsp'));
+      kCups.addEventListener('input', () => updateKitchenFrom('cups'));
+      kMl.addEventListener('input', () => updateKitchenFrom('ml'));
+
+      // ============================================================
+      // 3. AUTO & TIRES
+      // ============================================================
+      const pBar = document.getElementById('pBar');
+      const pPsi = document.getElementById('pPsi');
+      const pAtm = document.getElementById('pAtm');
+      const pKpa = document.getElementById('pKpa');
+
+      function updatePressureFrom(source) {
+        let bar = 0;
+        if (source === 'bar') bar = parseFloat(pBar.value);
+        else if (source === 'psi') bar = parseFloat(pPsi.value) / 14.5037738;
+        else if (source === 'atm') bar = parseFloat(pAtm.value) * 1.01325;
+        else if (source === 'kpa') bar = parseFloat(pKpa.value) / 100;
+
+        if (!Number.isFinite(bar)) {
+          [pBar, pPsi, pAtm, pKpa].forEach((el) => {
+            if (
+              (source === 'bar' && el === pBar) ||
+              (source === 'psi' && el === pPsi) ||
+              (source === 'atm' && el === pAtm) ||
+              (source === 'kpa' && el === pKpa)
+            ) return;
+            el.value = '';
+          });
+          return;
+        }
+        if (source !== 'bar') pBar.value = fmt(bar, 2);
+        if (source !== 'psi') pPsi.value = fmt(bar * 14.5037738, 1);
+        if (source !== 'atm') pAtm.value = fmt(bar / 1.01325, 2);
+        if (source !== 'kpa') pKpa.value = fmt(bar * 100, 0);
+      }
+
+      pBar.addEventListener('input', () => updatePressureFrom('bar'));
+      pPsi.addEventListener('input', () => updatePressureFrom('psi'));
+      pAtm.addEventListener('input', () => updatePressureFrom('atm'));
+      pKpa.addEventListener('input', () => updatePressureFrom('kpa'));
+      document.querySelectorAll('[data-bar]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pBar.value = btn.dataset.bar;
+          updatePressureFrom('bar');
+        });
+      });
+
+      // Fuel Consumption
+      const fL100 = document.getElementById('fL100');
+      const fMpg = document.getElementById('fMpg');
+      const fKml = document.getElementById('fKml');
+
+      function updateFuelFrom(source) {
+        let l100 = 0;
+        if (source === 'l100') l100 = parseFloat(fL100.value);
+        else if (source === 'mpg') {
+          const mpg = parseFloat(fMpg.value);
+          l100 = mpg > 0 ? 235.214583 / mpg : NaN;
+        } else if (source === 'kml') {
+          const kml = parseFloat(fKml.value);
+          l100 = kml > 0 ? 100 / kml : NaN;
+        }
+
+        if (!Number.isFinite(l100) || l100 <= 0) {
+          if (source !== 'l100') fL100.value = '';
+          if (source !== 'mpg') fMpg.value = '';
+          if (source !== 'kml') fKml.value = '';
+          return;
+        }
+        if (source !== 'l100') fL100.value = fmt(l100, 2);
+        if (source !== 'mpg') fMpg.value = fmt(235.214583 / l100, 1);
+        if (source !== 'kml') fKml.value = fmt(100 / l100, 2);
+      }
+
+      fL100.addEventListener('input', () => updateFuelFrom('l100'));
+      fMpg.addEventListener('input', () => updateFuelFrom('mpg'));
+      fKml.addEventListener('input', () => updateFuelFrom('kml'));
+
+      // Power
+      const pwHp = document.getElementById('pwHp');
+      const pwKw = document.getElementById('pwKw');
+
+      function updatePowerFrom(source) {
+        if (source === 'hp') {
+          const hp = parseFloat(pwHp.value);
+          pwKw.value = Number.isFinite(hp) ? fmt(hp * 0.73549875, 1) : '';
+        } else {
+          const kw = parseFloat(pwKw.value);
+          pwHp.value = Number.isFinite(kw) ? fmt(kw / 0.73549875, 1) : '';
+        }
+      }
+      pwHp.addEventListener('input', () => updatePowerFrom('hp'));
+      pwKw.addEventListener('input', () => updatePowerFrom('kw'));
+
+      // ============================================================
+      // 4. TEMPERATURE & LENGTH
+      // ============================================================
+      const tC = document.getElementById('tC');
+      const tF = document.getElementById('tF');
+      const tK = document.getElementById('tK');
+
+      function updateTempFrom(source) {
+        let c = NaN;
+        if (source === 'c') c = parseFloat(tC.value);
+        else if (source === 'f') c = ((parseFloat(tF.value) - 32) * 5) / 9;
+        else if (source === 'k') c = parseFloat(tK.value) - 273.15;
+
+        if (!Number.isFinite(c)) {
+          if (source !== 'c') tC.value = '';
+          if (source !== 'f') tF.value = '';
+          if (source !== 'k') tK.value = '';
+          return;
+        }
+        if (source !== 'c') tC.value = fmt(c, 1);
+        if (source !== 'f') tF.value = fmt((c * 9) / 5 + 32, 1);
+        if (source !== 'k') tK.value = fmt(c + 273.15, 2);
+      }
+
+      tC.addEventListener('input', () => updateTempFrom('c'));
+      tF.addEventListener('input', () => updateTempFrom('f'));
+      tK.addEventListener('input', () => updateTempFrom('k'));
+      document.querySelectorAll('[data-temp-c]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tC.value = btn.dataset.tempC;
+          updateTempFrom('c');
+        });
+      });
+
+      // Length pairs
+      const lCm = document.getElementById('lCm');
+      const lIn = document.getElementById('lIn');
+      const lM = document.getElementById('lM');
+      const lFt = document.getElementById('lFt');
+      const lKm = document.getElementById('lKm');
+      const lMi = document.getElementById('lMi');
+
+      function syncPair(aEl, bEl, factor, fromA) {
+        if (fromA) {
+          const v = parseFloat(aEl.value);
+          bEl.value = Number.isFinite(v) ? fmt(v * factor, 2) : '';
+        } else {
+          const v = parseFloat(bEl.value);
+          aEl.value = Number.isFinite(v) ? fmt(v / factor, 2) : '';
+        }
+      }
+
+      lCm.addEventListener('input', () => syncPair(lCm, lIn, 1 / 2.54, true));
+      lIn.addEventListener('input', () => syncPair(lCm, lIn, 1 / 2.54, false));
+      document.querySelectorAll('[data-inch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          lIn.value = btn.dataset.inch;
+          syncPair(lCm, lIn, 1 / 2.54, false);
+        });
+      });
+
+      lM.addEventListener('input', () => syncPair(lM, lFt, 3.2808399, true));
+      lFt.addEventListener('input', () => syncPair(lM, lFt, 3.2808399, false));
+
+      lKm.addEventListener('input', () => syncPair(lKm, lMi, 0.62137119, true));
+      lMi.addEventListener('input', () => syncPair(lKm, lMi, 0.62137119, false));
+
+      // ============================================================
+      // 5. DATA & NETWORK SPEED
+      // ============================================================
+      const netMbps = document.getElementById('netMbps');
+      const netMBs = document.getElementById('netMBs');
+      const dlFileGb = document.getElementById('dlFileGb');
+      const dlTimeOut = document.getElementById('dlTimeOut');
+      const dlSubOut = document.getElementById('dlSubOut');
+      const dlResultCard = document.getElementById('dlResultCard');
+
+      function formatDownloadTime(totalSeconds) {
+        if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return '—';
+        if (totalSeconds < 1) return '< 1 сек';
+        const sec = Math.round(totalSeconds);
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        if (h > 0) return `${h} ч ${m} мин`;
+        if (m > 0) return `${m} мин ${s} сек`;
+        return `${s} сек`;
+      }
+
+      function updateDownloadCalc() {
+        const mbps = parseFloat(netMbps.value);
+        const gb = parseFloat(dlFileGb.value);
+        if (!Number.isFinite(mbps) || mbps <= 0 || !Number.isFinite(gb) || gb <= 0) {
+          dlTimeOut.textContent = '—';
+          dlSubOut.textContent = 'Укажите размер и скорость';
+          return;
+        }
+        const mbs = mbps / 8;
+        const totalMB = gb * 1024;
+        const seconds = totalMB / mbs;
+        dlTimeOut.textContent = formatDownloadTime(seconds);
+        dlSubOut.textContent = `${fmt(gb, 2)} ГБ при ${fmt(mbs, 1)} МБ/с`;
+      }
+
+      function updateNetFrom(source) {
+        if (source === 'mbps') {
+          const v = parseFloat(netMbps.value);
+          netMBs.value = Number.isFinite(v) ? fmt(v / 8, 2) : '';
+        } else {
+          const v = parseFloat(netMBs.value);
+          netMbps.value = Number.isFinite(v) ? fmt(v * 8, 2) : '';
+        }
+        updateDownloadCalc();
+      }
+
+      netMbps.addEventListener('input', () => updateNetFrom('mbps'));
+      netMBs.addEventListener('input', () => updateNetFrom('mbs'));
+      dlFileGb.addEventListener('input', updateDownloadCalc);
+
+      document.querySelectorAll('[data-mbps]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          netMbps.value = btn.dataset.mbps;
+          updateNetFrom('mbps');
+        });
+      });
+
+      document.querySelectorAll('[data-file-gb]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dlFileGb.value = btn.dataset.fileGb;
+          updateDownloadCalc();
+        });
+      });
+
+      dlResultCard.addEventListener('click', () => {
+        if (dlTimeOut.textContent !== '—') {
+          copyToClipboard(`${dlTimeOut.textContent} (${dlSubOut.textContent})`);
+        }
+      });
+
+      // Data storage (1024)
+      const dKb = document.getElementById('dKb');
+      const dMb = document.getElementById('dMb');
+      const dGb = document.getElementById('dGb');
+      const dTb = document.getElementById('dTb');
+
+      function updateStorageFrom(source) {
+        let mb = NaN;
+        if (source === 'kb') mb = parseFloat(dKb.value) / 1024;
+        else if (source === 'mb') mb = parseFloat(dMb.value);
+        else if (source === 'gb') mb = parseFloat(dGb.value) * 1024;
+        else if (source === 'tb') mb = parseFloat(dTb.value) * 1024 * 1024;
+
+        if (!Number.isFinite(mb)) {
+          if (source !== 'kb') dKb.value = '';
+          if (source !== 'mb') dMb.value = '';
+          if (source !== 'gb') dGb.value = '';
+          if (source !== 'tb') dTb.value = '';
+          return;
+        }
+        if (source !== 'kb') dKb.value = fmt(mb * 1024, 2);
+        if (source !== 'mb') dMb.value = fmt(mb, 2);
+        if (source !== 'gb') dGb.value = fmt(mb / 1024, 4);
+        if (source !== 'tb') dTb.value = fmt(mb / (1024 * 1024), 6);
+      }
+
+      dKb.addEventListener('input', () => updateStorageFrom('kb'));
+      dMb.addEventListener('input', () => updateStorageFrom('mb'));
+      dGb.addEventListener('input', () => updateStorageFrom('gb'));
+      dTb.addEventListener('input', () => updateStorageFrom('tb'));
+
+      // ============================================================
+      // 6. TIME ZONES + INTERACTIVE TIME-OF-DAY SLIDER
+      // ============================================================
+      const CITIES = [
+        { name: 'Москва', country: 'RU', tz: 'Europe/Moscow' },
+        { name: 'Калининград', country: 'RU', tz: 'Europe/Kaliningrad' },
+        { name: 'Екатеринбург', country: 'RU', tz: 'Asia/Yekaterinburg' },
+        { name: 'Новосибирск', country: 'RU', tz: 'Asia/Novosibirsk' },
+        { name: 'Владивосток', country: 'RU', tz: 'Asia/Vladivostok' },
+        { name: 'Алматы', country: 'KZ', tz: 'Asia/Almaty' },
+        { name: 'Дубай', country: 'AE', tz: 'Asia/Dubai' },
+        { name: 'Лондон', country: 'UK', tz: 'Europe/London' },
+        { name: 'Нью-Йорк', country: 'US', tz: 'America/New_York' },
+        { name: 'Токио', country: 'JP', tz: 'Asia/Tokyo' },
+      ];
+
+      const tzSlider = document.getElementById('tzSlider');
+      const tzLocalDisplay = document.getElementById('tzLocalDisplay');
+      const tzModeSubtitle = document.getElementById('tzModeSubtitle');
+      const btnTzResetLive = document.getElementById('btnTzResetLive');
+      const tzCitiesGrid = document.getElementById('tzCitiesGrid');
+
+      let tzCustomMinutes = null; // null => live mode
+
+      function getReferenceDate() {
+        const now = new Date();
+        if (tzCustomMinutes === null) return now;
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+        d.setMinutes(tzCustomMinutes);
+        return d;
+      }
+
+      function getDayShiftLabel(refDate, tz) {
+        const localYmd = `${refDate.getFullYear()}-${String(refDate.getMonth() + 1).padStart(2, '0')}-${String(refDate.getDate()).padStart(2, '0')}`;
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: tz,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).formatToParts(refDate);
+        const y = parts.find((p) => p.type === 'year').value;
+        const m = parts.find((p) => p.type === 'month').value;
+        const d = parts.find((p) => p.type === 'day').value;
+        const cityYmd = `${y}-${m}-${d}`;
+
+        if (cityYmd === localYmd) return 'Сегодня';
+        return cityYmd > localYmd ? 'Завтра' : 'Вчера';
+      }
+
+      function renderTimeZones() {
+        const refDate = getReferenceDate();
+        const pad = (n) => String(n).padStart(2, '0');
+
+        if (tzCustomMinutes === null) {
+          const mins = refDate.getHours() * 60 + refDate.getMinutes();
+          tzSlider.value = String(Math.floor(mins / 15) * 15);
+          tzLocalDisplay.textContent = `${pad(refDate.getHours())}:${pad(refDate.getMinutes())}`;
+          tzModeSubtitle.textContent = 'Живое время (ваше устройство)';
+          btnTzResetLive.classList.add('hidden');
+        } else {
+          const h = Math.floor(tzCustomMinutes / 60);
+          const m = tzCustomMinutes % 60;
+          tzLocalDisplay.textContent = `${pad(h)}:${pad(m)}`;
+          tzModeSubtitle.textContent = `Если у вас ${pad(h)}:${pad(m)}, то в других городах:`;
+          btnTzResetLive.classList.remove('hidden');
+        }
+
+        tzCitiesGrid.innerHTML = '';
+        CITIES.forEach((city) => {
+          const timeStr = new Intl.DateTimeFormat('ru-RU', {
+            timeZone: city.tz,
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }).format(refDate);
+
+          const hourNum = Number(
+            new Intl.DateTimeFormat('en-GB', {
+              timeZone: city.tz,
+              hour: '2-digit',
+              hour12: false,
+            }).format(refDate)
+          );
+
+          const isDay = hourNum >= 7 && hourNum < 20;
+          const dayShift = getDayShiftLabel(refDate, city.tz);
+          const shiftTone =
+            dayShift === 'Завтра'
+              ? 'text-cyan-300 border-cyan-400/30 bg-cyan-400/10'
+              : dayShift === 'Вчера'
+              ? 'text-violet-300 border-violet-400/30 bg-violet-400/10'
+              : 'text-slate-400 border-white/10 bg-white/[0.03]';
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'copy-card glass-panel flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left';
+          card.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                isDay
+                  ? 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+                  : 'border-violet-400/30 bg-violet-400/10 text-violet-300'
+              }">
+                <i data-lucide="${isDay ? 'sun' : 'moon'}" class="h-4 w-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-display text-sm sm:text-base font-bold text-white truncate">${city.name}</span>
+                  <span class="font-mono text-[10px] text-slate-500">${city.country}</span>
+                </div>
+                <span class="mt-0.5 inline-block rounded-md border px-1.5 py-0.5 font-mono text-[10px] ${shiftTone}">
+                  ${dayShift}
+                </span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="stat-num font-display text-2xl font-bold ${isDay ? 'text-cyan-200' : 'text-violet-200'}">
+                ${timeStr}
+              </div>
+              <div class="font-mono text-[10px] text-slate-500">клик = копировать</div>
+            </div>
+          `;
+          card.addEventListener('click', () =>
+            copyToClipboard(`${city.name}: ${timeStr} (${dayShift.toLowerCase()})`)
+          );
+          tzCitiesGrid.appendChild(card);
+        });
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      tzSlider.addEventListener('input', () => {
+        tzCustomMinutes = Number(tzSlider.value);
+        renderTimeZones();
+      });
+
+      btnTzResetLive.addEventListener('click', () => {
+        tzCustomMinutes = null;
+        renderTimeZones();
+      });
+
+      setInterval(() => {
+        if (tzCustomMinutes === null) renderTimeZones();
+      }, 15000);
+
+      // ============================================================
+      // INITIALIZE ALL SECTIONS
+      // ============================================================
+      renderSizeUI();
+      renderKitchenProducts();
+      updateKitchenFrom('grams');
+      updatePressureFrom('bar');
+      updateFuelFrom('l100');
+      updatePowerFrom('hp');
+      updateTempFrom('c');
+      syncPair(lCm, lIn, 1 / 2.54, false);
+      syncPair(lM, lFt, 3.2808399, true);
+      syncPair(lKm, lMi, 0.62137119, true);
+      updateNetFrom('mbps');
+      updateStorageFrom('gb');
+      renderTimeZones();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>

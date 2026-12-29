@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080d" />
+  <title>SMART CALC — VIBE LAB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{color-scheme:dark;--bg:#07080d;--panel:rgba(17,19,28,.84);--line:rgba(154,166,196,.13);--muted:#7f879c;--cyan:#68e4ed;--violet:#a78bfa;--green:#73e0b0}
+    *{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;min-height:100vh;overflow-x:clip;background:radial-gradient(ellipse at 18% -10%,rgba(73,91,157,.20),transparent 36%),radial-gradient(ellipse at 95% 10%,rgba(36,164,170,.10),transparent 30%),var(--bg);color:#e8ebf4;font-family:Inter,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+    .font-display{font-family:'Space Grotesk',sans-serif}.font-mono{font-family:'JetBrains Mono',monospace}
+    .glass{background:var(--panel);border:1px solid var(--line);box-shadow:0 20px 70px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    .brand-glow{text-shadow:0 0 24px rgba(104,228,237,.22)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid var(--line);border-radius:11px;padding:.62rem .86rem;font-size:.82rem;font-weight:600;color:#cbd2e2;background:rgba(255,255,255,.035);transition:.18s ease;white-space:nowrap}
+    .btn:hover{border-color:rgba(104,228,237,.34);background:rgba(104,228,237,.07);color:#fff;transform:translateY(-1px)}.btn:active{transform:translateY(0)}
+    .btn-primary{background:linear-gradient(135deg,rgba(104,228,237,.17),rgba(167,139,250,.16));border-color:rgba(104,228,237,.32);color:#eaffff;box-shadow:0 0 24px rgba(104,228,237,.08)}
+    .btn-danger:hover{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.08);color:#fecdd3}
+    .tab{display:inline-flex;align-items:center;gap:.45rem;border:1px solid transparent;border-radius:10px;padding:.55rem .78rem;color:#858da2;font-size:.82rem;white-space:nowrap;transition:.18s}
+    .tab.active{color:#eafcff;background:rgba(104,228,237,.075);border-color:rgba(104,228,237,.2);box-shadow:inset 0 0 18px rgba(104,228,237,.035)}
+    .tab .tab-dot{width:5px;height:5px;border-radius:50%;background:#697287}.tab.active .tab-dot{background:var(--cyan);box-shadow:0 0 9px var(--cyan)}
+    .editor-head{display:grid;grid-template-columns:52px minmax(0,1fr) 150px;gap:12px;padding:0 18px 12px;color:#667087;font:500 10px 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase}
+    #editorRows{padding:10px 0 30px;min-height:370px}
+    .editor-row{display:grid;grid-template-columns:52px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:4px 18px;min-height:42px;border-left:2px solid transparent;transition:background .15s,border-color .15s}
+    .editor-row:focus-within{background:rgba(104,228,237,.035);border-left-color:rgba(104,228,237,.48)}
+    .line-no{font:400 12px 'JetBrains Mono',monospace;color:#566077;text-align:right;padding-right:2px;user-select:none}
+    .line-input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#dfe5f4;font:400 14px/1.65 'JetBrains Mono',monospace;caret-color:var(--cyan);padding:3px 0}
+    .line-input::placeholder{color:#394154}.line-input.heading{color:#a78bfa;font-weight:600}.line-input.assignment{color:#9fe8c6}
+    .answer-cell{min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:7px}
+    .answer{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:var(--cyan);font:500 13px 'JetBrains Mono',monospace;background:transparent;border:0;padding:5px 0;cursor:pointer;text-shadow:0 0 15px rgba(104,228,237,.18);transition:.15s}
+    .answer:hover{color:#d5ffff;text-shadow:0 0 18px rgba(104,228,237,.45)}.answer.total{color:#b9a2ff}.answer.error{color:#fb8d9d;cursor:default;text-shadow:none}.answer.muted{color:#414b61;cursor:default;text-shadow:none}
+    .copy-hint{width:15px;height:15px;color:#4f6270;flex:none;opacity:0;transition:.15s}.answer-cell:hover .copy-hint{opacity:1}
+    .section-row{padding-top:12px;padding-bottom:8px}.section-row .line-no{color:#a78bfa}.section-row .answer{color:#65708a}
+    .status-card{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:13px;padding:12px 14px;min-width:0}
+    .status-value{font:600 16px 'JetBrains Mono',monospace;color:#e8faff;letter-spacing:-.04em}.status-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#69748b;margin-top:3px}
+    .sheet-tab{position:relative;max-width:190px}.sheet-tab .tab-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sheet-tab .close-tab{display:none;margin-left:2px;color:#68738a}.sheet-tab:hover .close-tab{display:inline-flex}.sheet-tab.active .close-tab{color:#8e9aaf}
+    #examplesMenu{display:none;position:absolute;right:0;top:calc(100% + 9px);z-index:40;width:230px;padding:7px;border-radius:14px;background:#11141e;border:1px solid rgba(154,166,196,.2);box-shadow:0 18px 50px #0009}#examplesMenu.open{display:block}
+    .example-choice{display:flex;width:100%;text-align:left;padding:10px;border-radius:9px;color:#cbd4e4;font-size:13px;gap:10px;align-items:center}.example-choice:hover{background:rgba(104,228,237,.07);color:white}
+    #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,14px);opacity:0;pointer-events:none;z-index:100;background:#161c27;border:1px solid rgba(104,228,237,.25);border-radius:12px;padding:11px 15px;color:#dffcff;font-size:13px;box-shadow:0 14px 40px #0009;transition:.22s;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 28px)}#toast.show{opacity:1;transform:translate(-50%,0)}
+    .keyboard{font:10px 'JetBrains Mono',monospace;color:#707b91;border:1px solid rgba(154,166,196,.17);padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.025)}
+    .help-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.help-item{background:rgba(255,255,255,.025);border:1px solid rgba(154,166,196,.09);padding:9px 10px;border-radius:9px;font:11px 'JetBrains Mono',monospace;color:#b9c3d6}.help-item span{display:block;color:#69758c;font:10px Inter,sans-serif;margin-top:4px}
+    @media(max-width:640px){.editor-head,.editor-row{grid-template-columns:30px minmax(0,1fr) 105px;gap:8px;padding-left:10px;padding-right:10px}.editor-head{padding-bottom:8px}.line-input{font-size:12px}.answer{font-size:11px}.status-card{padding:10px}.status-value{font-size:13px}.brand-title{font-size:20px}.toolbar{gap:6px}.toolbar .btn{padding:.56rem .65rem;font-size:11px}.sheet-tab{max-width:140px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="mx-auto max-w-6xl px-3 sm:px-6 pt-5 sm:pt-8 pb-8">
+    <header class="flex items-center justify-between gap-3 mb-7">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="./index.html" class="btn !rounded-full !px-3 !py-2" aria-label="Главная"><i data-lucide="arrow-left" class="w-4 h-4"></i><span class="hidden sm:inline">Главная</span></a>
+        <div class="h-8 w-px bg-white/10 hidden sm:block"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 sm:gap-3">
+            <h1 class="brand-title font-display text-[22px] sm:text-[27px] leading-none font-bold tracking-[-.06em] brand-glow">SMART <span class="text-cyan-300">CALC</span></h1>
+            <span class="rounded-full border border-violet-300/20 bg-violet-300/[.07] px-2 py-1 text-[9px] sm:text-[10px] font-mono text-violet-200 tracking-wider">408/∞?</span>
+          </div>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 mt-1.5 truncate">Блокнот, который считает за тебя</p>
+        </div>
+      </div>
+      <div class="hidden md:flex items-center gap-2 text-[10px] font-mono text-emerald-300/80"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span> LOCAL ENGINE · NO EVAL</div>
+    </header>
+
+    <main>
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-1 min-w-0 overflow-x-auto pb-1" id="sheetTabs" aria-label="Листы"></div>
+        <div class="flex items-center gap-2 flex-none">
+          <button id="addSheet" class="btn !px-2.5" title="Новый лист"><i data-lucide="plus" class="w-4 h-4"></i><span class="hidden sm:inline">Лист</span></button>
+          <div class="relative" id="examplesWrap">
+            <button id="examplesBtn" class="btn btn-primary !px-2.5 sm:!px-3"><i data-lucide="sparkles" class="w-4 h-4"></i><span>Примеры</span><i data-lucide="chevron-down" class="w-3 h-3 opacity-60"></i></button>
+            <div id="examplesMenu">
+              <button class="example-choice" data-example="budget"><i data-lucide="map-pin" class="w-4 h-4 text-cyan-300"></i><span><b class="block font-medium">Бюджет поездки</b><small class="text-slate-500">Расходы, курс, общий итог</small></span></button>
+              <button class="example-choice" data-example="project"><i data-lucide="layers" class="w-4 h-4 text-violet-300"></i><span><b class="block font-medium">Расчёт проекта</b><small class="text-slate-500">Ставка, часы, скидка</small></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="glass rounded-2xl overflow-hidden">
+        <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-white/[.07] bg-white/[.015]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(104,228,237,.8)]"></span>
+            <input id="sheetTitle" aria-label="Название листа" class="bg-transparent border-0 outline-none min-w-0 w-full max-w-[260px] text-sm font-semibold text-slate-200 placeholder:text-slate-600" value="Блокнот 1" />
+            <span class="hidden sm:inline text-[10px] font-mono text-slate-600">· AUTO-SAVED</span>
+          </div>
+          <div class="flex items-center gap-2 text-[10px] font-mono text-slate-600 flex-none"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-300/60"></i><span>LIVE</span></div>
+        </div>
+        <div class="px-0 pt-4">
+          <div class="editor-head"><span class="text-right">№</span><span>Заметка / выражение</span><span class="text-right">Результат ↗</span></div>
+          <div id="editorRows" aria-label="Редактор вычислений"></div>
+        </div>
+        <div class="px-4 sm:px-5 pb-4 flex items-center justify-between gap-3 border-t border-white/[.055] pt-3">
+          <div class="text-[10px] text-slate-600 flex items-center gap-2 min-w-0"><i data-lucide="corner-down-left" class="w-3.5 h-3.5 flex-none"></i><span class="truncate">Enter — новая строка · клик по ответу — копировать</span></div>
+          <button id="appendLine" class="text-[11px] font-semibold text-cyan-200/80 hover:text-cyan-100 inline-flex items-center gap-1.5 flex-none"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Строка</button>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-3 gap-2 sm:gap-3 mt-3" aria-label="Сводка">
+        <div class="status-card"><div class="status-value" id="sumValue">0</div><div class="status-label">Сумма всех строк</div></div>
+        <div class="status-card"><div class="status-value" id="avgValue">0</div><div class="status-label">Среднее</div></div>
+        <div class="status-card"><div class="status-value" id="countValue">0</div><div class="status-label">Значений</div></div>
+      </section>
+
+      <div class="toolbar flex flex-wrap items-center justify-between gap-2 mt-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="copyAll" class="btn btn-primary"><i data-lucide="copy" class="w-4 h-4"></i>Копировать всё с ответами</button>
+          <button id="clearSheet" class="btn btn-danger"><i data-lucide="trash-2" class="w-4 h-4"></i>Очистить лист</button>
+        </div>
+        <div class="hidden sm:flex items-center gap-2"><span class="keyboard">Ctrl</span><span class="text-[10px] text-slate-600">+</span><span class="keyboard">Enter</span><span class="text-[10px] text-slate-600">новая строка</span></div>
+      </div>
+
+      <section class="glass rounded-2xl p-4 sm:p-5 mt-5">
+        <div class="flex items-center justify-between mb-3"><div class="flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4 text-violet-300"></i><h2 class="font-display font-semibold text-sm text-slate-200">Понимает человеческий язык</h2></div><span class="text-[9px] font-mono tracking-widest text-slate-600">QUICK SYNTAX</span></div>
+        <div class="help-grid">
+          <div class="help-item">3 * 650 <span>Пицца · 1 950</span></div>
+          <div class="help-item">15% от 8400 <span>Процент от числа · 1 260</span></div>
+          <div class="help-item">12000 + 20% <span>Прибавить процент · 14 400</span></div>
+          <div class="help-item">ставка = 650 <span>Переменные и ссылки на них</span></div>
+          <div class="help-item">180 см в м <span>Конвертация единиц</span></div>
+          <div class="help-item"># Раздел → итого <span>Сумма с начала раздела</span></div>
+        </div>
+        <p class="text-[10px] text-slate-600 mt-3 leading-relaxed">Вычисления выполняются локально безопасным математическим парсером без <code class="font-mono text-slate-500">eval()</code>. Поддерживаются + − × ÷, скобки и степени.</p>
+      </section>
+    </main>
+    <footer class="mt-6 flex items-center justify-between gap-3 text-[10px] font-mono text-slate-700"><span>VIBE LAB <span class="text-slate-800">×</span> 408/∞?</span><span>MADE TO THINK · BUILT TO COUNT</span></footer>
+  </div>
+  <div id="toast" role="status" aria-live="polite"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300"></i><span id="toastText">Скопировано</span></div>
+
+  <script>
+  (() => {
+    'use strict';
+    const STORAGE_KEY = 'vibelab.smartcalc.v1';
+    const DEMOS = {
+      budget: {
+        title: 'Бюджет поездки',
+        text: '# Поездка на выходные\nБилеты туда-обратно: 2 * 4200\nОтель: 2 * 3850\nТакси: 4 * 350\nЕда: 3 * 1200\nКофе и перекусы: 850\n\n# Дополнительно\nБензин: 45 * 61.5\nЗапас на мелочи: 10% от 8400\nитого'
+      },
+      project: {
+        title: 'Расчёт проекта',
+        text: '# Работа\nставка = 650\nДизайн: ставка * 12\nРазработка: ставка * 28\nТестирование: ставка * 6\n\n# Скидка и итог\nПоддержка: 8500\nСкидка: 8500 - 15%\nДоп. расходы: 12000 + 20%\nитого'
+      }
+    };
+
+    const $ = (s, root=document) => root.querySelector(s);
+    const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+    const fmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 8 });
+    const format = n => Number.isFinite(n) ? fmt.format(Number(Number(n).toFixed(8))) : '—';
+    const rawNumber = n => Number.isFinite(n) ? String(Number(Number(n).toFixed(10))) : '';
+    const uid = () => 's_' + Math.random().toString(36).slice(2, 10);
+
+    let state = loadState();
+    let computed = [];
+    let toastTimer = null;
+
+    function loadState(){
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (raw && Array.isArray(raw.sheets) && raw.sheets.length) {
+          const sheets = raw.sheets.filter(s => s && typeof s.id === 'string').map(s => ({id:s.id,title:String(s.title || 'Без названия'),text:String(s.text || '')}));
+          if (sheets.length) return { sheets, activeId: sheets.some(s => s.id === raw.activeId) ? raw.activeId : sheets[0].id };
+        }
+      } catch(e) { console.warn('Не удалось прочитать сохранённые листы', e); }
+      const first = {id:uid(),title:'Блокнот 1',text:'# Быстрый расчёт\nПицца: 3 * 650\nКофе: 2 * 180\nСкидка: 15% от 8400\n\nитого'};
+      return {sheets:[first],activeId:first.id};
+    }
+    function saveState(){
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch(e){ showToast('Не удалось сохранить: хранилище браузера заполнено'); }
+    }
+    const activeSheet = () => state.sheets.find(s => s.id === state.activeId) || state.sheets[0];
+
+    // ---------------- Safe expression parser ----------------
+    class PercentValue { constructor(value){ this.value=value; } }
+    function tokenize(source, variables){
+      const tokens=[]; let i=0;
+      while(i<source.length){
+        const ch=source[i];
+        if(/\s/.test(ch)){i++;continue;}
+        const rest=source.slice(i);
+        const num=rest.match(/^(?:\d+(?:[.,]\d+)?|[.,]\d+)/);
+        if(num){tokens.push({type:'number',value:Number(num[0].replace(',','.'))});i+=num[0].length;continue;}
+        const ident=rest.match(/^[\p{L}_][\p{L}\p{N}_]*/u);
+        if(ident){const key=ident[0].toLocaleLowerCase('ru-RU');if(Object.prototype.hasOwnProperty.call(variables,key)){tokens.push({type:'number',value:variables[key]});i+=ident[0].length;continue;}throw new Error('Неизвестная переменная: '+ident[0]);}
+        if('+-*/^%()'.includes(ch)){tokens.push({type:ch});i++;continue;}
+        if(ch==='×'||ch==='·'){tokens.push({type:'*'});i++;continue;}
+        if(ch==='÷'){tokens.push({type:'/'});i++;continue;}
+        if(ch==='−'){tokens.push({type:'-'});i++;continue;}
+        // Stop at prose/comment text. An expression can be followed by a word.
+        break;
+      }
+      return tokens;
+    }
+    function parseTokens(tokens){
+      let p=0;
+      const peek=()=>tokens[p]?.type;
+      const take=t=>{if(peek()===t){p++;return true;}return false;};
+      const resolve=v=>v instanceof PercentValue ? v.value/100 : v;
+      function primary(){
+        if(take('+')) return primary();
+        if(take('-')) return -resolve(primary());
+        if(take('(')){const v=additive();if(!take(')'))throw new Error('Не закрыта скобка');return v;}
+        if(peek()==='number')return tokens[p++].value;
+        throw new Error('Ожидалось число');
+      }
+      function postfix(){let v=primary();while(take('%')){if(v instanceof PercentValue)throw new Error('Лишний знак процента');v=new PercentValue(resolve(v));}return v;}
+      function power(){let v=postfix();if(take('^'))v=Math.pow(resolve(v),resolve(unary()));return v;}
+      function unary(){return power();}
+      function multiplicative(){let v=unary();while(peek()==='*'||peek()==='/'){const op=tokens[p++].type;const r=unary();const a=resolve(v),b=resolve(r);v=op==='*'?a*b:a/b;}return v;}
+      function additive(){let v=multiplicative();while(peek()==='+'||peek()==='-'){const op=tokens[p++].type;const r=multiplicative();if(r instanceof PercentValue){const base=resolve(v);v=op==='+'?base+base*r.value/100:base-base*r.value/100;}else{const a=resolve(v),b=resolve(r);v=op==='+'?a+b:a-b;}}return v;}
+      if(!tokens.length)throw new Error('Нет выражения');
+      const value=additive();
+      if(p!==tokens.length)throw new Error('Не удалось разобрать выражение');
+      const result=resolve(value);
+      if(typeof result!=='number'||!Number.isFinite(result))throw new Error('Результат не является конечным числом');
+      return result;
+    }
+    function evalExpression(source, variables){const tokens=tokenize(source,variables);return parseTokens(tokens);}
+
+    const UNIT_GROUPS = {
+      speed: {'км/ч':1/3.6,'кмч':1/3.6,'м/с':1,'мс':1},
+      length: {'мм':0.001,'см':0.01,'м':1,'метр':1,'метра':1,'метров':1,'км':1000,'километр':1000,'мили':1609.344,'миля':1609.344,'mile':1609.344,'мили.':1609.344},
+      mass: {'мг':0.001,'г':1,'гр':1,'кг':1000,'килограмм':1000,'килограмма':1000},
+      data: {'байт':1,'б':1,'кб':1024,'кбайт':1024,'мб':1024*1024,'мбайт':1024*1024,'гб':1024*1024*1024,'гбайт':1024*1024*1024},
+      time: {'сек':1/60,'с':1/60,'мин':1,'минута':1,'минуты':1,'минут':1,'ч':60,'час':60,'часа':60,'часов':60}
+    };
+    const UNIT_ALIASES = {'м/сек':'м/с','км/час':'км/ч','километр/час':'км/ч','минут':'мин','мин.':'мин','час.':'час','грамм':'г','грамма':'г','килограммов':'кг','гигабайт':'гб','гигабайта':'гб','мегабайт':'мб','мегабайта':'мб','байтов':'байт','метры':'м','метров':'м','сантиметр':'см','сантиметра':'см','сантиметров':'см','километров':'км'};
+    function normalizeUnit(s){let k=s.toLocaleLowerCase('ru-RU').replace(/[.,]$/,'');return UNIT_ALIASES[k]||k;}
+    function findUnit(unit){const u=normalizeUnit(unit);for(const [group,units] of Object.entries(UNIT_GROUPS)){if(Object.prototype.hasOwnProperty.call(units,u))return {group,scale:units[u],unit:u};}return null;}
+    function tryConversion(line, variables){
+      const m=line.match(/(.+?)\s*(км\s*\/\s*ч|м\s*\/\s*с|километр\/час|мм|см|км|м|метр|метра|метров|мили|миля|mile|мг|кг|г|гр|килограмм|килограмма|байт|кб|кбайт|мб|мбайт|гб|гбайт|сек|с|мин|минута|минуты|ч|час|часа|часов)\s+(?:в|to)\s*(км\s*\/\s*ч|м\s*\/\s*с|мм|см|км|м|метр|метра|метров|мили|миля|mile|мг|кг|г|гр|байт|кб|мб|гб|сек|с|мин|минута|минуты|ч|час|часа|часов)\s*$/iu);
+      if(!m)return null;
+      const from=findUnit(m[2].replace(/\s/g,'')),to=findUnit(m[3].replace(/\s/g,''));
+      if(!from||!to||from.group!==to.group)throw new Error('Несовместимые единицы измерения');
+      const amount=extractAndEvaluate(m[1],variables);
+      if(amount===null)throw new Error('Не найдено число для конвертации');
+      let value=amount*from.scale/to.scale;
+      // km/h and m/s share a base of m/s; length uses metres; bytes, grams and minutes likewise.
+      return {value, kind:'conversion'};
+    }
+
+    function stripInlineComment(s){return s.replace(/\s+\/\/.*$/,'').replace(/\s+#\s+.*$/,'').trim();}
+    function extractAndEvaluate(text, variables){
+      const s=stripInlineComment(text);
+      // Start candidates at a numeric literal or a previously defined variable.
+      const candidates=[];
+      const numberRe=/(?:\d+(?:[.,]\d+)?|[.,]\d+)/g;let nm;
+      while((nm=numberRe.exec(s)))candidates.push(nm.index);
+      const keys=Object.keys(variables).sort((a,b)=>b.length-a.length);
+      for(const key of keys){
+        const re=new RegExp('(^|[^\\p{L}\\p{N}_])('+key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=$|[^\\p{L}\\p{N}_])','giu');let vm;
+        while((vm=re.exec(s)))candidates.push(vm.index+vm[1].length);
+      }
+      // A leading parenthesis is also a valid expression start.
+      const paren=s.search(/\(/);if(paren>=0)candidates.push(paren);
+      candidates.sort((a,b)=>a-b);
+      for(const start of candidates){
+        const fragment=s.slice(start);
+        try{
+          const tokens=tokenize(fragment,variables);
+          if(!tokens.length)continue;
+          const value=parseTokens(tokens);
+          // Prefer the longest valid expression; tokenization deliberately stops at prose.
+          return value;
+        }catch(e){ /* try the next numeric/variable start */ }
+      }
+      return null;
+    }
+
+    function evaluateLine(original, variables, subtotal){
+      const line=original.trim();
+      if(!line)return {type:'empty'};
+      if(/^\s*#/.test(line))return {type:'heading'};
+      const clean=stripInlineComment(line);
+      if(/^(?:итого|всего|sum)\s*[:!]??\s*$/iu.test(clean))return {type:'total',value:subtotal};
+
+      const assign=clean.match(/^([\p{L}_][\p{L}\p{N}_]*)\s*=\s*(.+)$/u);
+      if(assign){
+        const val=tryConversion(assign[2],variables)?.value ?? extractAndEvaluate(assign[2],variables);
+        if(val===null||!Number.isFinite(val))return {type:'note'};
+        variables[assign[1].toLocaleLowerCase('ru-RU')]=val;
+        return {type:'value',value:val,assignment:true};
+      }
+
+      const percentOf=clean.match(/(.+?)\s*%\s*(?:от|of)\s*(.+)$/iu);
+      if(percentOf){
+        const pct=extractAndEvaluate(percentOf[1],variables),base=extractAndEvaluate(percentOf[2],variables);
+        if(pct!==null&&base!==null)return {type:'value',value:base*pct/100};
+      }
+      try{
+        const conv=tryConversion(clean,variables);
+        if(conv)return {type:'value',value:conv.value,conversion:true};
+      }catch(e){return {type:'error',message:e.message};}
+      const val=extractAndEvaluate(clean,variables);
+      if(val!==null)return {type:'value',value:val};
+      return {type:'note'};
+    }
+
+    function calculate(text){
+      const rows=String(text).replace(/\r/g,'').split('\n');
+      const vars=Object.create(null);let subtotal=0;const results=[];const statValues=[];
+      for(let i=0;i<rows.length;i++){
+        const line=rows[i];
+        if(/^\s*#/.test(line)){subtotal=0;results.push({type:'heading',line});continue;}
+        const r=evaluateLine(line,vars,subtotal);
+        if(r.type==='value'){
+          subtotal+=r.value;
+          statValues.push(r.value);
+        }
+        results.push({...r,line});
+      }
+      const sum=statValues.reduce((a,b)=>a+b,0),avg=statValues.length?sum/statValues.length:0;
+      return {results,statValues,sum,avg,count:statValues.length};
+    }
+
+    // ---------------- UI / notebook state ----------------
+    function renderTabs(){
+      const host=$('#sheetTabs');host.innerHTML='';
+      state.sheets.forEach(sheet=>{
+        const b=document.createElement('button');b.className='tab sheet-tab'+(sheet.id===state.activeId?' active':'');b.type='button';b.dataset.id=sheet.id;
+        const dot=document.createElement('span');dot.className='tab-dot';
+        const name=document.createElement('span');name.className='tab-name';name.textContent=sheet.title||'Без названия';
+        b.append(dot,name);
+        if(state.sheets.length>1){const close=document.createElement('span');close.className='close-tab';close.innerHTML='<i data-lucide="x" class="w-3 h-3"></i>';close.title='Закрыть лист';close.addEventListener('click',e=>{e.stopPropagation();deleteSheet(sheet.id);});b.append(close);}
+        b.addEventListener('click',()=>{state.activeId=sheet.id;saveState();renderAll();});host.append(b);
+      });
+      if(window.lucide)lucide.createIcons();
+    }
+    function renderRows(){
+      const sheet=activeSheet();const calc=calculate(sheet.text);computed=calc.results;
+      const host=$('#editorRows');host.innerHTML='';
+      calc.results.forEach((r,index)=>{
+        const row=document.createElement('div');row.className='editor-row'+(r.type==='heading'?' section-row':'');row.dataset.index=index;
+        const no=document.createElement('div');no.className='line-no';no.textContent=String(index+1).padStart(2,'0');
+        const input=document.createElement('input');input.type='text';input.className='line-input';input.spellcheck=false;input.autocomplete='off';input.value=r.line;input.setAttribute('aria-label','Строка '+(index+1));input.placeholder=index===0?'Начни писать… например: Пицца 3 * 650':'';
+        if(r.type==='heading')input.classList.add('heading');if(r.assignment)input.classList.add('assignment');
+        input.addEventListener('input',()=>{updateLine(index,input.value);});
+        input.addEventListener('keydown',e=>handleLineKeydown(e,index,input));
+        const answerWrap=document.createElement('div');answerWrap.className='answer-cell';
+        const answer=document.createElement('button');answer.type='button';answer.className='answer';
+        if(r.type==='value'||r.type==='total'){
+          answer.textContent=format(r.value);answer.title='Нажми, чтобы скопировать '+rawNumber(r.value);if(r.type==='total')answer.classList.add('total');
+          answer.addEventListener('click',()=>copyText(rawNumber(r.value),'Скопировано: '+format(r.value)));
+          const hint=document.createElement('i');hint.dataset.lucide='copy';hint.className='copy-hint';answerWrap.append(hint,answer);
+        }else if(r.type==='error'){
+          answer.textContent='Ошибка';answer.classList.add('error');answer.title=r.message;
+        }else{
+          answer.textContent=r.type==='heading'?'—':'';answer.classList.add('muted');
+        }
+        answerWrap.append(answer);row.append(no,input,answerWrap);host.append(row);
+      });
+      if(!calc.results.length){addEmptyLine(host);}
+      $('#sumValue').textContent=format(calc.sum);
+      $('#avgValue').textContent=format(calc.avg);
+      $('#countValue').textContent=String(calc.count);
+      $('#sheetTitle').value=sheet.title;
+      if(window.lucide)lucide.createIcons();
+    }
+    function addEmptyLine(host){
+      const row=document.createElement('div');row.className='editor-row';const no=document.createElement('div');no.className='line-no';no.textContent='01';const input=document.createElement('input');input.className='line-input';input.placeholder='Начни писать… например: Пицца 3 * 650';input.addEventListener('input',()=>{activeSheet().text=input.value;saveState();renderRows();});const ans=document.createElement('div');ans.className='answer-cell';row.append(no,input,ans);host.append(row);input.focus();
+    }
+    function updateLine(index,value){
+      const sheet=activeSheet();const lines=sheet.text.replace(/\r/g,'').split('\n');while(lines.length<=index)lines.push('');lines[index]=value;sheet.text=lines.join('\n');saveState();
+      const selectionStart=document.activeElement?.selectionStart;
+      renderRows();const next=$$('.line-input') [index];if(next){next.focus();if(selectionStart!==undefined)next.setSelectionRange(selectionStart,selectionStart);}
+    }
+    function handleLineKeydown(e,index,input){
+      const inputs=$$('.line-input');
+      if(e.key==='Enter'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();insertLine(index+1,'');return;}
+      if(e.key==='ArrowDown'&&index<inputs.length-1){e.preventDefault();inputs[index+1].focus();}
+      if(e.key==='ArrowUp'&&index>0){e.preventDefault();inputs[index-1].focus();}
+      if(e.key==='Backspace'&&input.value===''&&inputs.length>1){e.preventDefault();removeLine(index);}
+    }
+    function insertLine(index,value){
+      const sheet=activeSheet(),lines=sheet.text.replace(/\r/g,'').split('\n');lines.splice(index,0,value);sheet.text=lines.join('\n');saveState();renderRows();const inputs=$$('.line-input');inputs[Math.min(index,inputs.length-1)]?.focus();
+    }
+    function removeLine(index){const sheet=activeSheet(),lines=sheet.text.replace(/\r/g,'').split('\n');lines.splice(index,1);sheet.text=lines.join('\n');saveState();renderRows();const inputs=$$('.line-input');inputs[Math.max(0,index-1)]?.focus();}
+    function renderAll(){renderTabs();renderRows();}
+    function createSheet(title='Новый лист',text=''){const s={id:uid(),title,text};state.sheets.push(s);state.activeId=s.id;saveState();renderAll();const inputs=$$('.line-input');inputs[0]?.focus();}
+    function deleteSheet(id){
+      if(state.sheets.length===1){showToast('Нельзя удалить последний лист');return;}
+      const index=state.sheets.findIndex(s=>s.id===id);state.sheets=state.sheets.filter(s=>s.id!==id);if(state.activeId===id)state.activeId=state.sheets[Math.max(0,index-1)].id;saveState();renderAll();
+    }
+
+    async function copyText(text,message){
+      try{
+        if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);
+        else{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();if(!ok)throw new Error('copy failed');}
+        showToast(message||'Скопировано в буфер обмена');
+      }catch(e){showToast('Не удалось скопировать. Проверь разрешение браузера');}
+    }
+    function showToast(message){const toast=$('#toast');$('#toastText').textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2100);}
+
+    // ---------------- Events ----------------
+    $('#addSheet').addEventListener('click',()=>createSheet('Блокнот '+(state.sheets.length+1),''));
+    $('#sheetTitle').addEventListener('input',e=>{activeSheet().title=e.target.value;saveState();renderTabs();});
+    $('#appendLine').addEventListener('click',()=>insertLine(activeSheet().text.split('\n').length,''));
+    $('#clearSheet').addEventListener('click',()=>{
+      if(!activeSheet().text.trim()){showToast('Лист уже пустой');return;}
+      activeSheet().text='';saveState();renderRows();$$('.line-input')[0]?.focus();showToast('Лист очищен');
+    });
+    $('#copyAll').addEventListener('click',()=>{
+      const sheet=activeSheet(),result=calculate(sheet.text).results;
+      const lines=result.map(r=>{
+        if(r.type==='value'||r.type==='total')return (r.line.trim()?r.line+'  =  '+format(r.value):format(r.value));
+        return r.line;
+      });
+      copyText(sheet.title+'\n'+lines.join('\n'),'Лист с ответами скопирован');
+    });
+    $('#examplesBtn').addEventListener('click',e=>{e.stopPropagation();$('#examplesMenu').classList.toggle('open');});
+    $$('.example-choice').forEach(btn=>btn.addEventListener('click',()=>{
+      const demo=DEMOS[btn.dataset.example];if(!demo)return;
+      const existing=state.sheets.find(s=>s.title===demo.title);
+      if(existing){existing.text=demo.text;state.activeId=existing.id;}else createSheet(demo.title,demo.text);
+      $('#examplesMenu').classList.remove('open');saveState();renderAll();showToast('Загружен пример: '+demo.title);
+    }));
+    document.addEventListener('click',e=>{if(!$('#examplesWrap').contains(e.target))$('#examplesMenu').classList.remove('open');});
+    document.addEventListener('keydown',e=>{
+      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();const inputs=$$('.line-input');const i=inputs.indexOf(document.activeElement);insertLine(i>=0?i+1:activeSheet().text.split('\n').length,'');}
+    });
+
+    // Initial hydration
+    renderAll();
+  })();
+  </script>
+</body>
+</html>

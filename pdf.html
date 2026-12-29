@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080d" />
+  <title>PDF LAB — VIBE LAB × 408/∞?</title>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            ink: '#07080d',
+            panel: '#11131c',
+            violet: '#9b7bff',
+            cyan: '#56e7f2',
+            lime: '#a7f36b'
+          },
+          boxShadow: {
+            glow: '0 0 34px rgba(155,123,255,.16)',
+            cyan: '0 0 28px rgba(86,231,242,.12)'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07080d;
+      --panel: rgba(17, 19, 28, .84);
+      --line: rgba(255,255,255,.09);
+      --muted: #85899d;
+      --violet: #9b7bff;
+      --cyan: #56e7f2;
+      --lime: #a7f36b;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: clip;
+      color: #f5f5fb;
+      background:
+        radial-gradient(ellipse at 12% -8%, rgba(116, 79, 235, .20), transparent 34rem),
+        radial-gradient(ellipse at 100% 20%, rgba(37, 196, 209, .10), transparent 30rem),
+        radial-gradient(ellipse at 50% 110%, rgba(91, 64, 170, .11), transparent 36rem),
+        var(--bg);
+      font-family: Inter, sans-serif;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+    button, input, select { font: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    .glass {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 70px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.035);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .display { font-family: 'Space Grotesk', sans-serif; }
+    .muted { color: var(--muted); }
+    .tab-button {
+      display: inline-flex; align-items: center; gap: .55rem; white-space: nowrap;
+      border: 1px solid transparent; border-radius: 14px; padding: .8rem 1rem;
+      color: #9da1b3; transition: .2s ease; font-size: .88rem; font-weight: 600;
+    }
+    .tab-button:hover { color: #fff; background: rgba(255,255,255,.045); }
+    .tab-button.active {
+      color: #fff; border-color: rgba(155,123,255,.32);
+      background: linear-gradient(135deg, rgba(155,123,255,.19), rgba(86,231,242,.075));
+      box-shadow: 0 0 24px rgba(155,123,255,.08), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .primary-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+      min-height: 46px; border-radius: 13px; padding: .75rem 1.1rem;
+      color: #090a10; font-weight: 800; font-size: .9rem;
+      background: linear-gradient(105deg, #b59cff, #78e9ee);
+      box-shadow: 0 8px 26px rgba(115,170,235,.16);
+      transition: transform .18s ease, filter .18s ease, opacity .18s ease;
+    }
+    .primary-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.07); }
+    .primary-btn:disabled { opacity: .38; cursor: not-allowed; box-shadow: none; }
+    .secondary-btn, .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+      min-height: 38px; border-radius: 11px; padding: .55rem .75rem;
+      color: #c9cada; border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.045); transition: .18s ease;
+    }
+    .secondary-btn:hover:not(:disabled), .icon-btn:hover:not(:disabled) { color: #fff; border-color: rgba(155,123,255,.42); background: rgba(155,123,255,.10); }
+    .icon-btn { width: 36px; min-height: 36px; padding: 0; }
+    .icon-btn.danger:hover { color: #ff9aab; border-color: rgba(255,105,130,.4); background: rgba(255,105,130,.09); }
+    .secondary-btn:disabled, .icon-btn:disabled { opacity: .3; cursor: not-allowed; }
+    .drop-zone {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 190px; padding: 2rem 1.25rem; text-align: center; cursor: pointer;
+      border: 1px dashed rgba(155,123,255,.48); border-radius: 18px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(155,123,255,.10), transparent 70%), rgba(255,255,255,.018);
+      transition: .2s ease;
+    }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: var(--cyan); background-color: rgba(86,231,242,.055); box-shadow: inset 0 0 28px rgba(86,231,242,.045); }
+    .drop-zone input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .field {
+      width: 100%; min-height: 43px; border: 1px solid rgba(255,255,255,.12); border-radius: 11px;
+      color: #f4f4fa; background: rgba(5,6,12,.55); padding: .65rem .8rem;
+    }
+    .field::placeholder { color: #64697d; }
+    .select-field { appearance: none; padding-right: 2.2rem; }
+    .file-row { border: 1px solid rgba(255,255,255,.075); background: rgba(255,255,255,.025); border-radius: 14px; }
+    .page-card { min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.09); border-radius: 15px; background: rgba(6,7,13,.63); transition: border-color .2s, opacity .2s, transform .2s; }
+    .page-card.excluded { opacity: .46; border-color: rgba(255,106,131,.24); }
+    .page-preview { display: flex; align-items: center; justify-content: center; min-height: 165px; padding: 12px; background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012)); }
+    .page-preview canvas { display: block; max-width: 100%; max-height: 205px; width: auto; height: auto; border-radius: 4px; background: #fff; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+    .photo-thumb { width: 100%; height: 126px; object-fit: cover; border-radius: 9px; background: rgba(255,255,255,.05); }
+    .progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.08); }
+    .progress-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--violet), var(--cyan)); box-shadow: 0 0 16px rgba(86,231,242,.35); transition: width .18s ease; }
+    .toast { animation: toastIn .22s ease-out; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .noise {
+      position: fixed; inset: 0; pointer-events: none; opacity: .025; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+    }
+    .hidden-panel { display: none !important; }
+    .check-wrap { display: inline-flex; align-items: center; gap: .42rem; color: #b6b9c9; font-size: .78rem; cursor: pointer; }
+    .check-wrap input { accent-color: var(--violet); width: 15px; height: 15px; }
+    .pill { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); border-radius: 999px; padding: .25rem .55rem; }
+    .status-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px rgba(167,243,107,.65); }
+    @media (max-width: 640px) {
+      .tab-button { flex: 1 1 0; justify-content: center; padding: .72rem .48rem; font-size: .76rem; gap: .35rem; }
+      .tab-button svg { width: 15px; height: 15px; }
+      .page-preview { min-height: 145px; }
+      .page-preview canvas { max-height: 175px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+    <header class="flex flex-col gap-5 pt-5 sm:pt-7">
+      <div class="flex items-center justify-between gap-3">
+        <a href="./index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-400 transition hover:text-white">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i><span>Главная</span>
+        </a>
+        <div class="mono rounded-full border border-violet-400/25 bg-violet-400/[.07] px-3 py-1.5 text-[10px] tracking-[.18em] text-violet-200">408/∞?</div>
+      </div>
+
+      <div class="flex flex-col gap-4 border-b border-white/[.07] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div class="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.28em] text-cyan-200/75">
+            <span class="h-px w-7 bg-cyan-300/70"></span> VIBE LAB / DOCUMENT TOOLS
+          </div>
+          <h1 class="display text-4xl font-bold tracking-[-.055em] sm:text-5xl">PDF <span class="bg-gradient-to-r from-violet-300 to-cyan-200 bg-clip-text text-transparent">LAB</span></h1>
+          <p class="mt-2 max-w-xl text-sm leading-6 text-slate-400">Собирай, переставляй, вращай. Документы — под твоим контролем.</p>
+        </div>
+        <div class="flex max-w-full items-center gap-2 self-start rounded-full border border-lime-300/20 bg-lime-300/[.07] px-3 py-2 text-[11px] font-semibold text-lime-200 sm:self-auto">
+          <span class="status-dot"></span><span>100% локально — файлы не уходят на сервер</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="pb-16 pt-6 sm:pt-8">
+      <nav class="glass mb-5 flex gap-1 overflow-x-auto rounded-2xl p-1.5" aria-label="Режимы работы">
+        <button class="tab-button active" data-tab="merge"><i data-lucide="files" class="h-4 w-4"></i><span>Склеить PDF</span></button>
+        <button class="tab-button" data-tab="editor"><i data-lucide="layout-grid" class="h-4 w-4"></i><span>Страницы PDF</span></button>
+        <button class="tab-button" data-tab="photos"><i data-lucide="images" class="h-4 w-4"></i><span>Фото → PDF</span></button>
+      </nav>
+
+      <!-- MERGE -->
+      <section id="panel-merge" class="space-y-5">
+        <div class="glass rounded-3xl p-4 sm:p-6">
+          <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="mono text-[10px] uppercase tracking-[.2em] text-violet-300">01 / merge pipeline</div>
+              <h2 class="display mt-1 text-2xl font-bold">Склеить PDF</h2>
+              <p class="mt-1 text-sm text-slate-400">Добавь несколько документов и выстрой их в нужном порядке.</p>
+            </div>
+            <span class="pill mono text-[10px] text-slate-400">PDF / MULTI-FILE</span>
+          </div>
+
+          <label class="drop-zone" id="mergeDrop">
+            <input id="mergeInput" type="file" accept="application/pdf,.pdf" multiple />
+            <span class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-300/20 bg-violet-300/10 text-violet-200"><i data-lucide="file-plus-2" class="h-6 w-6"></i></span>
+            <span class="display text-lg font-semibold">Перетащи PDF сюда</span>
+            <span class="mt-1 text-sm text-slate-400">или нажми, чтобы выбрать несколько файлов</span>
+            <span class="mono mt-3 text-[10px] text-slate-600">PDF · БЕЗ ОТПРАВКИ В СЕТЬ</span>
+          </label>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs text-slate-400"><i data-lucide="layers" class="h-4 w-4 text-cyan-200"></i><span id="mergeSummary">Пока нет файлов</span></div>
+            <button id="clearMergeBtn" class="secondary-btn text-xs" type="button" disabled><i data-lucide="trash-2" class="h-3.5 w-3.5"></i>Очистить список</button>
+          </div>
+          <div id="mergeList" class="mt-3 space-y-2"></div>
+          <div id="mergeEmpty" class="mt-3 rounded-xl border border-dashed border-white/10 py-6 text-center text-sm text-slate-500">Здесь появятся добавленные PDF-файлы.</div>
+          <div class="mt-5 flex flex-col gap-3 border-t border-white/[.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs leading-5 text-slate-500">Порядок в списке = порядок страниц в итоговом документе.</p>
+            <button id="mergeBtn" class="primary-btn w-full sm:w-auto" type="button" disabled><i data-lucide="combine" class="h-4 w-4"></i>Склеить и скачать PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EDITOR -->
+      <section id="panel-editor" class="hidden-panel space-y-5">
+        <div class="glass rounded-3xl p-4 sm:p-6">
+          <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="mono text-[10px] uppercase tracking-[.2em] text-violet-300">02 / page editor</div>
+              <h2 class="display mt-1 text-2xl font-bold">Редактор страниц</h2>
+              <p class="mt-1 text-sm text-slate-400">Меняй порядок, поворачивай и исключай лишнее.</p>
+            </div>
+            <span class="pill mono text-[10px] text-slate-400">REORDER / ROTATE / DELETE</span>
+          </div>
+
+          <label class="drop-zone min-h-[150px]" id="editorDrop">
+            <input id="editorInput" type="file" accept="application/pdf,.pdf" />
+            <span class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-200"><i data-lucide="file-up" class="h-5 w-5"></i></span>
+            <span class="font-semibold">Выбрать PDF для редактирования</span>
+            <span class="mt-1 text-xs text-slate-400">Один документ за раз · миниатюры появятся ниже</span>
+          </label>
+
+          <div id="editorWorkspace" class="hidden-panel mt-5">
+            <div class="flex flex-col gap-3 rounded-2xl border border-white/[.08] bg-white/[.025] p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex min-w-0 items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-400/10 text-violet-200"><i data-lucide="file-text" class="h-5 w-5"></i></div>
+                <div class="min-w-0"><div id="editorFileName" class="truncate text-sm font-semibold">document.pdf</div><div id="editorMeta" class="mono mt-0.5 text-[10px] text-slate-500">0 страниц</div></div>
+              </div>
+              <button id="replaceEditorBtn" class="secondary-btn shrink-0 text-xs" type="button"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>Заменить файл</button>
+            </div>
+
+            <div class="mt-5 rounded-2xl border border-white/[.07] bg-black/20 p-3 sm:p-4">
+              <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                <div class="min-w-0 flex-1">
+                  <label for="pageRange" class="mb-1.5 block text-xs font-semibold text-slate-300">Быстрый выбор диапазона</label>
+                  <input id="pageRange" class="field mono text-sm" type="text" placeholder="Например: 1-3, 5, 8-10" autocomplete="off" />
+                  <p class="mt-1.5 text-[11px] leading-5 text-slate-500">Укажи страницы, которые нужно оставить. Все остальные будут исключены.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="applyRangeBtn" class="secondary-btn text-xs" type="button"><i data-lucide="list-checks" class="h-3.5 w-3.5"></i>Применить диапазон</button>
+                  <button id="keepAllBtn" class="secondary-btn text-xs" type="button"><i data-lucide="check-check" class="h-3.5 w-3.5"></i>Оставить все</button>
+                </div>
+              </div>
+              <div id="rangeMessage" class="mt-2 min-h-4 text-[11px] text-slate-500" aria-live="polite"></div>
+            </div>
+
+            <div class="mb-3 mt-5 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-semibold">Страницы <span id="pageCountLabel" class="mono ml-1 text-xs text-cyan-200">0</span></div>
+              <div class="flex items-center gap-3 text-[10px] text-slate-500"><span><span class="mr-1 inline-block h-2 w-2 rounded-full bg-cyan-300"></span>Оставить</span><span><span class="mr-1 inline-block h-2 w-2 rounded-full bg-rose-400"></span>Удалить</span></div>
+            </div>
+            <div id="pageGrid" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+            <div class="mt-5 flex flex-col gap-3 border-t border-white/[.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <p id="editorSelectionSummary" class="text-xs text-slate-500">Отмечены все страницы.</p>
+              <button id="saveEditedBtn" class="primary-btn w-full sm:w-auto" type="button" disabled><i data-lucide="download" class="h-4 w-4"></i>Сохранить новый PDF</button>
+            </div>
+          </div>
+          <div id="editorEmpty" class="mt-4 rounded-xl border border-dashed border-white/10 py-6 text-center text-sm text-slate-500">Сначала загрузи PDF. Парольные документы не поддерживаются.</div>
+        </div>
+      </section>
+
+      <!-- PHOTOS -->
+      <section id="panel-photos" class="hidden-panel space-y-5">
+        <div class="glass rounded-3xl p-4 sm:p-6">
+          <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="mono text-[10px] uppercase tracking-[.2em] text-violet-300">03 / image to document</div>
+              <h2 class="display mt-1 text-2xl font-bold">Фото → PDF</h2>
+              <p class="mt-1 text-sm text-slate-400">Каждое изображение станет отдельной страницей документа.</p>
+            </div>
+            <span class="pill mono text-[10px] text-slate-400">JPG / PNG / WEBP</span>
+          </div>
+
+          <label class="drop-zone" id="photoDrop">
+            <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple />
+            <span class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-200"><i data-lucide="image-plus" class="h-6 w-6"></i></span>
+            <span class="display text-lg font-semibold">Перетащи фотографии сюда</span>
+            <span class="mt-1 text-sm text-slate-400">JPG, PNG или WebP · можно загрузить пачкой</span>
+          </label>
+
+          <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label for="photoFormat" class="mb-1.5 block text-xs font-semibold text-slate-300">Формат страницы</label>
+              <div class="relative"><select id="photoFormat" class="field select-field"><option value="a4">A4</option><option value="image">Как фото</option></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-3 h-4 w-4 text-slate-500"></i></div>
+            </div>
+            <div>
+              <label for="photoOrientation" class="mb-1.5 block text-xs font-semibold text-slate-300">Ориентация</label>
+              <div class="relative"><select id="photoOrientation" class="field select-field"><option value="auto">Авто</option><option value="portrait">Книжная</option><option value="landscape">Альбомная</option></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-3 h-4 w-4 text-slate-500"></i></div>
+            </div>
+            <div>
+              <label for="photoMargins" class="mb-1.5 block text-xs font-semibold text-slate-300">Поля</label>
+              <div class="relative"><select id="photoMargins" class="field select-field"><option value="none">Без полей</option><option value="neat">Аккуратные</option></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-3 top-3 h-4 w-4 text-slate-500"></i></div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs text-slate-400"><i data-lucide="image" class="h-4 w-4 text-cyan-200"></i><span id="photoSummary">Фото не добавлены</span></div>
+            <button id="clearPhotosBtn" class="secondary-btn text-xs" type="button" disabled><i data-lucide="trash-2" class="h-3.5 w-3.5"></i>Очистить</button>
+          </div>
+          <div id="photoGrid" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"></div>
+          <div id="photoEmpty" class="mt-3 rounded-xl border border-dashed border-white/10 py-6 text-center text-sm text-slate-500">Добавь изображения, чтобы собрать PDF.</div>
+          <div class="mt-5 flex flex-col gap-3 border-t border-white/[.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p class="max-w-xl text-xs leading-5 text-slate-500">WebP и PNG автоматически преобразуются в JPEG через Canvas. Исходные файлы никуда не отправляются.</p>
+            <button id="buildPhotosBtn" class="primary-btn w-full sm:w-auto" type="button" disabled><i data-lucide="file-image" class="h-4 w-4"></i>Собрать PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHARED PROGRESS -->
+      <section id="progressPanel" class="glass mt-5 hidden-panel rounded-2xl p-4" aria-live="polite">
+        <div class="mb-2 flex items-center justify-between gap-3"><div id="progressLabel" class="text-xs font-semibold text-slate-200">Обработка…</div><div id="progressPercent" class="mono text-[10px] text-cyan-200">0%</div></div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="progressDetail" class="mt-2 text-[10px] text-slate-500">Не закрывай вкладку до завершения.</div>
+      </section>
+
+      <footer class="mt-7 flex flex-col gap-2 border-t border-white/[.06] pt-5 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+        <div class="mono text-[10px] tracking-[.13em] text-slate-600">VIBE LAB <span class="text-violet-300">×</span> 408/∞?</div>
+        <div class="text-[10px] leading-5 text-slate-600">Обработка выполняется в браузере. Для загрузки библиотек и шрифтов требуется интернет.</div>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toastHost" class="fixed bottom-4 left-4 right-4 z-50 mx-auto flex max-w-md flex-col gap-2" style="padding-bottom: var(--safe-bottom)" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const { PDFDocument, degrees } = PDFLib;
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const state = {
+        mergeFiles: [],
+        editorBytes: null,
+        editorName: '',
+        editorPages: [],
+        editorPdfJs: null,
+        photos: [],
+        busy: false
+      };
+
+      function refreshIcons(root = document) {
+        if (window.lucide) lucide.createIcons({ root });
+      }
+      refreshIcons();
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes < 0) return '—';
+        if (bytes < 1024) return `${bytes} Б`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} КБ`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} МБ`;
+      }
+
+      function safePdfName(name) {
+        const base = (name || 'document').replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '_').trim();
+        return (base || 'document').slice(0, 80);
+      }
+
+      function showToast(message, type = 'info', duration = 4200) {
+        const host = $('#toastHost');
+        const item = document.createElement('div');
+        const color = type === 'error' ? 'border-rose-400/25 bg-rose-950/90 text-rose-100' : type === 'success' ? 'border-lime-300/25 bg-lime-950/90 text-lime-100' : 'border-violet-300/25 bg-slate-900/95 text-slate-100';
+        const icon = type === 'error' ? 'alert-circle' : type === 'success' ? 'check-circle-2' : 'info';
+        item.className = `toast glass flex items-start gap-2 rounded-xl border px-4 py-3 text-sm shadow-2xl ${color}`;
+        const iconEl = document.createElement('i');
+        iconEl.setAttribute('data-lucide', icon);
+        iconEl.className = 'mt-0.5 h-4 w-4 shrink-0';
+        const textEl = document.createElement('span');
+        textEl.textContent = message;
+        item.append(iconEl, textEl);
+        host.append(item);
+        refreshIcons(item);
+        window.setTimeout(() => item.remove(), duration);
+      }
+
+      function setBusy(busy) {
+        state.busy = busy;
+        document.body.classList.toggle('cursor-wait', busy);
+        $$('button, input, select').forEach(el => {
+          if (el.dataset.allowDuringBusy === 'true') return;
+          if (busy) {
+            if (!el.disabled) el.dataset.wasDisabled = 'false';
+            el.disabled = true;
+          } else if (el.dataset.wasDisabled === 'false') {
+            el.disabled = false;
+            delete el.dataset.wasDisabled;
+          }
+        });
+        updateActionButtons();
+      }
+
+      function updateProgress(percent, label, detail = '') {
+        const value = Math.max(0, Math.min(100, percent));
+        $('#progressPanel').classList.remove('hidden-panel');
+        $('#progressFill').style.width = `${value}%`;
+        $('#progressPercent').textContent = `${Math.round(value)}%`;
+        $('#progressLabel').textContent = label;
+        $('#progressDetail').textContent = detail || 'Не закрывай вкладку до завершения.';
+      }
+      function finishProgress() {
+        updateProgress(100, 'Готово', 'Файл сформирован и сохранён локально.');
+        window.setTimeout(() => $('#progressPanel').classList.add('hidden-panel'), 1800);
+      }
+
+      function downloadPdf(bytes, filename) {
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename.toLowerCase().endsWith('.pdf') ? filename : `${filename}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function friendlyPdfError(error) {
+        const message = String(error && (error.message || error) || '').toLowerCase();
+        if (message.includes('password') || message.includes('encrypted') || message.includes('encrypt')) {
+          return 'PDF защищён паролем или зашифрован. Сними защиту и загрузи файл повторно.';
+        }
+        if (message.includes('invalid pdf') || message.includes('failed to parse') || message.includes('unexpected')) {
+          return 'Не удалось прочитать PDF. Возможно, файл повреждён или имеет неподдерживаемый формат.';
+        }
+        return `Ошибка обработки PDF: ${error && error.message ? error.message : 'неизвестная ошибка'}`;
+      }
+
+      function updateActionButtons() {
+        $('#mergeBtn').disabled = state.busy || state.mergeFiles.length === 0;
+        $('#clearMergeBtn').disabled = state.busy || state.mergeFiles.length === 0;
+        $('#saveEditedBtn').disabled = state.busy || !state.editorPages.some(p => p.keep);
+        $('#clearPhotosBtn').disabled = state.busy || state.photos.length === 0;
+        $('#buildPhotosBtn').disabled = state.busy || state.photos.length === 0;
+      }
+
+      // Tabs
+      $$('.tab-button').forEach(button => button.addEventListener('click', () => {
+        if (state.busy) return;
+        $$('.tab-button').forEach(tab => tab.classList.toggle('active', tab === button));
+        ['merge', 'editor', 'photos'].forEach(name => $(`#panel-${name}`).classList.toggle('hidden-panel', button.dataset.tab !== name));
+        refreshIcons();
+      }));
+
+      function setupDropZone(zone, input, handler) {
+        ['dragenter', 'dragover'].forEach(eventName => zone.addEventListener(eventName, event => {
+          event.preventDefault(); event.stopPropagation(); zone.classList.add('drag-over');
+        }));
+        ['dragleave', 'drop'].forEach(eventName => zone.addEventListener(eventName, event => {
+          event.preventDefault(); event.stopPropagation(); zone.classList.remove('drag-over');
+        }));
+        zone.addEventListener('drop', event => handler(Array.from(event.dataTransfer.files || [])));
+        input.addEventListener('change', () => {
+          handler(Array.from(input.files || []));
+          input.value = '';
+        });
+      }
+
+      async function loadPdfInfo(file) {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        let doc;
+        try {
+          doc = await PDFDocument.load(bytes, { updateMetadata: false });
+        } catch (error) {
+          throw new Error(friendlyPdfError(error));
+        }
+        return { bytes, pageCount: doc.getPageCount() };
+      }
+
+      // 1. Merge PDFs
+      function renderMergeList() {
+        const list = $('#mergeList');
+        list.innerHTML = '';
+        $('#mergeEmpty').classList.toggle('hidden-panel', state.mergeFiles.length > 0);
+        const totalPages = state.mergeFiles.reduce((sum, file) => sum + file.pageCount, 0);
+        $('#mergeSummary').textContent = state.mergeFiles.length ? `${state.mergeFiles.length} ${plural(state.mergeFiles.length, 'файл', 'файла', 'файлов')} · ${totalPages} ${plural(totalPages, 'страница', 'страницы', 'страниц')}` : 'Пока нет файлов';
+
+        state.mergeFiles.forEach((entry, index) => {
+          const row = document.createElement('div');
+          row.className = 'file-row flex flex-col gap-3 p-3 sm:flex-row sm:items-center';
+          const left = document.createElement('div');
+          left.className = 'flex min-w-0 flex-1 items-center gap-3';
+          const icon = document.createElement('div');
+          icon.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-400/10 text-rose-200';
+          icon.innerHTML = '<i data-lucide="file-pdf" class="h-5 w-5"></i>';
+          const meta = document.createElement('div');
+          meta.className = 'min-w-0 flex-1';
+          const name = document.createElement('div');
+          name.className = 'truncate text-sm font-semibold text-slate-200';
+          name.textContent = entry.file.name;
+          const detail = document.createElement('div');
+          detail.className = 'mono mt-1 text-[10px] text-slate-500';
+          detail.textContent = `${entry.pageCount} стр. · ${formatBytes(entry.file.size)}`;
+          meta.append(name, detail);
+          left.append(icon, meta);
+          const controls = document.createElement('div');
+          controls.className = 'flex items-center justify-end gap-1';
+          controls.append(
+            makeIconButton('arrow-up', 'Переместить вверх', () => moveMerge(index, -1), index === 0),
+            makeIconButton('arrow-down', 'Переместить вниз', () => moveMerge(index, 1), index === state.mergeFiles.length - 1),
+            makeIconButton('trash-2', 'Удалить файл', () => { state.mergeFiles.splice(index, 1); renderMergeList(); updateActionButtons(); }, false, true)
+          );
+          row.append(left, controls);
+          list.append(row);
+        });
+        refreshIcons(list);
+      }
+
+      function makeIconButton(iconName, title, action, disabled = false, danger = false) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = `icon-btn ${danger ? 'danger' : ''}`;
+        button.title = title; button.setAttribute('aria-label', title); button.disabled = disabled;
+        button.innerHTML = `<i data-lucide="${iconName}" class="h-4 w-4"></i>`;
+        button.addEventListener('click', action);
+        return button;
+      }
+
+      function moveMerge(index, direction) {
+        const next = index + direction;
+        if (next < 0 || next >= state.mergeFiles.length) return;
+        [state.mergeFiles[index], state.mergeFiles[next]] = [state.mergeFiles[next], state.mergeFiles[index]];
+        renderMergeList();
+      }
+
+      async function addMergeFiles(files) {
+        const pdfFiles = files.filter(file => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'));
+        const rejected = files.length - pdfFiles.length;
+        if (rejected) showToast(`Пропущено файлов не PDF: ${rejected}.`, 'info');
+        if (!pdfFiles.length) return;
+        setBusy(true);
+        try {
+          for (let i = 0; i < pdfFiles.length; i++) {
+            const file = pdfFiles[i];
+            updateProgress((i / pdfFiles.length) * 100, 'Читаю PDF-файлы', `${file.name} · ${i + 1} из ${pdfFiles.length}`);
+            try {
+              const info = await loadPdfInfo(file);
+              state.mergeFiles.push({ file, bytes: info.bytes, pageCount: info.pageCount });
+            } catch (error) {
+              showToast(`${file.name}: ${error.message}`, 'error', 6500);
+            }
+          }
+          renderMergeList();
+          updateActionButtons();
+          if (state.mergeFiles.length) finishProgress();
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      setupDropZone($('#mergeDrop'), $('#mergeInput'), addMergeFiles);
+      $('#clearMergeBtn').addEventListener('click', () => { state.mergeFiles = []; renderMergeList(); updateActionButtons(); });
+      $('#mergeBtn').addEventListener('click', async () => {
+        if (!state.mergeFiles.length || state.busy) return;
+        setBusy(true);
+        try {
+          const merged = await PDFDocument.create();
+          let done = 0;
+          const total = state.mergeFiles.reduce((sum, item) => sum + item.pageCount, 0);
+          for (const entry of state.mergeFiles) {
+            updateProgress((done / Math.max(total, 1)) * 92, 'Объединяю документы', `${entry.file.name} · обработано ${done} из ${total} страниц`);
+            const source = await PDFDocument.load(entry.bytes, { updateMetadata: false });
+            const pages = await merged.copyPages(source, source.getPageIndices());
+            pages.forEach(page => { merged.addPage(page); done++; });
+          }
+          updateProgress(95, 'Формирую итоговый PDF', 'Записываю структуру и страницы документа…');
+          const output = await merged.save({ useObjectStreams: true });
+          downloadPdf(output, `merged_${new Date().toISOString().slice(0, 10)}.pdf`);
+          finishProgress();
+          showToast(`Готово: объединено ${total} страниц.`, 'success');
+        } catch (error) {
+          showToast(friendlyPdfError(error), 'error', 6500);
+          updateProgress(0, 'Не удалось объединить PDF', 'Проверь целостность и защиту исходных документов.');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      // 2. PDF page editor
+      function updateEditorSummary() {
+        const kept = state.editorPages.filter(page => page.keep).length;
+        const total = state.editorPages.length;
+        $('#pageCountLabel').textContent = `${total}`;
+        $('#editorSelectionSummary').textContent = `Оставлено ${kept} из ${total} страниц · порядок учитывает перестановки.`;
+        $('#editorMeta').textContent = `${total} ${plural(total, 'страница', 'страницы', 'страниц')} · ${formatBytes(state.editorBytes ? state.editorBytes.byteLength : 0)}`;
+        updateActionButtons();
+      }
+
+      async function loadEditorFile(file) {
+        if (!file || !(file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
+          showToast('Выбери файл PDF.', 'error'); return;
+        }
+        setBusy(true);
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          let pdfDoc;
+          try {
+            pdfDoc = await PDFDocument.load(bytes, { updateMetadata: false });
+          } catch (error) {
+            throw new Error(friendlyPdfError(error));
+          }
+          if (!window.pdfjsLib) throw new Error('PDF.js не загрузился. Проверь подключение к интернету и обнови страницу.');
+          updateProgress(8, 'Открываю документ', 'Подготавливаю страницы и миниатюры…');
+          const pdfJsTask = pdfjsLib.getDocument({ data: bytes.slice() });
+          const pdfJsDoc = await pdfJsTask.promise;
+          state.editorBytes = bytes;
+          state.editorName = file.name;
+          state.editorPdfJs = pdfJsDoc;
+          state.editorPages = Array.from({ length: pdfDoc.getPageCount() }, (_, index) => ({ sourceIndex: index, keep: true, rotation: 0 }));
+          $('#editorFileName').textContent = file.name;
+          $('#editorWorkspace').classList.remove('hidden-panel');
+          $('#editorEmpty').classList.add('hidden-panel');
+          $('#pageRange').value = '';
+          $('#rangeMessage').textContent = '';
+          await renderEditorPages();
+          updateEditorSummary();
+          finishProgress();
+        } catch (error) {
+          state.editorBytes = null; state.editorPages = []; state.editorPdfJs = null;
+          $('#editorWorkspace').classList.add('hidden-panel');
+          $('#editorEmpty').classList.remove('hidden-panel');
+          showToast(error.message || friendlyPdfError(error), 'error', 6500);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function renderEditorPages() {
+        const grid = $('#pageGrid');
+        grid.innerHTML = '';
+        for (let i = 0; i < state.editorPages.length; i++) {
+          const item = state.editorPages[i];
+          const card = document.createElement('article');
+          card.className = `page-card ${item.keep ? '' : 'excluded'}`;
+          card.dataset.position = String(i);
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-2 px-3 py-2';
+          const num = document.createElement('span');
+          num.className = 'mono text-[10px] font-semibold text-slate-400';
+          num.textContent = `СТР. ${String(i + 1).padStart(2, '0')}`;
+          const status = document.createElement('span');
+          status.className = `page-status text-[9px] font-bold uppercase tracking-wider ${item.keep ? 'text-cyan-200' : 'text-rose-300'}`;
+          status.textContent = item.keep ? 'ОСТАВИТЬ' : 'УДАЛИТЬ';
+          top.append(num, status);
+          const preview = document.createElement('div');
+          preview.className = 'page-preview';
+          const canvas = document.createElement('canvas');
+          canvas.setAttribute('aria-label', `Предпросмотр страницы ${i + 1}`);
+          preview.append(canvas);
+          const bottom = document.createElement('div');
+          bottom.className = 'space-y-2 p-2.5';
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center justify-between gap-1';
+          const rotate = makeIconButton('rotate-cw', 'Повернуть на 90°', () => rotateEditorPage(i));
+          const left = makeIconButton('chevron-left', 'Переместить влево', () => shiftEditorPage(i, -1), i === 0);
+          const right = makeIconButton('chevron-right', 'Переместить вправо', () => shiftEditorPage(i, 1), i === state.editorPages.length - 1);
+          const del = makeIconButton(item.keep ? 'trash-2' : 'undo-2', item.keep ? 'Исключить страницу' : 'Вернуть страницу', () => toggleEditorPage(i), false, item.keep);
+          actions.append(rotate, left, right, del);
+          const label = document.createElement('label');
+          label.className = 'check-wrap';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox'; checkbox.checked = item.keep; checkbox.dataset.keepPosition = String(i);
+          const labelText = document.createElement('span'); labelText.textContent = 'Оставить';
+          label.append(checkbox, labelText);
+          bottom.append(actions, label);
+          card.append(top, preview, bottom);
+          grid.append(card);
+          try {
+            const page = await state.editorPdfJs.getPage(item.sourceIndex + 1);
+            const viewport = page.getViewport({ scale: 1, rotation: (page.rotate + item.rotation) % 360 });
+            const scale = Math.min(190 / viewport.width, 1.5);
+            const scaled = page.getViewport({ scale, rotation: (page.rotate + item.rotation) % 360 });
+            const context = canvas.getContext('2d', { alpha: false });
+            canvas.width = Math.max(1, Math.floor(scaled.width));
+            canvas.height = Math.max(1, Math.floor(scaled.height));
+            await page.render({ canvasContext: context, viewport: scaled, background: '#ffffff' }).promise;
+          } catch (error) {
+            const context = canvas.getContext('2d');
+            canvas.width = 160; canvas.height = 210;
+            context.fillStyle = '#ececf0'; context.fillRect(0, 0, canvas.width, canvas.height);
+            context.fillStyle = '#555'; context.font = '12px sans-serif'; context.textAlign = 'center';
+            context.fillText('Не удалось', 80, 100); context.fillText('отрисовать', 80, 118);
+          }
+          updateProgress(8 + ((i + 1) / state.editorPages.length) * 85, 'Создаю миниатюры', `Страница ${i + 1} из ${state.editorPages.length}`);
+        }
+        refreshIcons(grid);
+      }
+
+      async function rerenderEditor() {
+        updateProgress(3, 'Обновляю страницы', 'Пересобираю миниатюры…');
+        await renderEditorPages();
+        updateEditorSummary();
+        finishProgress();
+      }
+
+      function shiftEditorPage(index, direction) {
+        const next = index + direction;
+        if (next < 0 || next >= state.editorPages.length) return;
+        [state.editorPages[index], state.editorPages[next]] = [state.editorPages[next], state.editorPages[index]];
+        rerenderEditor().catch(error => showToast(error.message, 'error'));
+      }
+
+      function rotateEditorPage(index) {
+        state.editorPages[index].rotation = (state.editorPages[index].rotation + 90) % 360;
+        rerenderEditor().catch(error => showToast(error.message, 'error'));
+      }
+
+      function toggleEditorPage(index) {
+        state.editorPages[index].keep = !state.editorPages[index].keep;
+        rerenderEditor().catch(error => showToast(error.message, 'error'));
+      }
+
+      $('#pageGrid').addEventListener('change', event => {
+        const checkbox = event.target.closest('input[data-keep-position]');
+        if (!checkbox) return;
+        const index = Number(checkbox.dataset.keepPosition);
+        if (state.editorPages[index]) {
+          state.editorPages[index].keep = checkbox.checked;
+          const card = checkbox.closest('.page-card');
+          card.classList.toggle('excluded', !checkbox.checked);
+          const statusEl = card.querySelector('.page-status');
+          if (statusEl) {
+            statusEl.textContent = checkbox.checked ? 'ОСТАВИТЬ' : 'УДАЛИТЬ';
+            statusEl.classList.toggle('text-cyan-200', checkbox.checked);
+            statusEl.classList.toggle('text-rose-300', !checkbox.checked);
+          }
+          updateEditorSummary();
+        }
+      });
+
+      function parsePageRange(raw, max) {
+        const input = raw.trim();
+        if (!input) throw new Error('Введи диапазон, например 1-3, 5, 8-10.');
+        const tokens = input.split(',').map(part => part.trim());
+        if (tokens.some(token => !token)) throw new Error('В диапазоне есть пустой элемент.');
+        const pages = new Set();
+        for (const token of tokens) {
+          const match = token.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+          if (!match) throw new Error(`Не понимаю фрагмент «${token}». Используй формат 1-3, 5, 8-10.`);
+          const start = Number(match[1]);
+          const end = match[2] ? Number(match[2]) : start;
+          if (start < 1 || end < 1 || start > max || end > max) throw new Error(`Номер страницы должен быть от 1 до ${max}.`);
+          if (start > end) throw new Error(`В диапазоне ${token} начало больше конца.`);
+          for (let value = start; value <= end; value++) pages.add(value - 1);
+        }
+        return pages;
+      }
+
+      $('#applyRangeBtn').addEventListener('click', () => {
+        try {
+          const wanted = parsePageRange($('#pageRange').value, state.editorPages.length);
+          state.editorPages.forEach((page, index) => { page.keep = wanted.has(index); });
+          $('#rangeMessage').textContent = `Выбрано страниц: ${wanted.size}. Остальные будут исключены.`;
+          $('#rangeMessage').className = 'mt-2 min-h-4 text-[11px] text-cyan-200';
+          rerenderEditor().catch(error => showToast(error.message, 'error'));
+        } catch (error) {
+          $('#rangeMessage').textContent = error.message;
+          $('#rangeMessage').className = 'mt-2 min-h-4 text-[11px] text-rose-300';
+        }
+      });
+      $('#keepAllBtn').addEventListener('click', () => {
+        state.editorPages.forEach(page => { page.keep = true; });
+        $('#rangeMessage').textContent = 'Все страницы отмечены для сохранения.';
+        $('#rangeMessage').className = 'mt-2 min-h-4 text-[11px] text-cyan-200';
+        rerenderEditor().catch(error => showToast(error.message, 'error'));
+      });
+
+      setupDropZone($('#editorDrop'), $('#editorInput'), files => loadEditorFile(files[0]));
+      $('#replaceEditorBtn').addEventListener('click', () => $('#editorInput').click());
+      $('#saveEditedBtn').addEventListener('click', async () => {
+        if (!state.editorBytes || !state.editorPages.some(page => page.keep) || state.busy) return;
+        setBusy(true);
+        try {
+          const source = await PDFDocument.load(state.editorBytes, { updateMetadata: false });
+          const output = await PDFDocument.create();
+          const kept = state.editorPages.filter(page => page.keep);
+          for (let i = 0; i < kept.length; i++) {
+            const item = kept[i];
+            updateProgress((i / kept.length) * 90, 'Собираю новый PDF', `Страница ${i + 1} из ${kept.length}`);
+            const [copied] = await output.copyPages(source, [item.sourceIndex]);
+            const originalAngle = copied.getRotation().angle || 0;
+            copied.setRotation(degrees((originalAngle + item.rotation) % 360));
+            output.addPage(copied);
+          }
+          updateProgress(95, 'Сохраняю PDF', 'Записываю итоговый документ…');
+          const bytes = await output.save({ useObjectStreams: true });
+          downloadPdf(bytes, `${safePdfName(state.editorName)}_edited.pdf`);
+          finishProgress();
+          showToast(`Готово: сохранено ${kept.length} страниц.`, 'success');
+        } catch (error) {
+          showToast(friendlyPdfError(error), 'error', 6500);
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      // 3. Photos to PDF
+      function isImageFile(file) {
+        const name = file.name.toLowerCase();
+        return ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || /\.(jpe?g|png|webp)$/.test(name);
+      }
+
+      async function readImageDimensions(file) {
+        if ('createImageBitmap' in window) {
+          const bitmap = await createImageBitmap(file);
+          const result = { width: bitmap.width, height: bitmap.height, bitmap };
+          return result;
+        }
+        const url = URL.createObjectURL(file);
+        try {
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+          return { width: image.naturalWidth, height: image.naturalHeight, image };
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function addPhotoFiles(files) {
+        const imageFiles = files.filter(isImageFile);
+        const rejected = files.length - imageFiles.length;
+        if (rejected) showToast(`Пропущено неподдерживаемых файлов: ${rejected}.`, 'info');
+        if (!imageFiles.length) return;
+        setBusy(true);
+        try {
+          for (let i = 0; i < imageFiles.length; i++) {
+            const file = imageFiles[i];
+            try {
+              const dimensions = await readImageDimensions(file);
+              if (!dimensions.width || !dimensions.height) throw new Error('Изображение пустое или повреждено.');
+              state.photos.push({
+                id: `${Date.now()}_${Math.random().toString(36).slice(2)}`,
+                file,
+                width: dimensions.width,
+                height: dimensions.height,
+                previewUrl: URL.createObjectURL(file)
+              });
+              if (dimensions.bitmap) dimensions.bitmap.close();
+            } catch (error) {
+              showToast(`${file.name}: ${error.message || 'не удалось открыть изображение'}`, 'error', 6000);
+            }
+            updateProgress(((i + 1) / imageFiles.length) * 100, 'Добавляю изображения', `${i + 1} из ${imageFiles.length}`);
+          }
+          renderPhotos();
+          updateActionButtons();
+          finishProgress();
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function renderPhotos() {
+        const grid = $('#photoGrid');
+        grid.innerHTML = '';
+        $('#photoEmpty').classList.toggle('hidden-panel', state.photos.length > 0);
+        $('#photoSummary').textContent = state.photos.length ? `${state.photos.length} ${plural(state.photos.length, 'фото', 'фото', 'фото')} · ${formatBytes(state.photos.reduce((sum, item) => sum + item.file.size, 0))}` : 'Фото не добавлены';
+        state.photos.forEach((photo, index) => {
+          const card = document.createElement('article');
+          card.className = 'file-row min-w-0 p-2.5';
+          const image = document.createElement('img');
+          image.className = 'photo-thumb'; image.src = photo.previewUrl; image.alt = photo.file.name;
+          const info = document.createElement('div');
+          info.className = 'mt-2 min-w-0';
+          const name = document.createElement('div');
+          name.className = 'truncate text-xs font-semibold text-slate-200'; name.textContent = photo.file.name;
+          const meta = document.createElement('div');
+          meta.className = 'mono mt-1 text-[9px] text-slate-500'; meta.textContent = `${photo.width} × ${photo.height} · ${formatBytes(photo.file.size)}`;
+          info.append(name, meta);
+          const controls = document.createElement('div');
+          controls.className = 'mt-2 flex items-center justify-between gap-1';
+          const order = document.createElement('span'); order.className = 'mono text-[10px] text-slate-500'; order.textContent = `#${String(index + 1).padStart(2, '0')}`;
+          const buttons = document.createElement('div'); buttons.className = 'flex gap-1';
+          buttons.append(
+            makeIconButton('arrow-left', 'Переместить влево', () => movePhoto(index, -1), index === 0),
+            makeIconButton('arrow-right', 'Переместить вправо', () => movePhoto(index, 1), index === state.photos.length - 1),
+            makeIconButton('x', 'Удалить фото', () => removePhoto(index), false, true)
+          );
+          controls.append(order, buttons);
+          card.append(image, info, controls);
+          grid.append(card);
+        });
+        refreshIcons(grid);
+      }
+
+      function movePhoto(index, direction) {
+        const next = index + direction;
+        if (next < 0 || next >= state.photos.length) return;
+        [state.photos[index], state.photos[next]] = [state.photos[next], state.photos[index]];
+        renderPhotos();
+      }
+
+      function removePhoto(index) {
+        const [removed] = state.photos.splice(index, 1);
+        if (removed) URL.revokeObjectURL(removed.previewUrl);
+        renderPhotos(); updateActionButtons();
+      }
+
+      async function imageToJpegBytes(file, maxSide = 3200) {
+        let source;
+        let width, height;
+        let bitmap = null;
+        let objectUrl = null;
+        if ('createImageBitmap' in window) {
+          bitmap = await createImageBitmap(file);
+          source = bitmap; width = bitmap.width; height = bitmap.height;
+        } else {
+          objectUrl = URL.createObjectURL(file);
+          const image = new Image(); image.src = objectUrl; await image.decode();
+          source = image; width = image.naturalWidth; height = image.naturalHeight;
+        }
+        try {
+          const scale = Math.min(1, maxSide / Math.max(width, height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(width * scale));
+          canvas.height = Math.max(1, Math.round(height * scale));
+          const context = canvas.getContext('2d', { alpha: false });
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(source, 0, 0, canvas.width, canvas.height);
+          const blob = await new Promise((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('Canvas не смог преобразовать изображение.')), 'image/jpeg', .91));
+          return { bytes: new Uint8Array(await blob.arrayBuffer()), width: canvas.width, height: canvas.height };
+        } finally {
+          if (bitmap) bitmap.close();
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+        }
+      }
+
+      function chooseOrientation(width, height, preference) {
+        if (preference === 'portrait') return 'portrait';
+        if (preference === 'landscape') return 'landscape';
+        return width >= height ? 'landscape' : 'portrait';
+      }
+
+      setupDropZone($('#photoDrop'), $('#photoInput'), addPhotoFiles);
+      $('#clearPhotosBtn').addEventListener('click', () => {
+        state.photos.forEach(photo => URL.revokeObjectURL(photo.previewUrl));
+        state.photos = []; renderPhotos(); updateActionButtons();
+      });
+
+      $('#buildPhotosBtn').addEventListener('click', async () => {
+        if (!state.photos.length || state.busy) return;
+        setBusy(true);
+        try {
+          const pdf = await PDFDocument.create();
+          const format = $('#photoFormat').value;
+          const orientation = $('#photoOrientation').value;
+          const margins = $('#photoMargins').value === 'neat' ? 28 : 0;
+          for (let i = 0; i < state.photos.length; i++) {
+            const photo = state.photos[i];
+            updateProgress((i / state.photos.length) * 88, 'Преобразую фотографии', `${photo.file.name} · ${i + 1} из ${state.photos.length}`);
+            const converted = await imageToJpegBytes(photo.file);
+            const embedded = await pdf.embedJpg(converted.bytes);
+            let pageWidth, pageHeight;
+            const direction = chooseOrientation(converted.width, converted.height, orientation);
+            if (format === 'a4') {
+              pageWidth = direction === 'landscape' ? 841.89 : 595.28;
+              pageHeight = direction === 'landscape' ? 595.28 : 841.89;
+            } else {
+              const pxToPt = 72 / 96;
+              const naturalWidth = converted.width * pxToPt;
+              const naturalHeight = converted.height * pxToPt;
+              if (orientation === 'auto') {
+                pageWidth = naturalWidth; pageHeight = naturalHeight;
+              } else {
+                const shortSide = Math.min(naturalWidth, naturalHeight);
+                const longSide = Math.max(naturalWidth, naturalHeight);
+                pageWidth = direction === 'landscape' ? longSide : shortSide;
+                pageHeight = direction === 'landscape' ? shortSide : longSide;
+              }
+            }
+            const page = pdf.addPage([pageWidth, pageHeight]);
+            const availableWidth = Math.max(1, pageWidth - margins * 2);
+            const availableHeight = Math.max(1, pageHeight - margins * 2);
+            const scale = Math.min(availableWidth / embedded.width, availableHeight / embedded.height);
+            const drawWidth = embedded.width * scale;
+            const drawHeight = embedded.height * scale;
+            page.drawImage(embedded, {
+              x: (pageWidth - drawWidth) / 2,
+              y: (pageHeight - drawHeight) / 2,
+              width: drawWidth,
+              height: drawHeight
+            });
+          }
+          updateProgress(94, 'Сохраняю фото в PDF', 'Собираю страницы в один документ…');
+          const bytes = await pdf.save({ useObjectStreams: true });
+          downloadPdf(bytes, `photos_${new Date().toISOString().slice(0, 10)}.pdf`);
+          finishProgress();
+          showToast(`Готово: ${state.photos.length} изображений добавлено в PDF.`, 'success');
+        } catch (error) {
+          showToast(`Не удалось собрать PDF: ${error.message || 'ошибка обработки изображения'}`, 'error', 6500);
+          updateProgress(0, 'Ошибка сборки PDF', 'Проверь, что изображения не повреждены и доступны браузеру.');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      function plural(number, one, few, many) {
+        const n = Math.abs(number) % 100;
+        const last = n % 10;
+        if (n > 10 && n < 20) return many;
+        if (last > 1 && last < 5) return few;
+        if (last === 1) return one;
+        return many;
+      }
+
+      // Initial UI state
+      renderMergeList();
+      renderPhotos();
+      updateActionButtons();
+    })();
+  </script>
+</body>
+</html>

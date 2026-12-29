@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TEXT MEDIC — Реаниматор и анализатор текста | VIBE LAB × 408/∞?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07080d',
+            glass: 'rgba(17, 19, 28, 0.84)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #07080d;
+      --panel-bg: rgba(17, 19, 28, 0.84);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --panel-border-hover: rgba(34, 211, 238, 0.32);
+      --accent-cyan: #22d3ee;
+      --accent-violet: #a78bfa;
+      --accent-emerald: #34d399;
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: #e2e8f0;
+      overflow-x: clip;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.11), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.11), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.07), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tool-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(34, 211, 238, 0.4);
+      transform: translateY(-1px);
+    }
+    .tool-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .tool-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .tool-btn-violet:hover:not(:disabled) {
+      border-color: rgba(167, 139, 250, 0.45);
+      box-shadow: 0 0 18px -6px rgba(167, 139, 250, 0.45);
+    }
+    .tool-btn-cyan:hover:not(:disabled) {
+      border-color: rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 18px -6px rgba(34, 211, 238, 0.45);
+    }
+    .tool-btn-emerald:hover:not(:disabled) {
+      border-color: rgba(52, 211, 153, 0.45);
+      box-shadow: 0 0 18px -6px rgba(52, 211, 153, 0.45);
+    }
+
+    .editor-area {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+    }
+    .editor-area::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .editor-area::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .editor-area::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.24);
+      border-radius: 9999px;
+    }
+    .editor-area::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.45);
+    }
+
+    .stat-num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dropdown-menu {
+      background: rgba(13, 15, 24, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.85);
+    }
+
+    .toast-enter {
+      animation: toastSlideIn 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes toastSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-200 selection:bg-cyan-400/30 selection:text-cyan-100">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#07080d]/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+        <a
+          href="./index.html"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-300 transition hover:border-cyan-400/40 hover:bg-white/[0.07] hover:text-white shrink-0"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Главная</span>
+        </a>
+
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-400/30 bg-cyan-400/10 text-cyan-300 shadow-[0_0_20px_-6px_rgba(34,211,238,0.65)]">
+            <i data-lucide="activity" class="h-4 w-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-display text-base sm:text-lg font-bold tracking-wider text-white truncate">
+              TEXT MEDIC
+            </h1>
+            <p class="hidden sm:block text-[11px] text-slate-400 leading-none">
+              Реаниматор и анализатор текста
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          VIBE LAB
+        </span>
+        <span class="inline-flex items-center rounded-full border border-violet-400/35 bg-violet-500/15 px-3 py-1 font-mono text-xs font-semibold tracking-wide text-violet-200 shadow-[0_0_18px_-6px_rgba(167,139,250,0.75)]">
+          408/∞?
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
+      <!-- Left Column: Tools + Editor -->
+      <section class="lg:col-span-8 flex flex-col gap-4">
+        <!-- Quick Operations Panel -->
+        <div class="glass-panel rounded-2xl p-3.5 sm:p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="wand-sparkles" class="h-4 w-4 text-cyan-400"></i>
+              <h2 class="font-display text-xs font-semibold uppercase tracking-widest text-slate-300">
+                Реанимация в 1 клик
+              </h2>
+            </div>
+            <span id="selectionHint" class="font-mono text-[11px] text-slate-400">
+              Применяется ко всему тексту
+            </span>
+          </div>
+
+          <!-- Primary 4 Medic Actions -->
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <button
+              type="button"
+              id="btnPdfFix"
+              class="tool-btn tool-btn-cyan group flex items-center gap-2 rounded-xl px-3 py-2.5 text-left"
+              title="Убрать разрывы строк посреди предложений и починить переносы слов через дефис"
+            >
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-400/12 text-cyan-300 group-hover:bg-cyan-400/20">
+                <i data-lucide="file-text" class="h-4 w-4"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold text-slate-100 truncate">Склеить из PDF</span>
+                <span class="block text-[10px] text-slate-400 truncate">Переносы и абзацы</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              id="btnLayoutFix"
+              class="tool-btn tool-btn-violet group flex items-center gap-2 rounded-xl px-3 py-2.5 text-left"
+              title="Исправить ошибочную раскладку клавиатуры RU ↔ EN"
+            >
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-400/12 text-violet-300 group-hover:bg-violet-400/20">
+                <i data-lucide="keyboard" class="h-4 w-4"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold text-slate-100 truncate">Починить раскладку</span>
+                <span class="block text-[10px] text-slate-400 truncate">ghbdtn ↔ привет</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              id="btnCleanGarbage"
+              class="tool-btn tool-btn-emerald group flex items-center gap-2 rounded-xl px-3 py-2.5 text-left"
+              title="Удалить двойные пробелы, невидимые символы, &nbsp; и лишние пустые строки"
+            >
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-400/12 text-emerald-300 group-hover:bg-emerald-400/20">
+                <i data-lucide="eraser" class="h-4 w-4"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold text-slate-100 truncate">Убрать мусор</span>
+                <span class="block text-[10px] text-slate-400 truncate">ZWSP, пробелы</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              id="btnTypograph"
+              class="tool-btn tool-btn-cyan group flex items-center gap-2 rounded-xl px-3 py-2.5 text-left"
+              title="Расставить «ёлочки», длинное тире — и неразрывные пробелы после предлогов"
+            >
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-400/12 text-cyan-300 group-hover:bg-cyan-400/20">
+                <i data-lucide="sparkles" class="h-4 w-4"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold text-slate-100 truncate">Типограф</span>
+                <span class="block text-[10px] text-slate-400 truncate">«Ёлочки» и тире —</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Secondary Row: Case, Lists & Duplicates, Find & Replace -->
+          <div class="mt-2.5 flex flex-wrap items-center gap-2">
+            <!-- Case Dropdown -->
+            <div class="relative" data-dropdown="case">
+              <button
+                type="button"
+                id="btnCaseMenu"
+                aria-expanded="false"
+                class="tool-btn inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-200"
+              >
+                <i data-lucide="case-sensitive" class="h-3.5 w-3.5 text-violet-300"></i>
+                <span>Регистр</span>
+                <i data-lucide="chevron-down" class="h-3.5 w-3.5 text-slate-400"></i>
+              </button>
+              <div
+                id="menuCase"
+                class="dropdown-menu hidden absolute left-0 top-full z-30 mt-1.5 w-60 rounded-xl p-1.5"
+              >
+                <button type="button" data-case="sentence" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/[0.08] hover:text-cyan-200">
+                  <span>Как в предложениях</span>
+                  <span class="font-mono text-[10px] text-slate-400">Аа. Бб</span>
+                </button>
+                <button type="button" data-case="upper" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/[0.08] hover:text-cyan-200">
+                  <span>ВСЕ ЗАГЛАВНЫЕ</span>
+                  <span class="font-mono text-[10px] text-slate-400">ААА</span>
+                </button>
+                <button type="button" data-case="lower" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/[0.08] hover:text-cyan-200">
+                  <span>все строчные</span>
+                  <span class="font-mono text-[10px] text-slate-400">ааа</span>
+                </button>
+                <button type="button" data-case="title" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/[0.08] hover:text-cyan-200">
+                  <span>Каждое Слово С Заглавной</span>
+                  <span class="font-mono text-[10px] text-slate-400">Аа Бб</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Lists & Duplicates Dropdown -->
+            <div class="relative" data-dropdown="lists">
+              <button
+                type="button"
+                id="btnListsMenu"
+                aria-expanded="false"
+                class="tool-btn inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-200"
+              >
+                <i data-lucide="list-ordered" class="h-3.5 w-3.5 text-emerald-300"></i>
+                <span>Списки и дубли</span>
+                <i data-lucide="chevron-down" class="h-3.5 w-3.5 text-slate-400"></i>
+              </button>
+              <div
+                id="menuLists"
+                class="dropdown-menu hidden absolute left-0 top-full z-30 mt-1.5 w-60 rounded-xl p-1.5"
+              >
+                <button type="button" data-list-action="dedupe" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/[0.08] hover:text-emerald-200">
+                  <i data-lucide="copy-x" class="h-3.5 w-3.5 text-emerald-400"></i>
+                  <span>Убрать дубликаты строк</span>
+                </button>
+                <button type="button" data-list-action="sort" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/[0.08] hover:text-emerald-200">
+                  <i data-lucide="arrow-down-a-z" class="h-3.5 w-3.5 text-emerald-400"></i>
+                  <span>Отсортировать строки А–Я</span>
+                </button>
+                <button type="button" data-list-action="number" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/[0.08] hover:text-emerald-200">
+                  <i data-lucide="list-ordered" class="h-3.5 w-3.5 text-emerald-400"></i>
+                  <span>Пронумеровать строки</span>
+                </button>
+                <button type="button" data-list-action="strip-empty" class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs text-slate-200 transition hover:bg-white/[0.08] hover:text-emerald-200">
+                  <i data-lucide="rows-3" class="h-3.5 w-3.5 text-emerald-400"></i>
+                  <span>Удалить все пустые строки</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Find & Replace Toggle -->
+            <button
+              type="button"
+              id="btnToggleFind"
+              aria-expanded="false"
+              class="tool-btn inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-200"
+            >
+              <i data-lucide="search" class="h-3.5 w-3.5 text-cyan-300"></i>
+              <span>Найти и заменить</span>
+            </button>
+
+            <button
+              type="button"
+              id="btnLoadSample"
+              class="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-dashed border-white/15 px-3 py-2 text-xs font-medium text-slate-400 transition hover:border-cyan-400/40 hover:text-cyan-200"
+              title="Загрузить демонстрационный текст с ошибками PDF, раскладки и пунктуации"
+            >
+              <i data-lucide="flask-conical" class="h-3.5 w-3.5"></i>
+              <span>Тест-пример</span>
+            </button>
+          </div>
+
+          <!-- Collapsible Find & Replace Bar -->
+          <div id="findReplaceBar" class="hidden mt-3 rounded-xl border border-white/10 bg-black/35 p-2.5">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div class="relative flex-1">
+                <input
+                  type="text"
+                  id="findInput"
+                  placeholder="Найти..."
+                  class="w-full rounded-lg border border-white/10 bg-[#0c0e17] px-3 py-1.5 pr-16 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-cyan-400/50"
+                />
+                <span
+                  id="findCount"
+                  class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[10px] text-slate-400"
+                ></span>
+              </div>
+              <div class="flex-1">
+                <input
+                  type="text"
+                  id="replaceInput"
+                  placeholder="Заменить на..."
+                  class="w-full rounded-lg border border-white/10 bg-[#0c0e17] px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none transition focus:border-violet-400/50"
+                />
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  id="btnMatchCase"
+                  aria-pressed="false"
+                  title="Учитывать регистр"
+                  class="tool-btn rounded-lg px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-400"
+                >
+                  Аа
+                </button>
+                <button
+                  type="button"
+                  id="btnReplaceAll"
+                  class="rounded-lg bg-cyan-400/20 border border-cyan-400/40 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-400/30"
+                >
+                  Заменить все
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editor Card -->
+        <div class="glass-panel rounded-2xl overflow-hidden flex flex-col">
+          <!-- Editor Action Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.015] px-3.5 py-2.5 sm:px-4">
+            <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+              <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400/80"></span>
+              <span id="saveStatus">Автосохранение активно</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                id="btnUndo"
+                disabled
+                class="tool-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200"
+                title="Отменить последнее действие (стек до 20 шагов)"
+              >
+                <i data-lucide="undo-2" class="h-3.5 w-3.5 text-violet-300"></i>
+                <span>Отменить шаг</span>
+                <span id="undoCount" class="font-mono text-[10px] text-slate-400">(0)</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnPaste"
+                class="tool-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200"
+                title="Вставить из буфера обмена"
+              >
+                <i data-lucide="clipboard-paste" class="h-3.5 w-3.5 text-cyan-300"></i>
+                <span>Вставить</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnCopy"
+                class="tool-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200"
+                title="Скопировать текст"
+              >
+                <i data-lucide="copy" class="h-3.5 w-3.5 text-emerald-300"></i>
+                <span>Копировать</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnDownload"
+                class="tool-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-200"
+                title="Скачать как .txt файл"
+              >
+                <i data-lucide="download" class="h-3.5 w-3.5 text-cyan-300"></i>
+                <span>Скачать .txt</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnClear"
+                class="tool-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-300 hover:border-rose-400/40"
+                title="Очистить поле (можно отменить)"
+              >
+                <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                <span>Очистить</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Textarea -->
+          <div class="relative flex-1">
+            <textarea
+              id="textInput"
+              rows="16"
+              spellcheck="true"
+              placeholder="Вставьте сюда проблемный текст из PDF, случайно набранное в другой раскладке или черновик статьи..."
+              class="editor-area block w-full min-h-[360px] lg:min-h-[470px] resize-y bg-transparent p-4 sm:p-5 text-sm sm:text-[15px] leading-relaxed text-slate-100 placeholder-slate-500 outline-none"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Live Statistics -->
+      <aside class="lg:col-span-4 flex flex-col gap-4 lg:sticky lg:top-[76px]">
+        <!-- Counters Card -->
+        <div class="glass-panel rounded-2xl p-4 sm:p-5">
+          <div class="mb-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="h-4 w-4 text-emerald-400"></i>
+              <h2 class="font-display text-xs font-semibold uppercase tracking-widest text-slate-300">
+                Живая статистика
+              </h2>
+            </div>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-emerald-300/80">
+              LIVE
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">
+              <div class="text-[11px] text-slate-400">Символы (с проб.)</div>
+              <div id="statChars" class="stat-num mt-1 font-display text-2xl font-bold text-white">0</div>
+            </div>
+            <div class="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">
+              <div class="text-[11px] text-slate-400">Без пробелов</div>
+              <div id="statCharsNoSpaces" class="stat-num mt-1 font-display text-2xl font-bold text-cyan-300">0</div>
+            </div>
+            <div class="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">
+              <div class="text-[11px] text-slate-400">Слова</div>
+              <div id="statWords" class="stat-num mt-1 font-display text-2xl font-bold text-violet-300">0</div>
+            </div>
+            <div class="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3">
+              <div class="text-[11px] text-slate-400">Абзацы / Строки</div>
+              <div class="stat-num mt-1 font-display text-2xl font-bold text-emerald-300">
+                <span id="statParagraphs">0</span><span class="mx-1 text-base font-normal text-slate-500">/</span><span id="statLines" class="text-lg text-slate-300">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reading & Voiceover Time -->
+          <div class="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-white/[0.07] pt-3.5">
+            <div class="flex items-start gap-2.5 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.04] p-3">
+              <i data-lucide="book-open" class="mt-0.5 h-4 w-4 shrink-0 text-cyan-400"></i>
+              <div class="min-w-0">
+                <div class="text-[11px] text-slate-400">Чтение (200/м)</div>
+                <div id="statReadTime" class="stat-num mt-0.5 font-mono text-sm font-semibold text-cyan-200">0 сек</div>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-2.5 rounded-xl border border-violet-400/15 bg-violet-400/[0.04] p-3">
+              <i data-lucide="mic" class="mt-0.5 h-4 w-4 shrink-0 text-violet-400"></i>
+              <div class="min-w-0">
+                <div class="text-[11px] text-slate-400">Озвучка (130/м)</div>
+                <div id="statSpeakTime" class="stat-num mt-0.5 font-mono text-sm font-semibold text-violet-200">0 сек</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top 5 Frequent Words Card -->
+        <div class="glass-panel rounded-2xl p-4 sm:p-5">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="flame" class="h-4 w-4 text-violet-400"></i>
+              <h2 class="font-display text-xs font-semibold uppercase tracking-widest text-slate-300">
+                Топ-5 частых слов
+              </h2>
+            </div>
+            <span class="font-mono text-[10px] text-slate-400">без предлогов</span>
+          </div>
+
+          <div id="topWordsList" class="space-y-2.5">
+            <p class="text-xs text-slate-500">
+              Введите текст, чтобы увидеть повторы и самые частые слова.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Floating Toast Container -->
+  <div
+    id="toastContainer"
+    class="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2"
+    style="bottom: calc(1rem + env(safe-area-inset-bottom)); right: calc(1rem + env(safe-area-inset-right));"
+  ></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'vibelab_text_medic_content_v1';
+      const MAX_HISTORY = 20;
+
+      const SAMPLE_TEXT = `Привет , мир ! Это   тестовый текст , скопированный из сложного PDF-доку-\nмента , в котором полно разрывов строк\nпосреди обычных предложений и   двойных  пробелов&nbsp;.
+
+"Типографика - это важная часть интерфейса" , - говорят дизайнеры . В  тексте часто встречаются повторы , повторы и лишние символы\u200B , которые мешают чтению текста .
+
+Попробуйте выделить фразу ниже и нажать «Починить раскладку»:
+Ghbdtn! Ntrcn vtlbr hj,jnftn jnkbxyj!
+
+Список задач для проверки дублей:
+Проверить типографику
+Убрать дубликаты строк
+Проверить типографику
+Отсортировать список`;
+
+      const STOP_WORDS = new Set([
+        // Russian prepositions, conjunctions, particles, common pronouns
+        'и', 'в', 'во', 'не', 'что', 'он', 'на', 'я', 'с', 'со', 'как', 'а', 'то', 'все', 'всё',
+        'она', 'так', 'его', 'но', 'да', 'ты', 'к', 'ко', 'у', 'же', 'вы', 'за', 'бы', 'по',
+        'только', 'ее', 'её', 'мне', 'было', 'вот', 'от', 'меня', 'еще', 'ещё', 'нет', 'о',
+        'из', 'ему', 'теперь', 'когда', 'даже', 'ну', 'вдруг', 'ли', 'если', 'уже', 'или', 'ни',
+        'быть', 'был', 'него', 'до', 'вас', 'нибудь', 'опять', 'уж', 'вам', 'ведь', 'там',
+        'потом', 'себя', 'ничего', 'ей', 'может', 'они', 'тут', 'где', 'есть', 'надо', 'ней',
+        'для', 'мы', 'тебя', 'их', 'чем', 'была', 'сам', 'чтоб', 'без', 'будто', 'чего', 'раз',
+        'тоже', 'себе', 'под', 'будет', 'ж', 'тогда', 'кто', 'этот', 'того', 'потому', 'этого',
+        'какой', 'совсем', 'ним', 'здесь', 'этом', 'один', 'почти', 'мой', 'тем', 'чтобы', 'нее',
+        'неё', 'сейчас', 'были', 'куда', 'зачем', 'всех', 'никогда', 'можно', 'при', 'наконец',
+        'два', 'об', 'другой', 'хоть', 'после', 'над', 'больше', 'тот', 'через', 'эти', 'нас',
+        'про', 'всего', 'них', 'какая', 'много', 'разве', 'три', 'эту', 'моя', 'впрочем',
+        'хорошо', 'свою', 'этой', 'перед', 'иногда', 'лучше', 'чуть', 'том', 'нельзя', 'такой',
+        'им', 'более', 'всегда', 'конечно', 'всю', 'между', 'это', 'эта', 'эти', 'этот', 'при',
+        'также', 'либо', 'пока', 'очень', 'свой', 'своих', 'своей', 'наш', 'ваш', 'ваш', 'из-за',
+        'из-под', 'который', 'которая', 'которое', 'которые', 'которых', 'которому', 'которой',
+        // English stop words
+        'the', 'and', 'for', 'that', 'with', 'this', 'from', 'are', 'was', 'were', 'have', 'has',
+        'had', 'not', 'but', 'you', 'your', 'they', 'their', 'will', 'can', 'all', 'one', 'about',
+        'into', 'out', 'over', 'after', 'just', 'like', 'more', 'some', 'than', 'then', 'them',
+        'its', 'our', 'his', 'her', 'she', 'who', 'what', 'when', 'where', 'how', 'why', 'a', 'an',
+        'in', 'on', 'at', 'to', 'of', 'by', 'as', 'is', 'be', 'it', 'or', 'if', 'no', 'so', 'up',
+      ]);
+
+      // Full QWERTY <-> ЙЦУКЕН mapping
+      const EN_CHARS = "`qwertyuiop[]asdfghjkl;'zxcvbnm,./~QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>?@#$^&";
+      const RU_CHARS = "ёйцукенгшщзхъфывапролджэячсмитьбю.ЁЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,\"№;:?";
+      const EN_TO_RU = {};
+      const RU_TO_EN = {};
+      for (let i = 0; i < EN_CHARS.length; i++) {
+        if (!(EN_CHARS[i] in EN_TO_RU)) EN_TO_RU[EN_CHARS[i]] = RU_CHARS[i];
+        if (!(RU_CHARS[i] in RU_TO_EN)) RU_TO_EN[RU_CHARS[i]] = EN_CHARS[i];
+      }
+
+      // DOM Elements
+      const textInput = document.getElementById('textInput');
+      const saveStatus = document.getElementById('saveStatus');
+      const selectionHint = document.getElementById('selectionHint');
+
+      const statChars = document.getElementById('statChars');
+      const statCharsNoSpaces = document.getElementById('statCharsNoSpaces');
+      const statWords = document.getElementById('statWords');
+      const statParagraphs = document.getElementById('statParagraphs');
+      const statLines = document.getElementById('statLines');
+      const statReadTime = document.getElementById('statReadTime');
+      const statSpeakTime = document.getElementById('statSpeakTime');
+      const topWordsList = document.getElementById('topWordsList');
+
+      const btnUndo = document.getElementById('btnUndo');
+      const undoCount = document.getElementById('undoCount');
+      const btnCopy = document.getElementById('btnCopy');
+      const btnPaste = document.getElementById('btnPaste');
+      const btnDownload = document.getElementById('btnDownload');
+      const btnClear = document.getElementById('btnClear');
+      const btnLoadSample = document.getElementById('btnLoadSample');
+
+      const btnPdfFix = document.getElementById('btnPdfFix');
+      const btnLayoutFix = document.getElementById('btnLayoutFix');
+      const btnCleanGarbage = document.getElementById('btnCleanGarbage');
+      const btnTypograph = document.getElementById('btnTypograph');
+
+      const btnCaseMenu = document.getElementById('btnCaseMenu');
+      const menuCase = document.getElementById('menuCase');
+      const btnListsMenu = document.getElementById('btnListsMenu');
+      const menuLists = document.getElementById('menuLists');
+
+      const btnToggleFind = document.getElementById('btnToggleFind');
+      const findReplaceBar = document.getElementById('findReplaceBar');
+      const findInput = document.getElementById('findInput');
+      const replaceInput = document.getElementById('replaceInput');
+      const findCount = document.getElementById('findCount');
+      const btnMatchCase = document.getElementById('btnMatchCase');
+      const btnReplaceAll = document.getElementById('btnReplaceAll');
+
+      const toastContainer = document.getElementById('toastContainer');
+
+      // State
+      const historyStack = [];
+      let matchCase = false;
+      let saveTimer = null;
+
+      // Storage helpers (sandbox-safe)
+      function loadSavedText() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved !== null) return saved;
+        } catch (err) {
+          // Ignore storage errors in restricted contexts
+        }
+        return SAMPLE_TEXT;
+      }
+
+      function persistText(value) {
+        try {
+          localStorage.setItem(STORAGE_KEY, value);
+          saveStatus.textContent = 'Сохранено локально';
+        } catch (err) {
+          saveStatus.textContent = 'Локальное хранилище недоступно';
+        }
+      }
+
+      function scheduleSave() {
+        saveStatus.textContent = 'Сохранение...';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => persistText(textInput.value), 250);
+      }
+
+      // Toast notifications
+      function showToast(message, tone = 'cyan') {
+        const tones = {
+          cyan: 'border-cyan-400/35 bg-[#0c131d]/95 text-cyan-100',
+          violet: 'border-violet-400/35 bg-[#120f1e]/95 text-violet-100',
+          emerald: 'border-emerald-400/35 bg-[#0b1815]/95 text-emerald-100',
+          rose: 'border-rose-400/35 bg-[#1d0e14]/95 text-rose-100',
+        };
+        const el = document.createElement('div');
+        el.className = `toast-enter pointer-events-auto flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-2xl backdrop-blur-xl ${tones[tone] || tones.cyan}`;
+        el.textContent = message;
+        toastContainer.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 180ms ease, transform 180ms ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 200);
+        }, 2600);
+      }
+
+      // Undo history management
+      function pushHistory(prevValue) {
+        if (historyStack.length > 0 && historyStack[historyStack.length - 1] === prevValue) {
+          return;
+        }
+        historyStack.push(prevValue);
+        if (historyStack.length > MAX_HISTORY) {
+          historyStack.shift();
+        }
+        updateUndoUI();
+      }
+
+      function updateUndoUI() {
+        undoCount.textContent = `(${historyStack.length})`;
+        btnUndo.disabled = historyStack.length === 0;
+      }
+
+      function performUndo() {
+        if (historyStack.length === 0) return;
+        const previous = historyStack.pop();
+        textInput.value = previous;
+        updateUndoUI();
+        updateAll();
+        persistText(previous);
+        showToast('Шаг отменён', 'violet');
+      }
+
+      // Helper: apply transform to selection (if any) or full text
+      function applyTransform(transformFn, successMessage, tone = 'cyan', forceFull = false) {
+        const current = textInput.value;
+        if (!current) {
+          showToast('Поле пустое — нечего обрабатывать', 'rose');
+          return;
+        }
+
+        const start = textInput.selectionStart;
+        const end = textInput.selectionEnd;
+        const hasSelection = !forceFull && start !== end;
+
+        const target = hasSelection ? current.slice(start, end) : current;
+        const result = transformFn(target);
+        const transformed = typeof result === 'string' ? result : result.text;
+        const customMsg = typeof result === 'object' && result.message ? result.message : successMessage;
+
+        if (transformed === target) {
+          showToast('Изменений не потребовалось', 'cyan');
+          return;
+        }
+
+        pushHistory(current);
+
+        if (hasSelection) {
+          textInput.value = current.slice(0, start) + transformed + current.slice(end);
+          textInput.focus();
+          textInput.setSelectionRange(start, start + transformed.length);
+        } else {
+          textInput.value = transformed;
+        }
+
+        updateAll();
+        persistText(textInput.value);
+        showToast(hasSelection ? `${customMsg} (выделение)` : customMsg, tone);
+      }
+
+      // 1. Glue from PDF
+      function fixPdfText(input) {
+        let text = input.replace(/\r\n?/g, '\n');
+        // Fix hyphenated word breaks across lines (e.g. "про-\nграмма" -> "программа")
+        text = text.replace(/([а-яёa-z])[-‐‑\u00AD]\s*\n\s*([а-яёa-z])/gi, '$1$2');
+
+        // Split into paragraph blocks by 2+ newlines
+        const blocks = text.split(/\n{2,}/);
+        const fixedBlocks = blocks.map((block) => {
+          const lines = block.split('\n');
+          let out = '';
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) continue;
+            if (!out) {
+              out = line;
+              continue;
+            }
+            // Keep line break if this line is a bullet/numbered list item
+            const isListLine = /^([•●▪◦\-–—*]|\d+[.)]|[а-яa-z][.)])\s+/i.test(line);
+            if (isListLine) {
+              out += '\n' + line;
+            } else {
+              out += ' ' + line;
+            }
+          }
+          return out;
+        });
+
+        return fixedBlocks.filter(Boolean).join('\n\n');
+      }
+
+      // 2. Fix Keyboard Layout (RU <-> EN auto-detect)
+      function fixKeyboardLayout(input) {
+        const cyrCount = (input.match(/[а-яё]/gi) || []).length;
+        const latCount = (input.match(/[a-z]/gi) || []).length;
+
+        if (cyrCount === 0 && latCount === 0) {
+          return { text: input, message: 'Буквы не найдены' };
+        }
+
+        const direction = latCount >= cyrCount ? 'EN→RU' : 'RU→EN';
+        const map = direction === 'EN→RU' ? EN_TO_RU : RU_TO_EN;
+
+        let out = '';
+        for (let i = 0; i < input.length; i++) {
+          const ch = input[i];
+          out += map[ch] !== undefined ? map[ch] : ch;
+        }
+        return { text: out, message: `Раскладка исправлена (${direction})` };
+      }
+
+      // 3. Clean Garbage
+      function cleanGarbage(input) {
+        let text = input.replace(/\r\n?/g, '\n');
+        // Remove invisible zero-width & BOM chars
+        text = text.replace(/[\u200B-\u200D\uFEFF\u00AD\u2060]/g, '');
+        // Replace HTML &nbsp; and non-standard spaces with normal spaces
+        text = text.replace(/&nbsp;/gi, ' ');
+        text = text.replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ');
+        // Collapse spaces & tabs per line and trim edges
+        text = text
+          .split('\n')
+          .map((line) => {
+            let l = line.replace(/[ \t]+/g, ' ').trim();
+            // Remove spaces before punctuation
+            l = l.replace(/\s+([,.;:!?%)\]}»])/g, '$1');
+            // Remove spaces right after opening brackets/quotes
+            l = l.replace(/([(\[{«])\s+/g, '$1');
+            return l;
+          })
+          .join('\n');
+        // Collapse 3+ newlines into 2
+        text = text.replace(/\n{3,}/g, '\n\n').trim();
+        return text;
+      }
+
+      // 4. Typograph (Russian guillemets, em-dash, NBSP after short prepositions)
+      function applyTypograph(input) {
+        let text = input.replace(/\r\n?/g, '\n');
+
+        // Ellipsis
+        text = text.replace(/\.{3}/g, '…');
+
+        // Smart quotes -> «ёлочки» (supports nested quotes as „лапки“)
+        let quoteDepth = 0;
+        let quoted = '';
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (ch === '"') {
+            const prev = i > 0 ? text[i - 1] : '';
+            const next = i < text.length - 1 ? text[i + 1] : '';
+            const isOpening =
+              quoteDepth === 0 ||
+              prev === '' ||
+              /[\s(\[{«—–\n]/.test(prev);
+            if (isOpening && next && !/[\s)\]}.,;:!?]/.test(next)) {
+              quoted += quoteDepth === 0 ? '«' : '„';
+              quoteDepth++;
+            } else if (quoteDepth > 0) {
+              quoteDepth--;
+              quoted += quoteDepth === 0 ? '»' : '“';
+            } else {
+              quoted += '«';
+              quoteDepth++;
+            }
+          } else {
+            quoted += ch;
+          }
+        }
+        text = quoted;
+
+        // Dialogue dashes at start of line
+        text = text.replace(/(^|\n)[ \t]*[-–—][ \t]+/g, '$1—\u00A0');
+
+        // Dashes surrounded by spaces -> NBSP + em-dash + space
+        text = text.replace(/[ \t]+-{1,2}[ \t]+/g, '\u00A0— ');
+        text = text.replace(/[ \t]+–[ \t]+/g, '\u00A0— ');
+
+        // Non-breaking space after short Russian prepositions/conjunctions/particles
+        const shortWords =
+          '(?:в|во|к|ко|с|со|о|об|от|у|и|а|но|да|на|по|за|до|из|не|ни|бы|же|ли|то|под|над|при|про|без|для)';
+        const nbspRegex = new RegExp(`(^|[\\s(«„—–])(${shortWords})[ ]+(?=[а-яёa-z0-9«„])`, 'gi');
+        // Run twice to catch consecutive short words like "и в доме"
+        text = text.replace(nbspRegex, '$1$2\u00A0');
+        text = text.replace(nbspRegex, '$1$2\u00A0');
+
+        // NBSP before units/currency
+        text = text.replace(/(\d)[ ]+(₽|руб\.|г\.|млн|тыс\.|%|кг|см|мм)/gi, '$1\u00A0$2');
+
+        return text;
+      }
+
+      // 5. Case conversions
+      function convertCase(input, mode) {
+        if (mode === 'upper') return input.toUpperCase();
+        if (mode === 'lower') return input.toLowerCase();
+        if (mode === 'title') {
+          return input
+            .toLowerCase()
+            .replace(/(^|[\s\n\t(\[«„"—–-])([а-яёa-z])/gi, (m, sep, char) => sep + char.toUpperCase());
+        }
+        if (mode === 'sentence') {
+          return input
+            .toLowerCase()
+            .replace(/(^\s*|[.!?…]\s+|\n+\s*)([«„"(\[]*)([а-яёa-z])/gi, (m, prefix, open, char) => {
+              return prefix + open + char.toUpperCase();
+            });
+        }
+        return input;
+      }
+
+      // 6. Lists & Duplicates
+      function processListAction(input, action) {
+        const lines = input.replace(/\r\n?/g, '\n').split('\n');
+
+        if (action === 'dedupe') {
+          const seen = new Set();
+          let removed = 0;
+          const unique = [];
+          for (const line of lines) {
+            const key = line.trim();
+            if (key === '') {
+              unique.push(line);
+              continue;
+            }
+            if (!seen.has(key)) {
+              seen.add(key);
+              unique.push(line);
+            } else {
+              removed++;
+            }
+          }
+          return {
+            text: unique.join('\n'),
+            message: removed > 0 ? `Удалено дубликатов: ${removed}` : 'Дубликатов не найдено',
+          };
+        }
+
+        if (action === 'sort') {
+          const nonEmpty = lines.filter((l) => l.trim() !== '');
+          nonEmpty.sort((a, b) =>
+            a.trim().localeCompare(b.trim(), 'ru', { sensitivity: 'base', numeric: true })
+          );
+          return { text: nonEmpty.join('\n'), message: 'Строки отсортированы А–Я' };
+        }
+
+        if (action === 'number') {
+          let idx = 1;
+          const numbered = lines.map((line) => {
+            const trimmed = line.trim();
+            if (!trimmed) return '';
+            const stripped = trimmed.replace(/^\d+[.)]\s+/, '');
+            return `${idx++}. ${stripped}`;
+          });
+          return { text: numbered.join('\n'), message: 'Строки пронумерованы' };
+        }
+
+        if (action === 'strip-empty') {
+          const filtered = lines.filter((l) => l.trim() !== '');
+          const removed = lines.length - filtered.length;
+          return {
+            text: filtered.join('\n'),
+            message: removed > 0 ? `Удалено пустых строк: ${removed}` : 'Пустых строк не найдено',
+          };
+        }
+
+        return { text: input, message: 'Готово' };
+      }
+
+      // 7. Find & Replace
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function updateFindCount() {
+        const query = findInput.value;
+        if (!query) {
+          findCount.textContent = '';
+          return;
+        }
+        const flags = matchCase ? 'g' : 'gi';
+        const regex = new RegExp(escapeRegExp(query), flags);
+        const matches = textInput.value.match(regex);
+        const count = matches ? matches.length : 0;
+        findCount.textContent = count > 0 ? `${count} совп.` : '0 совп.';
+      }
+
+      function executeReplaceAll() {
+        const query = findInput.value;
+        if (!query) {
+          showToast('Введите текст для поиска', 'rose');
+          findInput.focus();
+          return;
+        }
+        const replacement = replaceInput.value;
+        const flags = matchCase ? 'g' : 'gi';
+        const regex = new RegExp(escapeRegExp(query), flags);
+        const matches = textInput.value.match(regex);
+        const count = matches ? matches.length : 0;
+
+        if (count === 0) {
+          showToast('Совпадений не найдено', 'rose');
+          return;
+        }
+
+        pushHistory(textInput.value);
+        textInput.value = textInput.value.replace(regex, () => replacement);
+        updateAll();
+        persistText(textInput.value);
+        showToast(`Заменено вхождений: ${count}`, 'emerald');
+      }
+
+      // Format reading/speaking duration
+      function formatDuration(words, wpm) {
+        if (words === 0) return '0 сек';
+        const totalSeconds = Math.max(1, Math.round((words / wpm) * 60));
+        if (totalSeconds < 60) return `${totalSeconds} сек`;
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        if (mins >= 60) {
+          const hrs = Math.floor(mins / 60);
+          const remMins = mins % 60;
+          return remMins > 0 ? `${hrs} ч ${remMins} мин` : `${hrs} ч`;
+        }
+        return secs > 0 ? `${mins} мин ${secs} сек` : `${mins} мин`;
+      }
+
+      // Live Statistics
+      function updateStats() {
+        const text = textInput.value;
+        const chars = text.length;
+        const charsNoSpaces = text.replace(/\s/g, '').length;
+
+        const wordMatches = text.match(/[а-яёa-z0-9]+(?:[-'][а-яёa-z0-9]+)*/gi) || [];
+        const wordCount = wordMatches.length;
+
+        const paragraphs = text.trim()
+          ? text.trim().split(/\n\s*\n+/).filter((p) => p.trim().length > 0).length
+          : 0;
+        const lines = text.length === 0 ? 0 : text.split(/\r\n|\r|\n/).length;
+
+        statChars.textContent = chars.toLocaleString('ru-RU');
+        statCharsNoSpaces.textContent = charsNoSpaces.toLocaleString('ru-RU');
+        statWords.textContent = wordCount.toLocaleString('ru-RU');
+        statParagraphs.textContent = paragraphs.toLocaleString('ru-RU');
+        statLines.textContent = lines.toLocaleString('ru-RU');
+
+        statReadTime.textContent = formatDuration(wordCount, 200);
+        statSpeakTime.textContent = formatDuration(wordCount, 130);
+
+        // Top 5 frequent words (excluding stop-words and 1-char tokens)
+        const freq = new Map();
+        for (const rawWord of wordMatches) {
+          const w = rawWord.toLowerCase();
+          if (w.length < 2 || /^\d+$/.test(w) || STOP_WORDS.has(w)) continue;
+          freq.set(w, (freq.get(w) || 0) + 1);
+        }
+
+        const top5 = Array.from(freq.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'))
+          .slice(0, 5);
+
+        renderTopWords(top5, wordCount);
+      }
+
+      function renderTopWords(top5, totalWords) {
+        if (top5.length === 0) {
+          topWordsList.innerHTML =
+            '<p class="text-xs text-slate-500">Введите текст, чтобы увидеть повторы и самые частые слова.</p>';
+          return;
+        }
+
+        const maxCount = top5[0][1];
+        topWordsList.innerHTML = '';
+
+        top5.forEach(([word, count], index) => {
+          const pct = Math.max(8, Math.round((count / maxCount) * 100));
+          const share = totalWords > 0 ? ((count / totalWords) * 100).toFixed(1) : '0.0';
+
+          const row = document.createElement('div');
+          row.className = 'space-y-1';
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between text-xs';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2 min-w-0';
+
+          const rank = document.createElement('span');
+          rank.className = 'font-mono text-[10px] text-slate-500 w-3.5';
+          rank.textContent = `${index + 1}.`;
+
+          const label = document.createElement('span');
+          label.className = 'font-medium text-slate-100 truncate';
+          label.textContent = word;
+
+          left.appendChild(rank);
+          left.appendChild(label);
+
+          const right = document.createElement('span');
+          right.className = 'stat-num font-mono text-[11px] text-slate-300 shrink-0';
+          right.textContent = `${count} (${share}%)`;
+
+          header.appendChild(left);
+          header.appendChild(right);
+
+          const barBg = document.createElement('div');
+          barBg.className = 'h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]';
+
+          const barFill = document.createElement('div');
+          barFill.className =
+            'h-full rounded-full bg-gradient-to-r from-cyan-400 via-violet-400 to-emerald-400 transition-all duration-200';
+          barFill.style.width = `${pct}%`;
+
+          barBg.appendChild(barFill);
+          row.appendChild(header);
+          row.appendChild(barBg);
+          topWordsList.appendChild(row);
+        });
+      }
+
+      function updateSelectionHint() {
+        const diff = Math.abs(textInput.selectionEnd - textInput.selectionStart);
+        if (diff > 0) {
+          selectionHint.textContent = `Выделено: ${diff} симв. (применится к выделению)`;
+          selectionHint.classList.remove('text-slate-400');
+          selectionHint.classList.add('text-cyan-300');
+        } else {
+          selectionHint.textContent = 'Применяется ко всему тексту';
+          selectionHint.classList.add('text-slate-400');
+          selectionHint.classList.remove('text-cyan-300');
+        }
+      }
+
+      function updateAll() {
+        updateStats();
+        updateFindCount();
+        updateSelectionHint();
+      }
+
+      // Dropdown helpers
+      function closeAllDropdowns() {
+        menuCase.classList.add('hidden');
+        menuLists.classList.add('hidden');
+        btnCaseMenu.setAttribute('aria-expanded', 'false');
+        btnListsMenu.setAttribute('aria-expanded', 'false');
+      }
+
+      function toggleDropdown(menu, button) {
+        const isOpen = !menu.classList.contains('hidden');
+        closeAllDropdowns();
+        if (!isOpen) {
+          menu.classList.remove('hidden');
+          button.setAttribute('aria-expanded', 'true');
+        }
+      }
+
+      // Clipboard & Download actions
+      async function copyText() {
+        const text = textInput.value;
+        if (!text) {
+          showToast('Нечего копировать', 'rose');
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast('Текст скопирован в буфер', 'emerald');
+            return;
+          }
+        } catch (err) {
+          // Fallback below
+        }
+
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Текст скопирован в буфер', 'emerald');
+        } catch (err) {
+          showToast('Не удалось скопировать — нажмите Ctrl+C', 'rose');
+        } finally {
+          temp.remove();
+        }
+      }
+
+      async function pasteText() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const clip = await navigator.clipboard.readText();
+            if (!clip) {
+              showToast('Буфер обмена пуст', 'rose');
+              return;
+            }
+            pushHistory(textInput.value);
+            const start = textInput.selectionStart;
+            const end = textInput.selectionEnd;
+            textInput.value =
+              textInput.value.slice(0, start) + clip + textInput.value.slice(end);
+            textInput.focus();
+            textInput.setSelectionRange(start + clip.length, start + clip.length);
+            updateAll();
+            persistText(textInput.value);
+            showToast('Вставлено из буфера обмена', 'cyan');
+            return;
+          }
+        } catch (err) {
+          // Fallback hint if browser restricts clipboard read
+        }
+        textInput.focus();
+        showToast('Нажмите Ctrl+V (Cmd+V) для вставки', 'violet');
+      }
+
+      function downloadTxt() {
+        const text = textInput.value;
+        if (!text) {
+          showToast('Нечего скачивать — поле пустое', 'rose');
+          return;
+        }
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `text-medic-${datePart}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Скачан файл text-medic-${datePart}.txt`, 'cyan');
+      }
+
+      function clearText() {
+        if (!textInput.value) {
+          showToast('Поле уже пустое', 'cyan');
+          return;
+        }
+        pushHistory(textInput.value);
+        textInput.value = '';
+        updateAll();
+        persistText('');
+        showToast('Поле очищено (можно отменить)', 'rose');
+      }
+
+      // Event Listeners
+      textInput.addEventListener('input', () => {
+        updateAll();
+        scheduleSave();
+      });
+
+      textInput.addEventListener('select', updateSelectionHint);
+      textInput.addEventListener('keyup', updateSelectionHint);
+      textInput.addEventListener('mouseup', updateSelectionHint);
+
+      btnPdfFix.addEventListener('click', () =>
+        applyTransform(fixPdfText, 'Текст склеен из PDF', 'cyan')
+      );
+      btnLayoutFix.addEventListener('click', () =>
+        applyTransform(fixKeyboardLayout, 'Раскладка исправлена', 'violet')
+      );
+      btnCleanGarbage.addEventListener('click', () =>
+        applyTransform(cleanGarbage, 'Мусор и лишние пробелы удалены', 'emerald')
+      );
+      btnTypograph.addEventListener('click', () =>
+        applyTransform(applyTypograph, 'Типографика применена', 'cyan')
+      );
+
+      btnCaseMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDropdown(menuCase, btnCaseMenu);
+      });
+
+      menuCase.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-case]');
+        if (!btn) return;
+        const mode = btn.dataset.case;
+        const labels = {
+          sentence: 'Регистр: Как в предложениях',
+          upper: 'Регистр: ВСЕ ЗАГЛАВНЫЕ',
+          lower: 'Регистр: все строчные',
+          title: 'Регистр: Каждое Слово С Заглавной',
+        };
+        applyTransform((t) => convertCase(t, mode), labels[mode] || 'Регистр обновлён', 'violet');
+        closeAllDropdowns();
+      });
+
+      btnListsMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDropdown(menuLists, btnListsMenu);
+      });
+
+      menuLists.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-list-action]');
+        if (!btn) return;
+        const action = btn.dataset.listAction;
+        applyTransform((t) => processListAction(t, action), 'Список обработан', 'emerald');
+        closeAllDropdowns();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-dropdown]')) {
+          closeAllDropdowns();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeAllDropdowns();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          findReplaceBar.classList.remove('hidden');
+          btnToggleFind.setAttribute('aria-expanded', 'true');
+          findInput.focus();
+          findInput.select();
+        }
+      });
+
+      btnToggleFind.addEventListener('click', () => {
+        const isHidden = findReplaceBar.classList.toggle('hidden');
+        btnToggleFind.setAttribute('aria-expanded', String(!isHidden));
+        if (!isHidden) {
+          findInput.focus();
+          updateFindCount();
+        }
+      });
+
+      findInput.addEventListener('input', updateFindCount);
+      findInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          executeReplaceAll();
+        }
+      });
+      replaceInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          executeReplaceAll();
+        }
+      });
+
+      btnMatchCase.addEventListener('click', () => {
+        matchCase = !matchCase;
+        btnMatchCase.setAttribute('aria-pressed', String(matchCase));
+        if (matchCase) {
+          btnMatchCase.classList.add('border-cyan-400/50', 'bg-cyan-400/15', 'text-cyan-200');
+          btnMatchCase.classList.remove('text-slate-400');
+        } else {
+          btnMatchCase.classList.remove('border-cyan-400/50', 'bg-cyan-400/15', 'text-cyan-200');
+          btnMatchCase.classList.add('text-slate-400');
+        }
+        updateFindCount();
+      });
+
+      btnReplaceAll.addEventListener('click', executeReplaceAll);
+
+      btnUndo.addEventListener('click', performUndo);
+      btnCopy.addEventListener('click', copyText);
+      btnPaste.addEventListener('click', pasteText);
+      btnDownload.addEventListener('click', downloadTxt);
+      btnClear.addEventListener('click', clearText);
+
+      btnLoadSample.addEventListener('click', () => {
+        if (textInput.value !== SAMPLE_TEXT) {
+          pushHistory(textInput.value);
+        }
+        textInput.value = SAMPLE_TEXT;
+        updateAll();
+        persistText(SAMPLE_TEXT);
+        showToast('Загружен тест-пример с ошибками', 'cyan');
+      });
+
+      // Init
+      textInput.value = loadSavedText();
+      updateAll();
+      updateUndoUI();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>

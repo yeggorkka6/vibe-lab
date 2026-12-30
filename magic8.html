@@ -1,37 +1,44 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="h-full">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#05060c">
-<title>MAGIC 8-BALL — Шар судьбы</title>
+<meta name="theme-color" content="#040508">
+<title>MAGIC 8-BALL — Шар судьбы | VIBE LAB × 408/∞?</title>
 
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 
 <style>
   :root { color-scheme: dark; }
   * { -webkit-tap-highlight-color: transparent; }
-  html, body { overflow-x: clip; }
+  html, body {
+    overflow-x: clip;
+    height: 100%;
+  }
   body {
-    background: #05060c;
+    background: #040508;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
     min-height: 100dvh;
     padding-bottom: env(safe-area-inset-bottom);
+    color: #f4f4f6;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
   }
   .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
   .font-mono2   { font-family: 'JetBrains Mono', ui-monospace, monospace; }
 
   #bgfx {
     background:
-      radial-gradient(48% 40% at 18% 6%,  rgba(124,84,255,0.20), transparent 70%),
-      radial-gradient(42% 36% at 86% 20%, rgba(56,120,255,0.15), transparent 70%),
-      radial-gradient(62% 46% at 50% 106%, rgba(150,70,230,0.14), transparent 70%);
+      radial-gradient(48% 40% at 18% 6%,  rgba(34,211,238,0.08), transparent 70%),
+      radial-gradient(42% 36% at 86% 20%, rgba(168,85,247,0.10), transparent 70%),
+      radial-gradient(62% 46% at 50% 106%, rgba(99,102,241,0.08), transparent 70%);
   }
   #bgfx::after {
     content: '';
@@ -43,57 +50,94 @@
       radial-gradient(1px 1px at 32% 78%, rgba(255,255,255,.36), transparent),
       radial-gradient(1px 1px at 52% 44%, rgba(255,255,255,.28), transparent);
     background-size: 340px 340px, 420px 420px, 500px 500px, 380px 380px, 460px 460px;
-    opacity: .5;
+    opacity: .45;
     mask-image: radial-gradient(72% 64% at 50% 38%, #000 25%, transparent 92%);
     -webkit-mask-image: radial-gradient(72% 64% at 50% 38%, #000 25%, transparent 92%);
     pointer-events: none;
   }
 
   .glass {
-    background: rgba(17,19,28,0.82);
-    border: 1px solid rgba(120,110,255,0.16);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    box-shadow: 0 14px 44px -18px rgba(80,60,220,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
+    background: rgba(12, 13, 18, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.50), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+
+  @media (max-width: 767px) {
+    .glass {
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+    }
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, #6d4dff 0%, #8b5cf6 45%, #4f7dff 100%);
-    box-shadow: 0 10px 30px -10px rgba(124,84,255,0.85), inset 0 1px 0 rgba(255,255,255,0.22);
+    background: linear-gradient(135deg, #22d3ee 0%, #6366f1 55%, #a855f7 100%);
+    box-shadow: 0 10px 28px -10px rgba(34,211,238,0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+    transition: transform 0.12s ease, box-shadow 0.15s ease;
+    min-height: 44px;
   }
-  .btn-primary:active { transform: translateY(1px) scale(.995); }
+  .btn-primary:active { transform: scale(0.98); }
 
-  .modeBtn { transition: all .18s ease; }
+  .modeBtn {
+    transition: all .15s ease;
+    min-height: 40px;
+  }
+  .modeBtn:active { transform: scale(0.98); }
   .modeBtn[data-active="true"] {
-    background: linear-gradient(135deg, rgba(124,84,255,.32), rgba(79,125,255,.24));
-    border-color: rgba(140,120,255,.55);
-    color: #e8ecff;
-    box-shadow: 0 0 0 1px rgba(124,84,255,.25), 0 8px 26px -12px rgba(124,84,255,.9);
+    background: rgba(34,211,238,0.12);
+    border-color: rgba(34,211,238,0.45);
+    color: #a5f3fc;
+    box-shadow: 0 0 0 1px rgba(34,211,238,0.15), 0 0 16px rgba(34,211,238,0.10);
   }
 
   .switch-knob { transition: transform .2s cubic-bezier(.34,1.56,.64,1), background .2s; }
-  .switch-on  .switch-knob { transform: translateX(20px); background: #a78bfa; }
+  .switch-on  .switch-knob { transform: translateX(20px); background: #67e8f9; }
 
-  .scroll-thin::-webkit-scrollbar { width: 6px; }
+  .scroll-thin::-webkit-scrollbar { width: 5px; }
   .scroll-thin::-webkit-scrollbar-track { background: transparent; }
   .scroll-thin::-webkit-scrollbar-thumb {
-    background: rgba(124,84,255,.35); border-radius: 99px;
+    background: rgba(255,255,255,0.12); border-radius: 99px;
   }
 
   #readout { transition: opacity .22s ease, transform .22s ease; }
 
-  .hist-item { transition: border-color .18s ease, background .18s ease; }
-  .hist-item:hover { border-color: rgba(140,120,255,.4); background: rgba(124,84,255,.06); }
+  .hist-item { transition: border-color .15s ease, background .15s ease; }
+  .hist-item:hover { border-color: rgba(34,211,238,0.30); background: rgba(34,211,238,0.05); }
+
+  .chip {
+    border: 1px solid rgba(255,255,255,0.10);
+    background: rgba(255,255,255,0.04);
+    color: #8b8f9c;
+    transition: background .15s, color .15s, border-color .15s, transform .12s;
+    min-height: 40px;
+  }
+  .chip:hover { background: rgba(255,255,255,0.07); color: #f4f4f6; }
+  .chip:active { transform: scale(0.98); }
 
   kbd {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     padding: 1px 5px;
     border-radius: 5px;
-    border: 1px solid rgba(255,255,255,.14);
-    background: rgba(255,255,255,.06);
-    color: #c7d2fe;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.05);
+    color: #8b8f9c;
   }
+
+  .fld {
+    background: rgba(0,0,0,0.40);
+    border: 1px solid rgba(255,255,255,0.10);
+    color: #f4f4f6;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .fld:focus {
+    border-color: rgba(34,211,238,0.50);
+    box-shadow: 0 0 0 3px rgba(34,211,238,0.10);
+  }
+  .fld::placeholder { color: #8b8f9c; opacity: 0.7; }
 
   @media (prefers-reduced-motion: reduce) {
     * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -101,25 +145,25 @@
 </style>
 </head>
 
-<body class="text-slate-200 antialiased selection:bg-indigo-500/40">
+<body class="antialiased selection:bg-cyan-500/30">
 
 <div id="bgfx" class="fixed inset-0 -z-10 pointer-events-none"></div>
 
 <!-- ═══════════ HEADER ═══════════ -->
-<header class="sticky top-0 z-30 border-b border-white/[0.06] bg-[#05060c]/72 backdrop-blur-xl">
+<header class="sticky top-0 z-30 border-b border-white/10 bg-[#040508]/75 backdrop-blur-xl">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3"
        style="padding-top: max(0.75rem, env(safe-area-inset-top))">
     <a href="./index.html"
-       class="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-slate-300 transition hover:border-indigo-400/40 hover:text-white">
-      <i data-lucide="arrow-left" class="h-4 w-4 transition-transform group-hover:-translate-x-0.5"></i>
+       class="group inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-[#8b8f9c] transition hover:border-cyan-400/35 hover:text-[#f4f4f6] min-h-[40px]">
+      <i data-lucide="chevron-left" class="h-4 w-4 transition-transform group-hover:-translate-x-0.5"></i>
       <span class="hidden sm:inline">Главная</span>
     </a>
 
-    <h1 class="font-display text-[13px] sm:text-lg font-bold tracking-[0.22em] text-white/90">
-      MAGIC&nbsp;8-BALL
+    <h1 class="font-display text-[13px] sm:text-[15px] font-bold tracking-[0.18em] text-[#f4f4f6]">
+      MAGIC <span class="text-cyan-300">8-BALL</span>
     </h1>
 
-    <span class="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2.5 py-1 font-mono2 text-[11px] tracking-wider text-indigo-300">
+    <span class="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1 font-mono2 text-[10px] tracking-wider text-cyan-300">
       408/∞?
     </span>
   </div>
@@ -132,13 +176,13 @@
     <!-- ─── BALL COLUMN ─── -->
     <section class="flex flex-col items-center">
       <div id="ballWrap" class="flex w-full justify-center">
-        <canvas id="ball" class="cursor-pointer select-none touch-manipulation"></canvas>
+        <canvas id="ball" class="cursor-pointer select-none touch-manipulation" aria-label="Потрясти шар"></canvas>
       </div>
 
       <div id="readout"
-           class="mt-1 min-h-[3.75rem] max-w-xl px-3 text-center font-display text-xl sm:text-2xl font-bold leading-tight text-white/95"></div>
+           class="mt-1 min-h-[3.75rem] max-w-xl px-3 text-center font-display text-xl sm:text-2xl font-bold leading-tight text-[#f4f4f6]"></div>
 
-      <p class="mt-2 text-center text-[11px] leading-relaxed text-slate-500">
+      <p class="mt-2 text-center text-[11px] leading-relaxed text-[#8b8f9c]">
         Нажми на шар · <kbd>Space</kbd> · или тряхни телефон
       </p>
     </section>
@@ -149,12 +193,12 @@
       <!-- question -->
       <div class="glass rounded-2xl p-4">
         <label for="question"
-               class="mb-2 block text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Твой вопрос</label>
+               class="mb-2 block text-[10px] font-mono2 uppercase tracking-[0.18em] text-[#8b8f9c]">Твой вопрос</label>
         <input id="question" type="text" maxlength="120" autocomplete="off"
                placeholder="Например: стоит ли это делать?"
-               class="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none transition focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-500/20">
+               class="fld w-full px-3 py-2.5 text-sm">
         <button id="shakeBtn"
-                class="btn-primary mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition">
+                class="btn-primary mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white">
           <i data-lucide="sparkles" class="h-4 w-4"></i>
           Потрясти шар
         </button>
@@ -162,56 +206,56 @@
 
       <!-- mode -->
       <div class="glass rounded-2xl p-4">
-        <div class="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Характер ответов</div>
+        <div class="mb-2 text-[10px] font-mono2 uppercase tracking-[0.18em] text-[#8b8f9c]">Характер ответов</div>
         <div class="grid grid-cols-2 gap-2">
           <button data-mode="classic"
-                  class="modeBtn rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm font-medium text-slate-300"
+                  class="modeBtn rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm font-medium text-[#8b8f9c]"
                   data-active="true">Классика</button>
           <button data-mode="408"
-                  class="modeBtn rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm font-medium text-slate-300"
+                  class="modeBtn rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm font-medium text-[#8b8f9c]"
                   data-active="false">Режим 408</button>
         </div>
-        <p id="modeHint" class="mt-2 text-[11px] leading-relaxed text-slate-500">
+        <p id="modeHint" class="mt-2 text-[11px] leading-relaxed text-[#8b8f9c]/80">
           20 канонических ответов шара судьбы.
         </p>
       </div>
 
       <!-- sound -->
       <div class="glass flex items-center justify-between gap-3 rounded-2xl p-4">
-        <div class="flex items-center gap-2.5 text-sm text-slate-300">
-          <i data-lucide="volume-2" class="h-4 w-4 text-indigo-300/80"></i>
+        <div class="flex items-center gap-2.5 text-sm text-[#f4f4f6]">
+          <i data-lucide="volume-2" class="h-4 w-4 text-cyan-300/80"></i>
           Звук
         </div>
         <button id="soundBtn" role="switch" aria-checked="true" aria-label="Переключить звук"
-                class="switch-on relative h-7 w-12 shrink-0 rounded-full border border-white/10 bg-white/[0.06] transition">
-          <span class="switch-knob absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-indigo-400"></span>
+                class="switch-on relative h-7 w-12 shrink-0 rounded-full border border-white/10 bg-white/[0.06] transition min-h-[28px]">
+          <span class="switch-knob absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-[#8b8f9c]"></span>
         </button>
       </div>
 
       <!-- motion -->
       <button id="motionBtn"
-              class="glass flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left transition hover:border-indigo-400/40">
-        <div class="flex items-center gap-2.5 text-sm text-slate-300">
-          <i data-lucide="smartphone" class="h-4 w-4 text-indigo-300/80"></i>
+              class="glass flex w-full items-center justify-between gap-3 rounded-2xl p-4 text-left transition hover:border-cyan-400/30 min-h-[52px]">
+        <div class="flex items-center gap-2.5 text-sm text-[#f4f4f6]">
+          <i data-lucide="smartphone" class="h-4 w-4 text-cyan-300/80"></i>
           <span id="motionLabel">Тряска телефона</span>
         </div>
         <span id="motionBadge"
-              class="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono2 text-[10px] tracking-wider text-slate-400">
+              class="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono2 text-[10px] tracking-wider text-[#8b8f9c]">
           выкл
         </span>
       </button>
 
       <!-- actions -->
       <div class="glass rounded-2xl p-4">
-        <div class="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">Поделиться</div>
+        <div class="mb-2 text-[10px] font-mono2 uppercase tracking-[0.18em] text-[#8b8f9c]">Поделиться</div>
         <div class="grid grid-cols-2 gap-2">
           <button id="copyBtn"
-                  class="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-slate-300 transition hover:border-indigo-400/40 hover:text-white">
+                  class="chip flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm">
             <i data-lucide="copy" class="h-4 w-4"></i>
             Скопировать
           </button>
           <button id="pngBtn"
-                  class="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-slate-300 transition hover:border-indigo-400/40 hover:text-white">
+                  class="chip flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm">
             <i data-lucide="download" class="h-4 w-4"></i>
             PNG
           </button>
@@ -221,9 +265,9 @@
       <!-- history -->
       <div class="glass rounded-2xl p-4">
         <div class="mb-2 flex items-center justify-between">
-          <span class="text-[11px] uppercase tracking-[0.18em] text-indigo-300/70">История</span>
+          <span class="text-[10px] font-mono2 uppercase tracking-[0.18em] text-[#8b8f9c]">История</span>
           <button id="clearBtn"
-                  class="text-[11px] text-slate-500 transition hover:text-rose-300">очистить</button>
+                  class="text-[11px] text-[#8b8f9c] transition hover:text-rose-300 min-h-[28px] px-1">очистить</button>
         </div>
         <div id="history" class="scroll-thin max-h-72 space-y-2 overflow-y-auto pr-1"></div>
       </div>
@@ -244,7 +288,6 @@
   const STORE_KEY = 'magic8_history_v1';
 
   const CLASSIC = [
-    // 10 positive
     'Бесспорно',
     'Определённо да',
     'Без сомнений',
@@ -255,13 +298,11 @@
     'Перспективы хорошие',
     'Да',
     'Знаки говорят «да»',
-    // 5 neutral
     'Ответ туманный, спроси ещё',
     'Спроси позже',
     'Лучше не говорить сейчас',
     'Не могу предсказать сейчас',
     'Сосредоточься и спроси снова',
-    // 5 negative
     'Не рассчитывай',
     'Мой ответ — нет',
     'Источники говорят «нет»',
@@ -350,11 +391,11 @@
   const state = {
     mode: 'classic',
     answer: '',
-    phase: 'idle',        // idle | shaking | rising
+    phase: 'idle',
     phaseStart: 0,
     shakeStart: 0,
     shakeAmp: 0,
-    triY: 0,              // fraction of window radius
+    triY: 0,
     triAlpha: 1,
     triRot: 0,
     px: 0, py: 0,
@@ -375,6 +416,10 @@
   let CSS_SIZE = 0;
   let R = 0;
   let lastSize = 0;
+
+  let rafId = null;
+  let lastT = performance.now();
+  let isPageVisible = true;
 
   function resize() {
     const wrapW = ballWrap.clientWidth || 320;
@@ -421,12 +466,11 @@
       b.y += b.vy * f;
       b.vx *= 0.985;
       b.vy *= 0.985;
-      b.vy -= 0.000055 * f;           // buoyancy
+      b.vy -= 0.000055 * f;
 
       const d = Math.hypot(b.x, b.y);
       if (d > 0.92) {
         if (b.y < 0) {
-          // respawn from the bottom
           b.y = 0.9;
           b.x = (Math.random() * 1.2) - 0.6;
           b.vy = -0.0012;
@@ -438,7 +482,6 @@
           b.vy *= -0.35;
         }
       }
-      // gentle wobble
       b.x += Math.sin(state.time * 0.0016 + b.r * 90) * 0.00028 * f;
     }
   }
@@ -527,7 +570,6 @@
     c.globalAlpha = alpha;
     c.lineJoin = 'round';
 
-    // filled facets
     for (const { f } of order) {
       const a = p[f[0]], b = p[f[1]], d = p[f[2]];
       const ux = b.x - a.x, uy = b.y - a.y;
@@ -549,7 +591,6 @@
       c.fill();
     }
 
-    // glowing edges
     c.globalCompositeOperation = 'lighter';
     for (const { f } of order) {
       const a = p[f[0]], b = p[f[1]], d = p[f[2]];
@@ -589,7 +630,7 @@
 
     let y = cy - total / 2 + fit.lh / 2;
     for (const line of fit.lines) {
-      c.shadowColor = 'rgba(108,150,255,0.95)';
+      c.shadowColor = 'rgba(34,211,238,0.75)';
       c.shadowBlur = fit.fs * 0.85;
       c.fillStyle = 'rgba(240,246,255,0.98)';
       c.fillText(line, cx, y);
@@ -614,17 +655,15 @@
 
     c.save();
 
-    // ── ambient glow
     let g = c.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.85);
-    g.addColorStop(0, 'rgba(99,72,255,0.22)');
-    g.addColorStop(0.45, 'rgba(58,38,170,0.08)');
+    g.addColorStop(0, 'rgba(34,211,238,0.14)');
+    g.addColorStop(0.45, 'rgba(99,102,241,0.08)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = g;
     c.beginPath();
     c.arc(cx, cy, R * 1.85, 0, TAU);
     c.fill();
 
-    // ── sphere body
     const lx = cx - R * 0.36 + px * R * 0.05;
     const ly = cy - R * 0.42 + py * R * 0.05;
     g = c.createRadialGradient(lx, ly, R * 0.03, cx, cy, R * 1.02);
@@ -638,25 +677,22 @@
     c.fillStyle = g;
     c.fill();
 
-    // ── bottom indigo bounce
     c.save();
     c.beginPath();
     c.arc(cx, cy, R, 0, TAU);
     c.clip();
     g = c.createLinearGradient(cx, cy + R * 0.12, cx, cy + R);
-    g.addColorStop(0, 'rgba(120,90,255,0)');
-    g.addColorStop(1, 'rgba(132,102,255,0.30)');
+    g.addColorStop(0, 'rgba(34,211,238,0)');
+    g.addColorStop(1, 'rgba(34,211,238,0.18)');
     c.fillStyle = g;
     c.fillRect(cx - R, cy - R, R * 2, R * 2);
     c.restore();
 
-    // ══ WINDOW ══
     c.save();
     c.beginPath();
     c.arc(cx, cy, rW, 0, TAU);
     c.clip();
 
-    // base liquid
     g = c.createRadialGradient(cx - rW * 0.35, cy - rW * 0.35, rW * 0.05, cx, cy, rW * 1.05);
     g.addColorStop(0, '#1c2b58');
     g.addColorStop(0.42, '#0b1330');
@@ -664,22 +700,19 @@
     c.fillStyle = g;
     c.fillRect(cx - rW, cy - rW, rW * 2, rW * 2);
 
-    // swirling murk
     for (let i = 0; i < 3; i++) {
       const a = t * 0.0004 + i * 2.094;
       const ox = cx + Math.cos(a) * rW * 0.42;
       const oy = cy + Math.sin(a * 1.27) * rW * 0.42;
       const cg = c.createRadialGradient(ox, oy, 0, ox, oy, rW * 0.85);
-      cg.addColorStop(0, i % 2 ? 'rgba(96,72,230,0.15)' : 'rgba(48,120,225,0.13)');
+      cg.addColorStop(0, i % 2 ? 'rgba(99,102,241,0.14)' : 'rgba(34,211,238,0.12)');
       cg.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = cg;
       c.fillRect(cx - rW, cy - rW, rW * 2, rW * 2);
     }
 
-    // icosahedron
     drawIco(c, cx, cy + triY, rW * 0.66, st.triRot || 0, st.triAlpha === undefined ? 1 : st.triAlpha);
 
-    // bubbles
     for (const b of (st.bubbles || [])) {
       const bx = cx + b.x * rW * 0.92;
       const by = cy + b.y * rW * 0.92;
@@ -694,26 +727,22 @@
       c.lineWidth = Math.max(0.4, br * 0.24);
       c.stroke();
 
-      // tiny highlight
       c.beginPath();
       c.arc(bx - br * 0.3, by - br * 0.35, br * 0.28, 0, TAU);
       c.fillStyle = `rgba(255,255,255,${b.a * 0.55})`;
       c.fill();
     }
 
-    // answer text
     drawAnswer(c, cx, cy + triY, rW, st.text, st.triAlpha === undefined ? 1 : st.triAlpha);
 
-    // murk depth overlay
     g = c.createRadialGradient(cx, cy, rW * 0.52, cx, cy, rW * 1.06);
     g.addColorStop(0, 'rgba(6,10,26,0)');
     g.addColorStop(1, 'rgba(3,5,14,0.74)');
     c.fillStyle = g;
     c.fillRect(cx - rW, cy - rW, rW * 2, rW * 2);
 
-    c.restore(); // end window clip
+    c.restore();
 
-    // ── window rim
     c.beginPath();
     c.arc(cx, cy, rW, 0, TAU);
     c.strokeStyle = 'rgba(150,175,255,0.20)';
@@ -726,7 +755,6 @@
     c.lineWidth = Math.max(1, rW * 0.03);
     c.stroke();
 
-    // ── glass: big soft highlight
     c.save();
     c.beginPath();
     c.arc(cx, cy, R, 0, TAU);
@@ -745,7 +773,6 @@
     c.fill();
     c.restore();
 
-    // ── glass: sharp specular
     const sx = cx - R * 0.40 + px * R * 0.07;
     const sy = cy - R * 0.50 + py * R * 0.07;
     const sg = c.createRadialGradient(sx, sy, 0, sx, sy, R * 0.21);
@@ -757,7 +784,6 @@
     c.ellipse(sx, sy, R * 0.20, R * 0.13, -0.6, 0, TAU);
     c.fill();
 
-    // ── thin rim light
     c.beginPath();
     c.arc(cx, cy, R * 0.985, Math.PI * 1.02, Math.PI * 1.78);
     c.strokeStyle = 'rgba(172,188,255,0.22)';
@@ -775,122 +801,127 @@
 
   function ensureAudio() {
     if (!state.sound) return null;
-    if (!actx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      actx = new AC();
-      master = actx.createGain();
-      master.gain.value = 0.9;
-      master.connect(actx.destination);
+    try {
+      if (!actx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        actx = new AC();
+        master = actx.createGain();
+        master.gain.value = 0.9;
+        master.connect(actx.destination);
+      }
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
+      return actx;
+    } catch (_) {
+      return null;
     }
-    if (actx.state === 'suspended') actx.resume();
-    return actx;
   }
 
   function playSplash() {
-    const ac = ensureAudio();
-    if (!ac) return;
-    const now = ac.currentTime;
+    try {
+      const ac = ensureAudio();
+      if (!ac || !master) return;
+      const now = ac.currentTime;
 
-    // noise burst
-    const dur = 0.75;
-    const len = Math.floor(ac.sampleRate * dur);
-    const buf = ac.createBuffer(1, len, ac.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      const k = i / len;
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 2.2);
-    }
+      const dur = 0.75;
+      const len = Math.floor(ac.sampleRate * dur);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const k = i / len;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 2.2);
+      }
 
-    const src = ac.createBufferSource();
-    src.buffer = buf;
+      const src = ac.createBufferSource();
+      src.buffer = buf;
 
-    const bp = ac.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.Q.value = 1.1;
-    bp.frequency.setValueAtTime(320, now);
-    bp.frequency.exponentialRampToValueAtTime(1500, now + 0.22);
-    bp.frequency.exponentialRampToValueAtTime(420, now + dur);
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 1.1;
+      bp.frequency.setValueAtTime(320, now);
+      bp.frequency.exponentialRampToValueAtTime(1500, now + 0.22);
+      bp.frequency.exponentialRampToValueAtTime(420, now + dur);
 
-    const ng = ac.createGain();
-    ng.gain.setValueAtTime(0.0001, now);
-    ng.gain.exponentialRampToValueAtTime(0.22, now + 0.05);
-    ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      const ng = ac.createGain();
+      ng.gain.setValueAtTime(0.0001, now);
+      ng.gain.exponentialRampToValueAtTime(0.22, now + 0.05);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-    src.connect(bp);
-    bp.connect(ng);
-    ng.connect(master);
-    src.start(now);
+      src.connect(bp);
+      bp.connect(ng);
+      ng.connect(master);
+      src.start(now);
 
-    // low thud
-    const thud = ac.createOscillator();
-    const thudG = ac.createGain();
-    thud.type = 'sine';
-    thud.frequency.setValueAtTime(110, now);
-    thud.frequency.exponentialRampToValueAtTime(46, now + 0.28);
-    thudG.gain.setValueAtTime(0.0001, now);
-    thudG.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
-    thudG.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
-    thud.connect(thudG);
-    thudG.connect(master);
-    thud.start(now);
-    thud.stop(now + 0.4);
+      const thud = ac.createOscillator();
+      const thudG = ac.createGain();
+      thud.type = 'sine';
+      thud.frequency.setValueAtTime(110, now);
+      thud.frequency.exponentialRampToValueAtTime(46, now + 0.28);
+      thudG.gain.setValueAtTime(0.0001, now);
+      thudG.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+      thudG.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+      thud.connect(thudG);
+      thudG.connect(master);
+      thud.start(now);
+      thud.stop(now + 0.4);
 
-    // bubble blips
-    for (let i = 0; i < 5; i++) {
-      const t0 = now + 0.05 + Math.random() * 0.5;
-      const osc = ac.createOscillator();
-      const og = ac.createGain();
-      const f = 260 + Math.random() * 620;
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(f, t0);
-      osc.frequency.exponentialRampToValueAtTime(f * 1.9, t0 + 0.09);
-      og.gain.setValueAtTime(0.0001, t0);
-      og.gain.exponentialRampToValueAtTime(0.055, t0 + 0.012);
-      og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
-      osc.connect(og);
-      og.connect(master);
-      osc.start(t0);
-      osc.stop(t0 + 0.18);
-    }
+      for (let i = 0; i < 5; i++) {
+        const t0 = now + 0.05 + Math.random() * 0.5;
+        const osc = ac.createOscillator();
+        const og = ac.createGain();
+        const f = 260 + Math.random() * 620;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t0);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.9, t0 + 0.09);
+        og.gain.setValueAtTime(0.0001, t0);
+        og.gain.exponentialRampToValueAtTime(0.055, t0 + 0.012);
+        og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+        osc.connect(og);
+        og.connect(master);
+        osc.start(t0);
+        osc.stop(t0 + 0.18);
+      }
+    } catch (_) {}
   }
 
   function playChime() {
-    const ac = ensureAudio();
-    if (!ac) return;
-    const now = ac.currentTime;
+    try {
+      const ac = ensureAudio();
+      if (!ac || !master) return;
+      const now = ac.currentTime;
 
-    const notes = [523.25, 659.25, 783.99, 1046.50];
-    notes.forEach((f, i) => {
-      const t0 = now + i * 0.085;
-      const osc = ac.createOscillator();
-      const osc2 = ac.createOscillator();
-      const g = ac.createGain();
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((f, i) => {
+        const t0 = now + i * 0.085;
+        const osc = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        const g = ac.createGain();
 
-      osc.type = 'sine';
-      osc.frequency.value = f;
-      osc2.type = 'triangle';
-      osc2.frequency.value = f * 2.005;
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        osc2.type = 'triangle';
+        osc2.frequency.value = f * 2.005;
 
-      const lp = ac.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(4200, t0);
-      lp.frequency.exponentialRampToValueAtTime(900, t0 + 1.1);
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(4200, t0);
+        lp.frequency.exponentialRampToValueAtTime(900, t0 + 1.1);
 
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.075, t0 + 0.045);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.25);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.075, t0 + 0.045);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.25);
 
-      osc.connect(lp);
-      osc2.connect(lp);
-      lp.connect(g);
-      g.connect(master);
+        osc.connect(lp);
+        osc2.connect(lp);
+        lp.connect(g);
+        g.connect(master);
 
-      osc.start(t0);
-      osc2.start(t0);
-      osc.stop(t0 + 1.3);
-      osc2.stop(t0 + 1.3);
-    });
+        osc.start(t0);
+        osc2.start(t0);
+        osc.stop(t0 + 1.3);
+        osc2.stop(t0 + 1.3);
+      });
+    } catch (_) {}
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -975,7 +1006,7 @@
       const raw = localStorage.getItem(STORE_KEY);
       const arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
-    } catch (e) {
+    } catch (_) {
       return [];
     }
   }
@@ -986,7 +1017,7 @@
       arr.unshift({ q: q || '', a, m: state.mode, t: Date.now() });
       localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, 10)));
       renderHistory();
-    } catch (e) { /* storage disabled */ }
+    } catch (_) {}
   }
 
   function renderHistory() {
@@ -995,7 +1026,7 @@
 
     if (!arr.length) {
       const empty = document.createElement('div');
-      empty.className = 'py-4 text-center text-[12px] text-slate-600';
+      empty.className = 'py-4 text-center text-[12px] text-[#8b8f9c]/70';
       empty.textContent = 'Пока пусто';
       historyEl.appendChild(empty);
       return;
@@ -1003,18 +1034,18 @@
 
     arr.forEach(item => {
       const row = document.createElement('div');
-      row.className = 'hist-item rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2';
+      row.className = 'hist-item rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2';
 
       const qEl = document.createElement('div');
-      qEl.className = 'truncate text-[12px] text-slate-500';
+      qEl.className = 'truncate text-[12px] text-[#8b8f9c]';
       qEl.textContent = item.q ? '«' + item.q + '»' : '— без вопроса —';
 
       const aEl = document.createElement('div');
-      aEl.className = 'mt-0.5 text-[13px] font-medium leading-snug text-slate-200';
+      aEl.className = 'mt-0.5 text-[13px] font-medium leading-snug text-[#f4f4f6]';
       aEl.textContent = item.a;
 
       const meta = document.createElement('div');
-      meta.className = 'mt-1 flex items-center gap-2 font-mono2 text-[10px] text-slate-600';
+      meta.className = 'mt-1 flex items-center gap-2 font-mono2 text-[10px] text-[#8b8f9c]/80';
       const d = new Date(item.t);
       const pad = n => String(n).padStart(2, '0');
       meta.textContent =
@@ -1032,21 +1063,33 @@
   //  COPY
   // ═══════════════════════════════════════════════════════════════
   async function copyAnswer() {
+    if (!state.answer) {
+      flashButton(copyBtn, 'Нет ответа');
+      return;
+    }
     const q = questionEl.value.trim();
     const text = (q ? '«' + q + '»\n' : '') + '🎱 ' + state.answer;
     try {
-      await navigator.clipboard.writeText(text);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('no clipboard');
+      }
       flashButton(copyBtn, 'Готово');
-    } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (_) {}
-      document.body.removeChild(ta);
-      flashButton(copyBtn, 'Готово');
+    } catch (_) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        flashButton(copyBtn, 'Готово');
+      } catch (__) {
+        flashButton(copyBtn, 'Ошибка');
+      }
     }
   }
 
@@ -1065,109 +1108,119 @@
   //  PNG EXPORT (1080×1350)
   // ═══════════════════════════════════════════════════════════════
   function downloadPNG() {
-    const W = 1080, H = 1350;
-    const cv = document.createElement('canvas');
-    cv.width = W;
-    cv.height = H;
-    const c = cv.getContext('2d');
+    if (!state.answer) {
+      flashButton(pngBtn, 'Нет ответа');
+      return;
+    }
 
-    // ── background
-    c.fillStyle = '#05060c';
-    c.fillRect(0, 0, W, H);
-
-    let g = c.createRadialGradient(W * 0.5, H * 0.40, 0, W * 0.5, H * 0.40, W * 0.95);
-    g.addColorStop(0, 'rgba(110,80,255,0.26)');
-    g.addColorStop(0.55, 'rgba(60,90,220,0.08)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
-
-    g = c.createRadialGradient(W * 0.14, H * 0.04, 0, W * 0.14, H * 0.04, W * 0.62);
-    g.addColorStop(0, 'rgba(140,80,255,0.17)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
-
-    g = c.createRadialGradient(W * 0.90, H * 0.92, 0, W * 0.90, H * 0.92, W * 0.55);
-    g.addColorStop(0, 'rgba(60,120,255,0.14)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
-
-    // ── header
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-
-    c.font = '700 44px "Space Grotesk", Inter, sans-serif';
-    c.fillStyle = 'rgba(255,255,255,0.93)';
-    c.fillText('MAGIC 8-BALL', W / 2, 112);
-
-    c.font = '500 22px "JetBrains Mono", monospace';
-    c.fillStyle = 'rgba(140,160,255,0.75)';
-    c.fillText('408/∞?', W / 2, 158);
-
-    // ── ball
-    drawBall(c, W / 2, 555, 276, {
-      px: 0, py: 0,
-      triY: 0,
-      triRot: 0.72,
-      triAlpha: 1,
-      time: 1400,
-      text: state.answer,
-      bubbles: makeStaticBubbles()
-    });
-
-    // ── question
-    const q = questionEl.value.trim();
-    if (q) {
-      c.font = '500 27px Inter, sans-serif';
-      c.fillStyle = 'rgba(148,163,184,0.92)';
-      const qLines = wrapLines(c, '«' + q + '»', 840);
-      let qy = 906;
-      for (const line of qLines.slice(0, 2)) {
-        c.fillText(line, W / 2, qy);
-        qy += 38;
+    try {
+      const W = 1080, H = 1350;
+      const cv = document.createElement('canvas');
+      cv.width = W;
+      cv.height = H;
+      const c = cv.getContext('2d');
+      if (!c) {
+        flashButton(pngBtn, 'Ошибка');
+        return;
       }
+
+      c.fillStyle = '#040508';
+      c.fillRect(0, 0, W, H);
+
+      let g = c.createRadialGradient(W * 0.5, H * 0.40, 0, W * 0.5, H * 0.40, W * 0.95);
+      g.addColorStop(0, 'rgba(34,211,238,0.16)');
+      g.addColorStop(0.55, 'rgba(99,102,241,0.08)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+
+      g = c.createRadialGradient(W * 0.14, H * 0.04, 0, W * 0.14, H * 0.04, W * 0.62);
+      g.addColorStop(0, 'rgba(168,85,247,0.12)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+
+      g = c.createRadialGradient(W * 0.90, H * 0.92, 0, W * 0.90, H * 0.92, W * 0.55);
+      g.addColorStop(0, 'rgba(34,211,238,0.10)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+
+      c.font = '700 44px "Space Grotesk", Inter, sans-serif';
+      c.fillStyle = 'rgba(244,244,246,0.95)';
+      c.fillText('MAGIC 8-BALL', W / 2, 112);
+
+      c.font = '500 22px "JetBrains Mono", monospace';
+      c.fillStyle = 'rgba(34,211,238,0.80)';
+      c.fillText('408/∞?', W / 2, 158);
+
+      drawBall(c, W / 2, 555, 276, {
+        px: 0, py: 0,
+        triY: 0,
+        triRot: 0.72,
+        triAlpha: 1,
+        time: 1400,
+        text: state.answer,
+        bubbles: makeStaticBubbles()
+      });
+
+      const q = questionEl.value.trim();
+      if (q) {
+        c.font = '500 27px Inter, sans-serif';
+        c.fillStyle = 'rgba(139,143,156,0.95)';
+        const qLines = wrapLines(c, '«' + q + '»', 840);
+        let qy = 906;
+        for (const line of qLines.slice(0, 2)) {
+          c.fillText(line, W / 2, qy);
+          qy += 38;
+        }
+      }
+
+      const fit = fitText(c, state.answer, 880, 300, 74, 30, 800);
+      const total = fit.lines.length * fit.lh;
+      const blockTop = 990;
+      const blockH = 300;
+      let y = blockTop + (blockH - total) / 2 + fit.lh / 2;
+
+      c.font = `800 ${fit.fs}px Inter, sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      for (const line of fit.lines) {
+        c.shadowColor = 'rgba(34,211,238,0.70)';
+        c.shadowBlur = fit.fs * 0.55;
+        c.fillStyle = '#eef3ff';
+        c.fillText(line, W / 2, y);
+        c.shadowBlur = fit.fs * 1.3;
+        c.fillText(line, W / 2, y);
+        y += fit.lh;
+      }
+      c.shadowBlur = 0;
+
+      c.font = '500 20px "JetBrains Mono", monospace';
+      c.fillStyle = 'rgba(139,143,156,0.55)';
+      c.fillText('Шар судьбы · 20 граней · режим ' + (state.mode === '408' ? '408' : 'классика'), W / 2, 1314);
+
+      cv.toBlob(blob => {
+        if (!blob) {
+          flashButton(pngBtn, 'Ошибка');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `magic8-${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        flashButton(pngBtn, 'Сохранено');
+      }, 'image/png');
+    } catch (_) {
+      flashButton(pngBtn, 'Ошибка');
     }
-
-    // ── answer
-    const fit = fitText(c, state.answer, 880, 300, 74, 30, 800);
-    const total = fit.lines.length * fit.lh;
-    const blockTop = 990;
-    const blockH = 300;
-    let y = blockTop + (blockH - total) / 2 + fit.lh / 2;
-
-    c.font = `800 ${fit.fs}px Inter, sans-serif`;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    for (const line of fit.lines) {
-      c.shadowColor = 'rgba(110,150,255,0.85)';
-      c.shadowBlur = fit.fs * 0.55;
-      c.fillStyle = '#eef3ff';
-      c.fillText(line, W / 2, y);
-      c.shadowBlur = fit.fs * 1.3;
-      c.fillText(line, W / 2, y);
-      y += fit.lh;
-    }
-    c.shadowBlur = 0;
-
-    // ── footer
-    c.font = '500 20px "JetBrains Mono", monospace';
-    c.fillStyle = 'rgba(120,135,175,0.55)';
-    c.fillText('Шар судьбы · 20 граней · режим ' + (state.mode === '408' ? '408' : 'классика'), W / 2, 1314);
-
-    cv.toBlob(blob => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `magic8-${Date.now()}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
-      flashButton(pngBtn, 'Сохранено');
-    }, 'image/png');
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -1195,7 +1248,6 @@
       shake();
     }
 
-    // subtle tilt parallax
     state.targetPx = clamp(ax / 9.81, -1, 1);
     state.targetPy = clamp((ay - 5) / 9.81, -1, 1);
   }
@@ -1222,7 +1274,7 @@
       motionBadge.textContent = 'вкл';
       motionBadge.className =
         'rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-1 font-mono2 text-[10px] tracking-wider text-emerald-300';
-    } catch (err) {
+    } catch (_) {
       motionLabel.textContent = 'Недоступно';
       motionBadge.textContent = 'нет';
     }
@@ -1238,10 +1290,8 @@
     }
 
     if (needsPermission) {
-      // iOS 13+ — ждём клика
       motionBadge.textContent = 'iOS · тап';
     } else {
-      // Android / desktop — пробуем сразу
       window.addEventListener('devicemotion', handleMotion, { passive: true });
       motionEnabled = true;
       motionLabel.textContent = 'Тряска активна';
@@ -1254,10 +1304,14 @@
   // ═══════════════════════════════════════════════════════════════
   //  RENDER LOOP
   // ═══════════════════════════════════════════════════════════════
-  let lastT = performance.now();
   let lastAnswerShown = '';
 
   function loop(now) {
+    if (!isPageVisible) {
+      rafId = null;
+      return;
+    }
+
     const dtRaw = now - lastT;
     lastT = now;
     const dt = Math.min(64, dtRaw);
@@ -1265,11 +1319,9 @@
 
     state.time = now;
 
-    // ── parallax smoothing
     state.px += (state.targetPx - state.px) * Math.min(1, 0.09 * f);
     state.py += (state.targetPy - state.py) * Math.min(1, 0.09 * f);
 
-    // ── phases
     if (state.phase === 'shaking') {
       const t = now - state.phaseStart;
       const k = Math.min(1, t / 560);
@@ -1277,7 +1329,7 @@
       state.triY = k * 0.92;
 
       if (t >= 560) {
-        state.answer = state.pending || state.pending;
+        state.answer = state.pending;
         state.phase = 'rising';
         state.phaseStart = now;
 
@@ -1306,7 +1358,6 @@
       state.triY = Math.sin(now * 0.0009) * 0.045;
     }
 
-    // shake amplitude decay
     if (state.phase !== 'idle') {
       const ts = now - state.shakeStart;
       state.shakeAmp = Math.max(0, 1 - ts / 1150);
@@ -1316,12 +1367,13 @@
 
     state.triRot += dt * 0.00038;
 
-    // bubbles
     updateBubbles(f);
 
-    // ══ DRAW ══
     ctx.clearRect(0, 0, CSS_SIZE, CSS_SIZE);
-    if (!CSS_SIZE) { requestAnimationFrame(loop); return; }
+    if (!CSS_SIZE) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
 
     const cx = CSS_SIZE / 2;
     const cy = CSS_SIZE / 2;
@@ -1346,7 +1398,20 @@
     });
     ctx.restore();
 
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function startLoop() {
+    if (rafId != null) return;
+    lastT = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stopLoop() {
+    if (rafId != null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -1389,11 +1454,10 @@
   pngBtn.addEventListener('click', () => downloadPNG());
 
   clearBtn.addEventListener('click', () => {
-    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    try { localStorage.removeItem(STORE_KEY); } catch (_) {}
     renderHistory();
   });
 
-  // mouse parallax
   window.addEventListener('pointermove', e => {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -1401,39 +1465,40 @@
     state.targetPy = clamp((e.clientY / h) * 2 - 1, -1, 1);
   }, { passive: true });
 
+  document.addEventListener('visibilitychange', () => {
+    isPageVisible = !document.hidden;
+    if (isPageVisible) startLoop();
+    else stopLoop();
+  });
+
   // ═══════════════════════════════════════════════════════════════
   //  INIT
   // ═══════════════════════════════════════════════════════════════
   function init() {
-    // Icons
     if (window.lucide) lucide.createIcons();
 
-    // Mode + sound UI
     updateModeUI();
     setSoundUI();
 
-    // Initial answer
     state.answer = pickAnswer();
     lastAnswerShown = state.answer;
     readoutEl.textContent = state.answer;
     readoutEl.style.opacity = '1';
     readoutEl.style.transform = 'translateY(0)';
 
-    // History
     renderHistory();
-
-    // Motion
     initMotion();
 
-    // Canvas size
     resize();
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(() => resize()).observe(ballWrap);
     }
     window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(resize, 150);
+    });
 
-    // Go
-    requestAnimationFrame(loop);
+    startLoop();
   }
 
   if (document.readyState === 'loading') {

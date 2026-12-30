@@ -428,11 +428,15 @@
         </div>
 
         <!-- Scenario Quick Chips + Dynamic Favorites Chip -->
-        <div id="scenarioChips" class="flex flex-wrap gap-1.5 mt-3 max-w-xl" role="group" aria-label="Быстрые сценарии">
+        <div id="scenarioChips" class="flex flex-wrap gap-1.5 mt-3 max-w-2xl" role="group" aria-label="Быстрые сценарии">
+          <button type="button" data-scenario="new" class="scenario-chip px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer backdrop-blur-md">✦ новинки</button>
           <button type="button" data-scenario="party" class="scenario-chip px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer backdrop-blur-md">для компании</button>
           <button type="button" data-scenario="photo" class="scenario-chip px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer backdrop-blur-md">обработать фото</button>
           <button type="button" data-scenario="files" class="scenario-chip px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer backdrop-blur-md">с файлами</button>
           <button type="button" data-scenario="chill" class="scenario-chip px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer backdrop-blur-md">залипнуть</button>
+          <button type="button" data-scenario="audio" class="scenario-chip px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer backdrop-blur-md">музыка и звук</button>
+          <button type="button" data-scenario="life" class="scenario-chip px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer backdrop-blur-md">деньги и быт</button>
+          <button type="button" data-scenario="stories" class="scenario-chip px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer backdrop-blur-md">постеры и сторис</button>
           <button type="button" id="favChipBtn" class="hidden scenario-chip px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all active:scale-[0.98] cursor-pointer backdrop-blur-md">★ избранное (0)</button>
         </div>
       </div>
@@ -954,7 +958,7 @@
           id: 'scenes',
           num: '03',
           title: 'СЦЕНЫ И ЭКСПЕРИМЕНТЫ',
-          shortDesc: 'Флюид, поезд, небо, битмейкер',
+          shortDesc: 'Флюид, поезд, небо, синт, Морзе',
           icon: 'waves',
           dotColor: '#22d3ee',
           spotRgb: '34, 211, 238'
@@ -979,7 +983,7 @@
         }
       ];
 
-      const HIT_IDS = ['drag', 'tarot', 'fluid', 'nightride', 'pdf', 'holo'];
+      const HIT_IDS = ['party', 'tarot', 'drag', 'fluid', 'synth', 'sleep'];
 
       const TOOLS = [
         // 01 // КРУГ И МИСТИКА (6)
@@ -1569,7 +1573,7 @@
           tip: 'Закинь спонтанную хотелку в 72-часовой список — часто через три дня желание купить пропадает само.'
         },
         {
-          id: 'morse', door: 'utils', href: './morse.html', icon: 'radio', isNew: true,
+          id: 'morse', door: 'scenes', href: './morse.html', icon: 'radio', isNew: true,
           title: 'Телеграф и Морзе',
           oneLine: 'RU/EN ↔ Морзе, ключ, WAV и игра',
           desc: 'Перевод RU/EN ↔ Морзе, живой телеграфный ключ на тап/пробел, экспорт .wav, ссылка #m=... и игра на слух.',
@@ -1614,7 +1618,7 @@
           tip: 'Общие блюда вроде пиццы отметь сразу у нескольких человек — сплиттер сам разделит их поровну.'
         },
         {
-          id: 'weeks', door: 'utils', href: './weeks.html', icon: 'calendar-range',
+          id: 'weeks', door: 'scenes', href: './weeks.html', icon: 'calendar-range',
           title: 'Жизнь в неделях',
           oneLine: 'Матрица жизни, год и постер PNG',
           desc: 'Минималистичная матрица всех недель жизни и прогресс текущего года в реальном времени с личными вехами и экспортом постера.',
@@ -1655,6 +1659,10 @@
       const SESSION_TG_BANNER = 'vibelab_tg_banner_closed';
 
       const SCENARIOS = {
+        new: {
+          label: 'новинки',
+          ids: TOOLS.filter((t) => t.isNew).map((t) => t.id)
+        },
         party: {
           label: 'для компании',
           ids: ['party', 'tarot', 'wheel', 'magic8', 'bracket', 'secret', 'split']
@@ -1670,6 +1678,18 @@
         chill: {
           label: 'залипнуть',
           ids: ['drag', 'breakout', 'sand', 'gravity', 'cloth', 'fluid', 'nightride', 'sky', 'synth']
+        },
+        audio: {
+          label: 'музыка и звук',
+          ids: ['synth', 'slowed', 'vinyl', 'cd', 'particles', 'nightride', 'morse', 'check']
+        },
+        life: {
+          label: 'деньги и быт',
+          ids: ['smartcalc', 'trip', 'worth', 'split', 'units', 'sleep', 'weeks', 'focus']
+        },
+        stories: {
+          label: 'постеры и сторис',
+          ids: ['holo', 'cd', 'polaroids', 'moodboard', 'kinetic', 'manga', 'retro', 'riso', 'booth', 'sky', 'weeks']
         }
       };
 
